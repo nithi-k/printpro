@@ -15,6 +15,7 @@ export function Logo({ className = "" }: { className?: string }) {
 const nav = {
   collections: [["ROCK ALARM 2027", C], ["FESTIVAL TEES", `${C}?band=rock-alarm`], ["OVERSIZE FIT", `${C}?fit=Oversize`]],
   shops: (Object.keys(BANDS) as (keyof typeof BANDS)[]).filter((b) => b !== "rock-alarm").map((b) => [BANDS[b].toUpperCase(), `${C}?band=${b}`]),
+  b2b: [["OVERVIEW", "/merch-production/"], ["PROCESS", "/merch-production/#process"], ["PRINT TECHNIQUES", "/merch-production/#techniques"], ["WHAT WE PRODUCE", "/merch-production/#products"], ["SUSTAINABILITY", "/merch-production/#sustainability"], ["GET A QUOTE", "/merch-production/#quote"]],
   back: [["฿900 & UNDER", `${C}?max=900`], ["฿1,100 & UNDER", `${C}?max=1100`]],
   footer: ["PRE-ORDER FAQ", "FAQ'S", "CONTACT", "SHIPPING POLICY", "RETURNS & EXCHANGES", "SIZE GUIDE", "TERMS & CONDITIONS", "PRIVACY POLICY"],
 };
@@ -48,6 +49,11 @@ function SideContent({ onNav }: { onNav?: () => void }) {
       <NavGroup title="COLLECTIONS" items={nav.collections} open onNav={onNav} />
       <NavGroup title="SHOPS" items={nav.shops} onNav={onNav} />
       <NavGroup title="BACK CATALOGUE" items={nav.back} onNav={onNav} />
+      <div className="mt-4 border-t border-white/10 pt-3">
+        <p className="micro mb-1 font-bold text-white/40">FOR BRANDS & EVENTS</p>
+        <NavGroup title="MERCH PRODUCTION" items={nav.b2b} open onNav={onNav} />
+        <Link href="/merch-production/#quote" onClick={onNav} className="label mt-2 inline-block rounded-full bg-pp px-3 py-1.5 text-[12px] hover:brightness-110">GET A QUOTE →</Link>
+      </div>
       <div className="mt-5 flex gap-3">
         {["facebook", "instagram", "tiktok"].map((s) => <a key={s} href="#" aria-label={s} className="hover:text-pp-glow"><SocialIcon name={s} /></a>)}
       </div>

@@ -1,4 +1,4 @@
-import { HeroSlider, TextBar, TileGrid } from "@/components/Home";
+import { B2BBanner, HeroSlider, TextBar, TileGrid } from "@/components/Home";
 
 export default function HomePage() {
   return (
@@ -6,6 +6,7 @@ export default function HomePage() {
       <HeroSlider />
       <TextBar />
       <TileGrid />
+      <B2BBanner />
     </div>
   );
 }

@@ -98,3 +98,19 @@ export function TileGrid() {
     </div>
   );
 }
+
+/* ───────── B2B banner: merch production for brands & events ───────── */
+export function B2BBanner() {
+  return (
+    <Link href="/merch-production/" className="grain group relative mt-2.5 block overflow-hidden border border-pp/40 bg-[radial-gradient(ellipse_at_100%_0%,rgba(123,47,255,.55),transparent_55%),radial-gradient(ellipse_at_0%_100%,rgba(116,82,162,.35),transparent_60%)] p-6 md:p-12">
+      <p className="micro font-bold text-pp-glow">FOR BRANDS, ARTISTS & EVENTS</p>
+      <p className="label mt-2 text-[40px] leading-[.88] md:text-[96px]">WE MAKE<br />YOUR <span className="text-pp">MERCH.</span></p>
+      <p className="mt-4 max-w-[560px] text-[14px] text-white/75 md:text-[16px]">รับผลิตเมอร์ชและ OEM ครบวงจร — DTG, Silkscreen, Sublimation, Embroidery ตั้งแต่ 50 ถึง 50,000 ชิ้น หนุนหลังด้วยประสบการณ์ผลิตหมึกกว่า 70 ปี</p>
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <span className="label rounded-full bg-pp px-6 py-3 text-[13px] transition group-hover:brightness-110">ขอใบเสนอราคา →</span>
+        <span className="flex flex-wrap gap-2">{["DTG", "SCREEN", "SUBLIMATION", "EMBROIDERY", "LIVE PRINT"].map((t) => <span key={t} className="label border border-white/25 px-2 py-0.5 text-[11px]">{t}</span>)}</span>
+      </div>
+      <p className="label pointer-events-none absolute -bottom-6 right-4 hidden select-none text-[180px] leading-none text-white/[.04] lg:block">OEM</p>
+    </Link>
+  );
+}

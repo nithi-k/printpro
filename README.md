@@ -34,6 +34,8 @@ Push to GitHub → import the repo on **Vercel** → Deploy. No settings needed.
 | Home slideshow, text bar, tiles | `components/Home.tsx` |
 | Collection page | `components/CollectionView.tsx` |
 | Product page | `components/ProductView.tsx` |
+| B2B merch-production page (`/merch-production`) | `app/merch-production/page.tsx`, copy in `lib/b2b.ts` |
+| Quote form (email / LINE, no backend) | `components/QuoteForm.tsx` |
 
 ## Placeholders to confirm before launch
 
