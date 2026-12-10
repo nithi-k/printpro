@@ -1,0 +1,277 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { BANDS, FESTIVAL_DATE, FREE_SHIP, PREORDER_OPENS, getProduct, products, thb } from "@/lib/catalog";
+import { useStore } from "@/lib/store";
+
+const C = "/collections/rock-alarm-2027/";
+
+/* ───────── PrintPro logo ───────── */
+export function Logo({ className = "" }: { className?: string }) {
+  return <img src="/images/printpro-logo.png" alt="PrintPro" className={className} />;
+}
+
+const nav = {
+  collections: [["ROCK ALARM 2027", C], ["FESTIVAL TEES", `${C}?band=rock-alarm`], ["OVERSIZE FIT", `${C}?fit=Oversize`]],
+  shops: (Object.keys(BANDS) as (keyof typeof BANDS)[]).filter((b) => b !== "rock-alarm").map((b) => [BANDS[b].toUpperCase(), `${C}?band=${b}`]),
+  back: [["฿900 & UNDER", `${C}?max=900`], ["฿1,100 & UNDER", `${C}?max=1100`]],
+  footer: ["PRE-ORDER FAQ", "FAQ'S", "CONTACT", "SHIPPING POLICY", "RETURNS & EXCHANGES", "SIZE GUIDE", "TERMS & CONDITIONS", "PRIVACY POLICY"],
+};
+
+function NavGroup({ title, items, open: initial = false, onNav }: { title: string; items: string[][]; open?: boolean; onNav?: () => void }) {
+  const [open, setOpen] = useState(initial);
+  return (
+    <div>
+      <button onClick={() => setOpen(!open)} className="label flex w-full items-center justify-between text-[15px] leading-[1.15] hover:text-pp-glow">
+        {title} <span className="text-[16px] font-normal">{open ? "−" : "+"}</span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden pl-[10px]">
+            {items.map(([l, h]) => (
+              <li key={l}><Link href={h} onClick={onNav} className="micro block hover:text-pp-glow">{l}</Link></li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function SideContent({ onNav }: { onNav?: () => void }) {
+  const set = useStore((s) => s.set);
+  return (
+    <div className="flex h-full flex-col">
+      <Link href={C} onClick={onNav} className="label block text-[15px] leading-[1.15] text-pp-glow hover:text-white">PRE-ORDER NOW</Link>
+      <Link href={`${C}?sort=new`} onClick={onNav} className="label block text-[15px] leading-[1.15] hover:text-pp-glow">NEW ARRIVALS</Link>
+      <NavGroup title="COLLECTIONS" items={nav.collections} open onNav={onNav} />
+      <NavGroup title="SHOPS" items={nav.shops} onNav={onNav} />
+      <NavGroup title="BACK CATALOGUE" items={nav.back} onNav={onNav} />
+      <div className="mt-5 flex gap-3">
+        {["facebook", "instagram", "tiktok"].map((s) => <a key={s} href="#" aria-label={s} className="hover:text-pp-glow"><SocialIcon name={s} /></a>)}
+      </div>
+      <ul className="mt-5">
+        {nav.footer.map((f) => <li key={f}><a href="#" className="micro font-bold hover:text-pp-glow">{f}</a></li>)}
+        <li><button onClick={() => set({ subscribeOpen: true })} className="micro font-bold hover:text-pp-glow">SUBSCRIBE −10%</button></li>
+      </ul>
+      <p className="micro mt-4 opacity-50">© {new Date().getFullYear()} PRINTPRO · ALL IN ONE MERCH SOLUTION</p>
+    </div>
+  );
+}
+
+function SocialIcon({ name }: { name: string }) {
+  const d: Record<string, string> = {
+    facebook: "M14 8h3V4h-3c-2.8 0-4 1.8-4 4.2V10H7v4h3v8h4v-8h3l1-4h-4V8.5c0-.3.2-.5.5-.5Z",
+    instagram: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm5.5-1.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z",
+    tiktok: "M15 3c.4 2.4 1.9 4 4.5 4.2v3.4c-1.7 0-3.2-.5-4.5-1.4V16a5.5 5.5 0 1 1-5.5-5.5c.3 0 .6 0 .9.1v3.5a2.2 2.2 0 1 0 1.6 2.1V3H15Z",
+  };
+  return <svg viewBox="0 0 24 24" className="h-[13px] w-[13px] fill-current"><path d={d[name]} /></svg>;
+}
+
+/* ───────── Countdown (in place of the reference's live-radio bar) ───────── */
+function useCountdown(target: string) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  if (now === null) return null;
+  const ms = Math.max(0, new Date(target).getTime() - now);
+  return { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, s: Math.floor(ms / 1e3) % 60, done: ms === 0 };
+}
+const pad = (n: number) => String(n).padStart(2, "0");
+
+export function TopBar() {
+  const set = useStore((s) => s.set);
+  const lines = useStore((s) => s.lines);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const pre = useCountdown(PREORDER_OPENS);
+  const fest = useCountdown(FESTIVAL_DATE);
+  const t = pre && !pre.done ? { label: "PRE-ORDER IN", c: pre } : { label: "FESTIVAL IN", c: fest };
+  const count = mounted ? lines.reduce((a, l) => a + l.qty, 0) : 0;
+  return (
+    <div className="flex items-center gap-4">
+      <Link href={C} className="flex h-[34px] min-w-0 flex-1 items-center gap-2 border border-[var(--line)] px-3 hover:border-pp sm:gap-3">
+        <span className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-pp text-[8px]">▶</span>
+        <span className="truncate font-semibold sm:shrink-0">Rock Alarm 2027</span>
+        <span className="hidden truncate opacity-70 md:block">Festival merch by PrintPro · Pre-order 25.12.2026 · Festival 06.02.2027</span>
+        <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full bg-pp px-2.5 py-[3px] text-[10px] font-bold text-white">
+          <span className="blink inline-block h-[6px] w-[6px] rounded-full bg-white" />
+          {t.c ? <><span className="hidden sm:inline">{t.label} </span>{`${t.c.d}D ${pad(t.c.h)}:${pad(t.c.m)}:${pad(t.c.s)}`}</> : "LIVE"}
+        </span>
+      </Link>
+      <div className="flex items-center gap-3">
+        <IconBtn label="Search" onClick={() => set({ searchOpen: true })} d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4.3-4.3" />
+        <IconBtn label="Account" className="hidden md:grid" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6" />
+        <button aria-label="Cart" onClick={() => set({ cartOpen: true })} className="relative grid h-6 w-6 place-items-center hover:text-pp-glow">
+          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] fill-none stroke-current" strokeWidth="1.8"><path d="M5 8h14l-1.2 12H6.2L5 8Zm3 0a4 4 0 0 1 8 0" /></svg>
+          {count > 0 && <span className="absolute -right-1.5 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-pp px-1 text-[9px] font-bold text-white">{count}</span>}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function IconBtn({ d, label, onClick, className = "grid" }: { d: string; label: string; onClick?: () => void; className?: string }) {
+  return (
+    <button aria-label={label} onClick={onClick} className={`h-6 w-6 place-items-center hover:text-pp-glow ${className}`}>
+      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round"><path d={d} /></svg>
+    </button>
+  );
+}
+
+/* ───────── Cart drawer ───────── */
+function CartDrawer() {
+  const { lines, cartOpen, set, qty } = useStore();
+  const items = lines.map((l) => ({ ...l, p: getProduct(l.slug)! })).filter((x) => x.p);
+  const sub = items.reduce((a, x) => a + x.p.price * x.qty, 0);
+  const left = Math.max(0, FREE_SHIP - sub);
+  return (
+    <AnimatePresence>
+      {cartOpen && (
+        <>
+          <motion.div className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => set({ cartOpen: false })} />
+          <motion.aside className="fixed inset-y-0 right-0 z-[61] flex w-full max-w-[420px] flex-col border-l border-white/10 bg-coal"
+            initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "tween", duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}>
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+              <p className="label text-[15px]">CART ({items.reduce((a, x) => a + x.qty, 0)})</p>
+              <button onClick={() => set({ cartOpen: false })} className="label text-[12px] underline hover:text-pp-glow">CLOSE</button>
+            </div>
+            <div className="border-b border-white/10 px-5 py-3">
+              <p className="micro">{left ? <>YOU&apos;RE <b className="text-pp-glow">{thb(left)}</b> AWAY FROM FREE SHIPPING</> : <span className="text-pp-glow">YOU&apos;VE UNLOCKED FREE SHIPPING</span>}</p>
+              <div className="mt-2 h-[3px] bg-white/10"><div className="h-full bg-pp transition-all duration-500" style={{ width: `${Math.min(100, (sub / FREE_SHIP) * 100)}%` }} /></div>
+            </div>
+            <ul className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
+              {!items.length && <li className="label pt-16 text-center text-[15px] opacity-40">YOUR CART IS EMPTY</li>}
+              {items.map(({ p, option, qty: q }) => (
+                <li key={p.slug + option} className="flex gap-3">
+                  <Link href={`/products/${p.slug}/`} onClick={() => set({ cartOpen: false })} className="h-[100px] w-[100px] shrink-0 overflow-hidden bg-card">
+                    <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+                  </Link>
+                  <div className="flex flex-1 flex-col">
+                    <p className="label text-[13px] leading-tight">{p.name}</p>
+                    <p className="micro opacity-60">{option} · {p.fit} · PRE-ORDER</p>
+                    <div className="mt-auto flex items-center justify-between">
+                      <div className="flex items-center border border-white/30">
+                        <button className="px-2.5 py-1 hover:text-pp-glow" onClick={() => qty(p.slug, option, q - 1)}>−</button>
+                        <span className="w-6 text-center">{q}</span>
+                        <button className="px-2.5 py-1 hover:text-pp-glow" onClick={() => qty(p.slug, option, q + 1)}>+</button>
+                      </div>
+                      <span className="font-semibold">{thb(p.price * q)}</span>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="border-t border-white/10 p-5">
+              <div className="label mb-3 flex justify-between text-[15px]"><span>SUBTOTAL</span><span>{thb(sub)}</span></div>
+              <button disabled={!items.length} className="label w-full rounded-full bg-pp py-3.5 text-[13px] text-white transition hover:bg-white hover:text-black disabled:opacity-30">CHECKOUT</button>
+              <p className="micro mt-2 text-center opacity-50">Payment (Omise / PromptPay) opens with pre-order on 25.12.2026</p>
+            </div>
+          </motion.aside>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/* ───────── Search, subscribe popup, mobile menu ───────── */
+function Overlays() {
+  const { searchOpen, subscribeOpen, menuOpen, set } = useStore();
+  const [q, setQ] = useState("");
+  const [done, setDone] = useState(false);
+  const hits = q.length > 1 ? products.filter((p) => (p.name + " " + BANDS[p.band]).toLowerCase().includes(q.toLowerCase())) : [];
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && set({ searchOpen: false, subscribeOpen: false, menuOpen: false, cartOpen: false });
+    addEventListener("keydown", k);
+    let t: ReturnType<typeof setTimeout> | undefined;
+    try { if (!localStorage.getItem("pp-sub-seen")) t = setTimeout(() => { set({ subscribeOpen: true }); localStorage.setItem("pp-sub-seen", "1"); }, 6000); } catch {}
+    return () => { removeEventListener("keydown", k); if (t) clearTimeout(t); };
+  }, [set]);
+  return (
+    <>
+      <AnimatePresence>
+        {searchOpen && (
+          <motion.div className="fixed inset-0 z-[70] bg-black/95 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="mx-auto max-w-4xl px-6 pt-24">
+              <div className="flex items-center gap-3 border-b-2 border-pp pb-2">
+                <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="SEARCH" className="label w-full bg-transparent text-4xl outline-none placeholder:text-white/25" />
+                <button onClick={() => { set({ searchOpen: false }); setQ(""); }} className="label underline hover:text-pp-glow">CLOSE</button>
+              </div>
+              <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+                {hits.map((p) => (
+                  <Link key={p.slug} href={`/products/${p.slug}/`} onClick={() => { set({ searchOpen: false }); setQ(""); }} className="group">
+                    <div className="aspect-square overflow-hidden bg-card"><img src={p.image} alt={p.name} className="h-full w-full object-cover transition group-hover:scale-105" /></div>
+                    <p className="label mt-2 text-[12px]">{p.name}</p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {subscribeOpen && (
+          <motion.div className="fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => set({ subscribeOpen: false })}>
+            <motion.div initial={{ scale: 0.96, y: 10 }} animate={{ scale: 1, y: 0 }} onClick={(e) => e.stopPropagation()} className="relative grid w-full max-w-[760px] overflow-hidden border border-white/10 bg-coal md:grid-cols-2">
+              <button onClick={() => set({ subscribeOpen: false })} aria-label="Close" className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full border border-white/30 bg-black hover:border-pp">✕</button>
+              <div className="flex flex-col justify-center p-8 md:p-10">
+                <p className="text-[28px] font-bold leading-[1.05] tracking-tight">Subscribe to email for <span className="text-pp-glow">10% off</span></p>
+                <p className="micro mt-3 opacity-60">Sign up for 10% off your first pre-order, plus updates on new drops from PrintPro.</p>
+                {done ? <p className="label mt-6 text-pp-glow">YOU&apos;RE IN. CHECK YOUR INBOX.</p> : (
+                  <form onSubmit={(e) => { e.preventDefault(); setDone(true); }} className="mt-6 space-y-2">
+                    <input type="email" required placeholder="Email" className="w-full rounded-md border border-white/20 bg-black px-3 py-2.5 outline-none focus:border-pp" />
+                    <button className="w-full rounded-md bg-pp py-2.5 font-semibold hover:brightness-110">Continue</button>
+                  </form>
+                )}
+              </div>
+              <div className="grain hidden place-items-center bg-[radial-gradient(circle_at_50%_40%,#3b1680,#000_70%)] p-10 md:grid">
+                <Logo className="w-[78%]" />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.aside className="fixed inset-0 z-[65] overflow-y-auto bg-black p-5 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="mb-6 flex items-center justify-between">
+              <Logo className="h-12" />
+              <button onClick={() => set({ menuOpen: false })} className="label underline">CLOSE</button>
+            </div>
+            <SideContent onNav={() => set({ menuOpen: false })} />
+          </motion.aside>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
+/* ───────── Frame: fixed left sidebar + content ───────── */
+export default function Shell({ children }: { children: React.ReactNode }) {
+  const set = useStore((s) => s.set);
+  return (
+    <>
+      <aside className="no-scrollbar fixed inset-y-0 left-0 z-40 hidden w-[var(--side)] overflow-y-auto bg-black px-5 pb-20 pt-3 lg:block">
+        <Link href="/" className="mb-4 block"><Logo className="w-[150px]" /></Link>
+        <SideContent />
+      </aside>
+      <header className="sticky top-0 z-40 flex items-center justify-between bg-black px-4 py-2 lg:hidden">
+        <Link href="/"><Logo className="h-11" /></Link>
+        <button onClick={() => set({ menuOpen: true })} aria-label="Menu" className="grid h-7 w-7 place-items-center">
+          <svg viewBox="0 0 24 24" className="h-5 w-5 stroke-current" strokeWidth="1.8"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+      </header>
+      <div className="lg:pl-[var(--side)]">
+        <div className="sticky top-[60px] z-30 bg-black px-4 py-2.5 lg:top-0 lg:px-5"><TopBar /></div>
+        <main className="px-4 pb-24 lg:px-5">{children}</main>
+      </div>
+      <button onClick={() => set({ subscribeOpen: true })} className="fixed bottom-4 left-4 z-50 rounded-md bg-pp px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_6px_30px_rgba(123,47,255,.45)] hover:brightness-110">
+        Limited time 10%
+      </button>
+      <CartDrawer />
+      <Overlays />
+    </>
+  );
+}

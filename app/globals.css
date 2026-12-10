@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Instrument Sans", "Noto Sans Thai", system-ui, sans-serif;
+  --font-display: "Anton", "Instrument Sans", "Noto Sans Thai", sans-serif;
+  --color-pp: #7b2fff;        /* PrintPro glow purple */
+  --color-pp-soft: #7452a2;   /* PrintPro logo purple */
+  --color-pp-glow: #b98cff;
+  --color-card: #121212;
+  --color-coal: #161616;
+  --color-ra: #1d5a60;        /* Rock Alarm 2027 teal — collection only */
+  --color-ra-red: #c4231c;    /* Rock Alarm 2027 heart red — collection only */
+}
+
+:root { --bg: #000; --fg: #fff; --line: rgba(255, 255, 255, 0.16); --side: 250px; }
+html { background: var(--bg); color: var(--fg); }
+::selection { background: #7b2fff; color: #fff; }
+body { font-family: var(--font-sans); font-size: 13px; -webkit-font-smoothing: antialiased; }
+
+@layer components {
+/* Insomniac-style bold, tight uppercase labels */
+.label { font-weight: 700; text-transform: uppercase; letter-spacing: -0.04em; }
+.micro { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0; line-height: 1.55; }
+
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee { animation: marquee 40s linear infinite; }
+.marquee.paused { animation-play-state: paused; }
+
+@keyframes blink { 50% { opacity: 0.25; } }
+.blink { animation: blink 1.2s steps(2) infinite; }
+
+.grain { position: relative; overflow: hidden; isolation: isolate; }
+.grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.scan::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.18;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.6) 0 1px, transparent 1px 3px);
+}
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+}
