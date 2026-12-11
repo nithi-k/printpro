@@ -12,7 +12,8 @@ require_once ABSPATH . 'wp-admin/includes/file.php';
 require_once ABSPATH . 'wp-admin/includes/media.php';
 require_once ABSPATH . 'wp-admin/includes/image.php';
 
-$img_dir = rtrim( getenv( 'SEED_IMAGES' ) ?: '/seed/images', '/' );
+$img_dir = getenv( 'SEED_IMAGES' ) ?: ( is_dir( '/seed-images' ) ? '/seed-images' : '/seed/images' );
+$img_dir = rtrim( $img_dir, '/' );
 
 /* ---------- helpers ---------- */
 

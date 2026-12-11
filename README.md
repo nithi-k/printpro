@@ -8,8 +8,9 @@ Layout แบบ insomniacshop.com · ธีม PrintPro ดำ/ม่วง · 
 ## เริ่มใช้งานในเครื่อง
 
 ```bash
-./wordpress/setup.sh          # ครั้งแรก: หลังบ้าน http://localhost:8080/wp-admin (ต้องมี Docker)
-npm install && npm run dev    # หน้าร้าน http://localhost:3000
+npm install
+npm run backend    # หน้าต่างที่ 1: หลังบ้าน http://localhost:8080/wp-admin (ไม่ต้องใช้ Docker)
+npm run dev        # หน้าต่างที่ 2: หน้าร้าน  http://localhost:3000
 ```
 รายละเอียดหลังบ้าน วิธีใช้สำหรับทีม Omise และการขึ้นเซิร์ฟเวอร์: **[wordpress/README.md](wordpress/README.md)**
 

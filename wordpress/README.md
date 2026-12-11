@@ -10,17 +10,26 @@
   ลูกค้า ──► Next.js shop :3000 ──(ตะกร้า → Checkout)──► WooCommerce checkout + Omise :8080
 ```
 
-## ติดตั้งในเครื่อง (ครั้งแรก)
+## รันในเครื่อง (ไม่ต้องใช้ Docker)
 
-1. ติดตั้ง Docker — ฟรี: `brew install colima docker docker-compose && colima start`
-   (หรือ Docker Desktop — ใช้ฟรีได้เฉพาะบริษัทที่มีพนักงานไม่เกิน 250 คนและรายได้ไม่เกิน $10M)
-2. ในโฟลเดอร์โปรเจกต์:
-   ```bash
-   ./wordpress/setup.sh        # ติดตั้ง WordPress + WooCommerce + Omise + สินค้าตัวอย่าง
-   npm install && npm run dev  # หน้าร้าน http://localhost:3000
-   ```
-   สคริปต์จะพิมพ์ user/password ของ admin และของทีม (`printpro-team`) ให้ — เก็บไว้ (อยู่ในไฟล์ `.env` ด้วย)
-3. ครั้งต่อไปแค่ `docker compose up -d` แล้ว `npm run dev`
+ใช้ WordPress Playground — WordPress + WooCommerce รันใน Node.js, ฐานข้อมูล SQLite เก็บในโฟลเดอร์ `.wp-local/`
+
+```bash
+npm install
+npm run backend      # หน้าต่างที่ 1 — หลังบ้าน http://localhost:8080/wp-admin
+npm run dev          # หน้าต่างที่ 2 — หน้าร้าน  http://localhost:3000
+```
+
+- ครั้งแรกใช้เวลาหลายนาที (ดาวน์โหลด WordPress, WooCommerce, Omise แล้วใส่ข้อมูลตั้งต้น) ครั้งต่อไปเปิดในไม่กี่วินาที
+- user/password ของ admin และทีม (`printpro-team`) แสดงตอนเริ่ม และเก็บในไฟล์ `.env`
+- สินค้า ออเดอร์ และการแก้ไขทั้งหมดอยู่ใน `.wp-local/` — ลบโฟลเดอร์นี้ = เริ่มใหม่หมด
+- หยุด: `Ctrl+C`
+
+### ทางเลือก: Docker (เหมือนเซิร์ฟเวอร์จริง, ใช้ MySQL)
+
+```bash
+./wordpress/setup.sh   # ต้องมี Docker Desktop หรือ Colima
+```
 
 ## ทีมงานแก้อะไรได้ที่ไหน
 

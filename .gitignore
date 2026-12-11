@@ -5,4 +5,5 @@ out
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+.wp-local/
 .DS_Store
