@@ -50,8 +50,12 @@ export async function getCollection(slug: string) {
 }
 
 export async function getSite(): Promise<Site> {
+  // Free-shipping threshold comes from the store's shipping rules (admin › Stores), so the cart bar
+  // always matches what checkout charges.
+  const config = await getStoreConfig();
+  const freeOver = config?.shipping.freeOver;
   return {
-    settings: content.settings,
+    settings: freeOver === undefined ? content.settings : { ...content.settings, free_ship: String(freeOver) },
     slides: content.slides,
     tiles: content.tiles,
     pages: content.pages.map(({ slug, title }) => ({ slug, title })),

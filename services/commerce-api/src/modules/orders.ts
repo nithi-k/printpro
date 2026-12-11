@@ -7,6 +7,7 @@ import type { Identity } from "../core/auth.ts";
 import { storeContext, type StoreContext } from "./stores.ts";
 import { providerByName, providerFor, METHOD_LABEL } from "../payments/index.ts";
 import { erpFor, type ErpOrder } from "../erp/index.ts";
+import { shippingFee } from "../../../../packages/commerce-sdk/src/shipping.ts";
 
 /**
  * Checkout & orders. The platform owns the order + payment; the store backend (Woo) receives
@@ -17,7 +18,7 @@ type Row = Record<string, string | number>;
 
 const toView = (r: Row): OrderView => ({
   id: String(r.id), key: String(r.key), store: String(r.store_id), status: r.status as OrderStatus,
-  total: Number(r.total), currency: String(r.currency), items: JSON.parse(String(r.items)),
+  total: Number(r.total), shipping: Number(r.shipping_fee ?? 0), currency: String(r.currency), items: JSON.parse(String(r.items)),
   customer: { name: String(r.customer_name), email: String(r.customer_email), phone: String(r.customer_phone) },
   payment: { method: r.payment_method as PaymentMethod, action: JSON.parse(String(r.payment_action)) as PaymentAction },
   createdAt: String(r.created_at),
@@ -65,6 +66,10 @@ export async function checkout(storeId: string, body: CheckoutRequest, user: Ide
     items.push({ productId: p.id, variationId, name: p.name, size: line.size, qty: line.qty, price: p.price, image: p.image });
   }
 
+  // Shipping is set per store (admin › Stores) and computed here, never by the browser.
+  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const shipping = shippingFee(store.shipping, subtotal, items.reduce((s, i) => s + i.qty, 0));
+
   // 2. Create the order in the store backend (Woo validates stock and computes the final total).
   const id = nextOrderId(store.id, store.orderPrefix);
   const key = crypto.randomBytes(18).toString("base64url");
@@ -73,16 +78,17 @@ export async function checkout(storeId: string, body: CheckoutRequest, user: Ide
     lines: items.map((i) => ({ productId: i.productId, variationId: i.variationId, qty: i.qty })),
     customer: { name: body.customer.name.trim(), email: body.customer.email.trim(), phone: body.customer.phone.trim() },
     shipping: body.shipping, note: body.note, paymentTitle: METHOD_LABEL[body.payment.method],
+    shippingFee: shipping,
   });
-  const total = created.total || items.reduce((s, i) => s + i.price * i.qty, 0);
+  const total = created.total || subtotal + shipping;
 
   // 3. Save, then charge with the company's gateway.
   const t = now();
   db.prepare(`INSERT INTO orders (id, store_id, key, backend_order_id, status, total, currency, items, customer_name, customer_email, customer_phone,
-      customer_sub, shipping, payment_method, payment_provider, created_at, updated_at) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      customer_sub, shipping, payment_method, payment_provider, shipping_fee, created_at, updated_at) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(id, store.id, key, created.backendOrderId, total, created.currency || store.currency, JSON.stringify(items),
       body.customer.name.trim(), body.customer.email.trim().toLowerCase(), body.customer.phone.trim(), user?.sub ?? "",
-      JSON.stringify(body.shipping), body.payment.method, provider.name, t, t);
+      JSON.stringify(body.shipping), body.payment.method, provider.name, shipping, t, t);
 
   const returnUrl = new URL(body.returnUrl);
   returnUrl.searchParams.set("order", id);

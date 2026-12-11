@@ -139,7 +139,7 @@ export function registerAdmin() {
         <td>${e(o.store)}<div class="muted" style="font-size:12px">Woo #${e(o.backendOrderId)}</div></td>
         <td>${e(o.customer.name)}<div class="muted" style="font-size:12px">${e(o.customer.email)} · ${e(o.customer.phone)}</div></td>
         <td>${o.items.map((i) => `${e(i.name)}${i.size ? ` (${e(i.size)})` : ""} × ${i.qty}`).join("<br>")}</td>
-        <td>${thb(o.total)}</td><td>${e(o.payment.method)}<div class="muted" style="font-size:11px">${e(o.paymentRef)}</div></td>
+        <td>${thb(o.total)}${o.shipping ? `<div class="muted" style="font-size:12px">ship ${thb(o.shipping)}</div>` : ""}</td><td>${e(o.payment.method)}<div class="muted" style="font-size:11px">${e(o.paymentRef)}</div></td>
         <td><span class="pill ${e(o.status)}">${e(o.status)}</span></td><td class="muted" style="font-size:12px">${e(o.erpStatus)}</td>
         <td>${o.status === "pending" ? `<form method="post" action="/admin/orders/${e(o.id)}/refresh">${csrf(s)}<button class="btn ghost">Check</button></form>
           ${o.paymentRef.startsWith("mock_") ? `<form method="post" action="/admin/orders/${e(o.id)}/mock-pay" style="margin-top:6px">${csrf(s)}<button class="btn ghost">Mark test paid</button></form>` : ""}` : ""}</td></tr>`).join("")
@@ -240,6 +240,11 @@ export function registerAdmin() {
         ${field("backendUser", "API user", x.backendUser, { placeholder: "platform-api" })}
         ${field("backendSecret", "Application password", "", { type: "password", placeholder: x.backendSecret ? "saved — leave blank to keep" : "xxxx xxxx xxxx xxxx", hint: "WordPress › Users › Application Passwords. Encrypted." })}
       </div>${isNew ? "" : `<div class="row" style="margin-top:14px"><button class="btn ghost" formaction="/admin/stores/${e(x.id)}/test">Test connection</button></div>`}</div>
+      <div class="card"><h2>Shipping</h2><div class="grid">
+        ${field("shipFirst", "First item (฿)", String(x.shipping?.first ?? 0), { type: "number" })}
+        ${field("shipAdditional", "Each additional item (฿)", String(x.shipping?.additional ?? 0), { type: "number" })}
+        ${field("shipFreeOver", "Free shipping when subtotal ≥ (฿)", String(x.shipping?.freeOver ?? 0), { type: "number", hint: "0 = never free" })}
+      </div></div>
       <div class="card"><h2>ERP</h2><div class="grid">
         <div><label>Connector</label><select name="erpType"><option value="none" ${x.erpType === "none" ? "selected" : ""}>None (later)</option>
           <option value="webhook" ${x.erpType === "webhook" ? "selected" : ""}>Webhook — POST paid orders</option></select></div>
@@ -254,7 +259,8 @@ export function registerAdmin() {
     try {
       stores.save({ id: f.id, name: f.name, url: f.url, companyId: f.companyId, backendType: "woocommerce", backendUrl: f.backendUrl,
         backendUser: f.backendUser, backendSecret: f.backendSecret, currency: f.currency, orderPrefix: f.orderPrefix,
-        erpType: f.erpType === "webhook" ? "webhook" : "none", erpUrl: f.erpUrl, erpSecret: f.erpSecret });
+        erpType: f.erpType === "webhook" ? "webhook" : "none", erpUrl: f.erpUrl, erpSecret: f.erpSecret,
+        shipping: { first: Number(f.shipFirst), additional: Number(f.shipAdditional), freeOver: Number(f.shipFreeOver) } });
     } catch (err) {
       return redirect(res, `/admin/stores/${encodeURIComponent(f.id || "new")}?err=${encodeURIComponent((err as Error).message)}`);
     }

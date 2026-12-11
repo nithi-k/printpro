@@ -146,6 +146,7 @@ export function wooBackend(opts: { url: string; user: string; password: string }
         shipping: addr,
         customer_note: o.note ?? "",
         line_items: o.lines.map((l) => ({ product_id: l.productId, variation_id: l.variationId, quantity: l.qty })),
+        shipping_lines: [{ method_id: o.shippingFee > 0 ? "flat_rate" : "free_shipping", method_title: o.shippingFee > 0 ? "ค่าจัดส่ง" : "ส่งฟรี", total: o.shippingFee.toFixed(2) }],
         meta_data: [{ key: "_cbg_platform_order", value: o.platformOrderId }],
       });
       return { backendOrderId: String(order.id), total: Number(order.total), currency: order.currency };

@@ -37,6 +37,11 @@ const migrations: string[] = [
    CREATE TABLE counters (store_id TEXT PRIMARY KEY, seq INTEGER NOT NULL);`,
   // 2: remember when the store backend missed a status update, so it can be retried
   `ALTER TABLE orders ADD COLUMN backend_pending TEXT NOT NULL DEFAULT '';`,
+  // 3: shipping fee per store, and the fee charged on each order
+  `ALTER TABLE stores ADD COLUMN shipping_first REAL NOT NULL DEFAULT 0;
+   ALTER TABLE stores ADD COLUMN shipping_additional REAL NOT NULL DEFAULT 0;
+   ALTER TABLE stores ADD COLUMN free_shipping_over REAL NOT NULL DEFAULT 0;
+   ALTER TABLE orders ADD COLUMN shipping_fee REAL NOT NULL DEFAULT 0;`,
 ];
 
 db.exec("CREATE TABLE IF NOT EXISTS _migrations (version INTEGER PRIMARY KEY)");

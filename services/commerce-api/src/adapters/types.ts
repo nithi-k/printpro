@@ -26,4 +26,5 @@ export type BackendOrderInput = {
   shipping: Address;
   note?: string;
   paymentTitle: string;
+  shippingFee: number;
 };

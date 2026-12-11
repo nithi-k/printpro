@@ -28,7 +28,7 @@ export const settings: SiteSettings = {
     "CLICK TO SUBSCRIBE TO OUR EMAIL FOR 10% OFF YOUR FIRST ORDER",
     "ALL IN ONE MERCH SOLUTION",
   ].join("\n"),
-  free_ship: "1500", // cart progress bar; "0" hides it
+  free_ship: "1500", // fallback only — the real threshold is set in Platform admin › Stores › Shipping
   contact_email: "printpro@chaiyaboon.com",
   contact_line: "https://lin.ee/JXKVmm4",
   facebook: "",
@@ -97,7 +97,8 @@ export const pages: ContentPage[] = [
     slug: "shipping-policy",
     title: "Shipping Policy",
     html: `
-      <p>ส่งฟรีทั่วประเทศเมื่อสั่งซื้อครบ ฿1,500 [ใส่ค่าส่งกรณีไม่ครบ]</p>
+      <p>ค่าจัดส่งชิ้นแรก ฿50 ชิ้นถัดไปชิ้นละ ฿10 (เช่น 3 ตัว = ฿70)</p>
+      <p>ส่งฟรีทั่วประเทศเมื่อสั่งซื้อครบ ฿1,500</p>
       <p>สินค้าพรีออเดอร์จัดส่งตามรอบ [ใส่รอบจัดส่งและบริษัทขนส่ง]</p>`,
   },
   {

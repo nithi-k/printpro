@@ -18,6 +18,7 @@ export function registerPublicRoutes() {
       company: { id: company.id, name: company.name, legalName: company.legalName, taxId: company.taxId, branch: company.branch,
         address: company.address, phone: company.phone, email: company.email, logo: company.logo },
       payments: { methods: company.paymentMethods, omisePublicKey: company.omisePublicKey, testMode: company.testMode },
+      shipping: store.shipping,
       auth: { keycloak: keycloakEnabled() },
     };
     json(res, 200, body);

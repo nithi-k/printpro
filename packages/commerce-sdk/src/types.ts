@@ -50,6 +50,9 @@ export type Page = { slug: string; title: string; content: string };
 
 export type PaymentMethod = "promptpay" | "card" | "mock";
 
+/** Per store. Fee = first + additional × (items − 1); free when subtotal ≥ freeOver (0 = never). */
+export type ShippingRules = { first: number; additional: number; freeOver: number };
+
 /** Public store + company info a storefront may show. Never contains secrets. */
 export type StoreConfig = {
   store: { id: string; name: string; url: string; currency: string };
@@ -58,6 +61,7 @@ export type StoreConfig = {
     address: string; phone: string; email: string; logo: string;
   };
   payments: { methods: PaymentMethod[]; omisePublicKey: string | null; testMode: boolean };
+  shipping: ShippingRules;
   auth: { keycloak: boolean };
 };
 
@@ -87,7 +91,8 @@ export type OrderView = {
   key: string;         // secret key for guest lookup
   store: string;
   status: OrderStatus;
-  total: number;
+  total: number;       // incl. shipping
+  shipping: number;    // shipping fee charged
   currency: string;
   items: { name: string; size?: string; qty: number; price: number; image?: string }[];
   customer: { name: string; email: string; phone: string };

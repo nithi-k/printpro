@@ -8,6 +8,7 @@ import type { OrderView, PaymentMethod, StoreConfig } from "@/lib/types";
 import { useStore } from "@/lib/store";
 import { useCustomer } from "@/lib/useCustomer";
 import { thb } from "@/lib/format";
+import { shippingFee } from "@cbg/commerce-sdk";
 
 declare global {
   interface Window {
@@ -43,6 +44,8 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   const sub = lines.reduce((a, l) => a + l.price * l.qty, 0);
+  const ship = shippingFee(config.shipping, sub, lines.reduce((a, l) => a + l.qty, 0));
+  const freeLeft = config.shipping.freeOver > 0 ? Math.max(0, config.shipping.freeOver - sub) : 0;
   const demoItems = lines.some((l) => l.id <= 0);
   const realCard = method === "card" && Boolean(config.payments.omisePublicKey);
 
@@ -157,7 +160,12 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
             </li>
           ))}
         </ul>
-        <div className="label flex justify-between border-t border-white/10 pt-4 text-[15px]"><span>รวม</span><span>{thb(sub)}</span></div>
+        <div className="space-y-1.5 border-t border-white/10 pt-4 text-[14px]">
+          <div className="flex justify-between"><span className="opacity-70">ราคาสินค้า</span><span>{thb(sub)}</span></div>
+          <div className="flex justify-between"><span className="opacity-70">ค่าจัดส่ง</span><span>{ship ? thb(ship) : "ฟรี"}</span></div>
+          {ship > 0 && freeLeft > 0 && <p className="micro text-pp-glow">ซื้อเพิ่มอีก {thb(freeLeft)} ส่งฟรี</p>}
+        </div>
+        <div className="label mt-3 flex justify-between border-t border-white/10 pt-3 text-[15px]"><span>รวมทั้งหมด</span><span>{thb(sub + ship)}</span></div>
         <p className="micro mt-1 opacity-50">ราคาสุดท้ายยืนยันจากระบบตอนสั่งซื้อ</p>
         {error && <p className="mt-4 border border-red-500/50 bg-red-500/10 px-3 py-2 text-[13px] text-red-300">{error}</p>}
         {demoItems && <p className="mt-4 text-[13px] text-amber-300">มีสินค้าตัวอย่างในตะกร้า — ลบออกแล้วเลือกใหม่</p>}

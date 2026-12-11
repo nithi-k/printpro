@@ -15,7 +15,8 @@ export async function bootstrap() {
     console.log("[bootstrap] created company: cbg (test mode)");
   }
   if (!stores.list().length && wp) {
-    stores.save({ id: "printpro", name: "PrintPro Merch", url: "http://localhost:3000", companyId: "cbg", backendType: "woocommerce", backendUrl: wp, orderPrefix: "PP" });
+    stores.save({ id: "printpro", name: "PrintPro Merch", url: "http://localhost:3000", companyId: "cbg", backendType: "woocommerce", backendUrl: wp, orderPrefix: "PP",
+      shipping: { first: 50, additional: 10, freeOver: 1500 } });
     console.log("[bootstrap] created store: printpro →", wp);
   }
   void connectLocalWordPress();

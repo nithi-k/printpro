@@ -75,7 +75,8 @@ function Inner({ id, testMode, company }: { id: string; testMode: boolean; compa
             <span className="text-[14px]">{thb(i.price * i.qty)}</span>
           </div>
         ))}
-        <div className="label flex justify-between p-4 text-[15px]"><span>รวม</span><span>{thb(o.total)}</span></div>
+        <div className="flex justify-between px-4 pt-4 text-[14px]"><span className="opacity-70">ค่าจัดส่ง</span><span>{o.shipping ? thb(o.shipping) : "ฟรี"}</span></div>
+        <div className="label flex justify-between p-4 text-[15px]"><span>รวมทั้งหมด</span><span>{thb(o.total)}</span></div>
       </div>
       <p className="mt-4 text-[13px] opacity-60">อีเมลผู้สั่งซื้อ {o.customer.email} · ขายโดย {company}</p>
       <p className="mt-2 text-[13px] opacity-60">เก็บลิงก์หน้านี้ไว้เพื่อติดตามสถานะคำสั่งซื้อ</p>
