@@ -1,0 +1,8 @@
+{
+  "name": "@cbg/commerce-sdk",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Typed client + shared types for the CBG Commerce API. Used by every storefront.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" }
+}

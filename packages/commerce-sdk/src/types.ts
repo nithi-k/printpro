@@ -1,0 +1,98 @@
+// Shared domain types — the contract between every storefront and the Commerce API.
+
+export type Product = {
+  id: number;            // product ID in the store's backend (WooCommerce); 0 = demo data
+  slug: string;
+  name: string;
+  price: number;
+  compareAt?: number;
+  image: string;
+  images: string[];
+  badge?: string;
+  sizes: string[];
+  fit?: string;
+  band?: string;         // artist slug
+  bandName?: string;
+  details: string;       // short description (HTML)
+  description?: string;  // full description (HTML)
+  collection: string;    // collection slug
+  inStock: boolean;
+};
+
+export type Collection = { slug: string; name: string; description: string; image?: string };
+
+export type Card = { id: number | string; title: string; image: string | null; link: string; wordmark: boolean; position?: string };
+
+export type SiteSettings = {
+  topbar_title: string;
+  topbar_text: string;
+  topbar_link: string;
+  preorder_date: string;
+  festival_date: string;
+  marquee: string;
+  free_ship: string;
+  contact_email: string;
+  contact_line: string;
+  facebook: string;
+  instagram: string;
+  tiktok: string;
+  collection_logo: string;
+};
+
+export type SiteContent = {
+  settings: SiteSettings;
+  slides: Card[];
+  tiles: Card[];
+  pages: { title: string; slug: string }[];
+};
+
+export type Page = { slug: string; title: string; content: string };
+
+export type PaymentMethod = "promptpay" | "card" | "mock";
+
+/** Public store + company info a storefront may show. Never contains secrets. */
+export type StoreConfig = {
+  store: { id: string; name: string; url: string; currency: string };
+  company: {
+    id: string; name: string; legalName: string; taxId: string; branch: string;
+    address: string; phone: string; email: string; logo: string;
+  };
+  payments: { methods: PaymentMethod[]; omisePublicKey: string | null; testMode: boolean };
+  auth: { keycloak: boolean };
+};
+
+export type Address = {
+  name: string; phone: string; line1: string; line2?: string;
+  district?: string; city: string; province: string; postcode: string; country?: string;
+};
+
+export type CheckoutRequest = {
+  items: { productId: number; size?: string; qty: number }[];
+  customer: { name: string; email: string; phone: string };
+  shipping: Address;
+  note?: string;
+  payment: { method: PaymentMethod; token?: string };
+  returnUrl: string; // where the customer lands after a card 3-D Secure step (gets ?order=&key=)
+};
+
+export type OrderStatus = "pending" | "paid" | "failed" | "cancelled" | "expired";
+
+export type PaymentAction =
+  | { type: "qr"; image: string; expiresAt?: string }
+  | { type: "redirect"; url: string }
+  | { type: "none" };
+
+export type OrderView = {
+  id: string;          // platform order number, e.g. PP-000012
+  key: string;         // secret key for guest lookup
+  store: string;
+  status: OrderStatus;
+  total: number;
+  currency: string;
+  items: { name: string; size?: string; qty: number; price: number; image?: string }[];
+  customer: { name: string; email: string; phone: string };
+  payment: { method: PaymentMethod; action: PaymentAction };
+  createdAt: string;
+};
+
+export type ApiError = { error: string; message: string };

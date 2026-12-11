@@ -1,0 +1,76 @@
+# PrintPro back office: WordPress + WooCommerce + MySQL (local development).
+#   ./wordpress/setup.sh   — first time (starts everything and installs the demo content)
+#   docker compose up -d   — afterwards
+# Admin:  http://localhost:8080/wp-admin      Shop (Next.js): npm run dev → http://localhost:3000
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: printpro
+      MYSQL_USER: printpro
+      MYSQL_PASSWORD: ${DB_PASSWORD:-printpro-local}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-printpro-root-local}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_ROOT_PASSWORD:-printpro-root-local}"]
+      interval: 5s
+      retries: 30
+
+  wordpress:
+    image: wordpress:6.7-php8.2-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: printpro
+      WORDPRESS_DB_USER: printpro
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-printpro-local}
+      PRINTPRO_FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      # WordPress calls this to refresh the shop after edits (host.docker.internal = your computer)
+      PRINTPRO_REVALIDATE_URL: ${REVALIDATE_URL:-http://host.docker.internal:3000}
+      PRINTPRO_REVALIDATE_SECRET: ${REVALIDATE_SECRET:-change-me-local-secret}
+      PRINTPRO_PLATFORM_SECRET: ${WP_PLATFORM_SECRET:-}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('PRINTPRO_FRONTEND_URL', getenv('PRINTPRO_FRONTEND_URL'));
+        define('PRINTPRO_REVALIDATE_URL', getenv('PRINTPRO_REVALIDATE_URL'));
+        define('PRINTPRO_REVALIDATE_SECRET', getenv('PRINTPRO_REVALIDATE_SECRET'));
+        define('PRINTPRO_PLATFORM_SECRET', getenv('PRINTPRO_PLATFORM_SECRET'));
+        define('WP_ENVIRONMENT_TYPE', 'local');
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - wp_data:/var/www/html
+      - ./wordpress/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+
+  # One-off WP-CLI container used by setup.sh
+  wpcli:
+    image: wordpress:cli-php8.2
+    profiles: ["tools"]
+    user: "33:33"
+    depends_on:
+      - wordpress
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: printpro
+      WORDPRESS_DB_USER: printpro
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-printpro-local}
+      SEED_IMAGES: /seed-images
+      PRINTPRO_TEAM_USER: ${TEAM_USER:-printpro-team}
+      PRINTPRO_TEAM_PASSWORD: ${TEAM_PASSWORD:-}
+      HOME: /tmp
+    volumes:
+      - wp_data:/var/www/html
+      - ./wordpress/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./wordpress/seed:/seed:ro
+      - ../apps/shop-printpro/public/images:/seed-images:ro
+
+volumes:
+  db_data:
+  wp_data:

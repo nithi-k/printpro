@@ -1,0 +1,19 @@
+# Keycloak — one login for staff and customers across all CBG stores.
+# Needs Docker. Start:  docker compose -f infra/docker-compose.keycloak.yml up -d
+# Console: http://localhost:8180/admin   (KEYCLOAK_ADMIN_USER / KEYCLOAK_ADMIN_PASSWORD from .env)
+# Then follow "Keycloak" in README.md to copy the two client secrets into .env.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm", "--http-port=8180"]
+    restart: unless-stopped
+    ports: ["8180:8180"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD in .env}
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./keycloak/realm-cbg.json:/opt/keycloak/data/import/realm-cbg.json:ro
+      - keycloak-data:/opt/keycloak/data
+volumes:
+  keycloak-data:

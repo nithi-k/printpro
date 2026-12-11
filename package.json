@@ -1,29 +1,21 @@
 {
-  "name": "printpro-rock-alarm-2027",
-  "version": "0.1.0",
+  "name": "cbg-commerce-platform",
+  "version": "0.2.0",
   "private": true,
+  "description": "CBG commerce platform: Commerce API + storefronts (PrintPro first) on WooCommerce",
+  "workspaces": ["apps/*", "services/*", "packages/*"],
+  "engines": { "node": ">=22.18" },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "backend": "node wordpress/playground/run.mjs"
-  },
-  "dependencies": {
-    "framer-motion": "^15.0.2",
-    "lucide-react": "^1.89.0",
-    "next": "^15.5.29",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "server-only": "^0.0.1",
-    "zustand": "^5.1.0"
+    "dev": "node scripts/dev.mjs",
+    "backend": "node backoffice/wordpress/playground/run.mjs",
+    "api": "npm run dev -w @cbg/commerce-api",
+    "shop": "npm run dev -w @cbg/shop-printpro",
+    "build": "npm run build -w @cbg/shop-printpro",
+    "typecheck": "tsc -p services/commerce-api --noEmit && tsc -p apps/shop-printpro --noEmit"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
     "@wp-playground/cli": "3.1.68",
-    "postcss": "^8.5.34",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@types/node": "^26.6.11"
   }
 }

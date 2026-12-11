@@ -1,0 +1,11 @@
+{
+  "name": "@cbg/commerce-api",
+  "version": "0.2.0",
+  "private": true,
+  "description": "The layer over WooCommerce: companies, payment gateways, stores, checkout, orders, auth, ERP hook.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --experimental-strip-types --disable-warning=ExperimentalWarning src/server.ts",
+    "start": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/server.ts"
+  }
+}

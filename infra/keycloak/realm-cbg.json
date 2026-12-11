@@ -1,0 +1,79 @@
+{
+  "realm": "cbg",
+  "displayName": "CBG",
+  "enabled": true,
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "sslRequired": "external",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "th",
+    "en"
+  ],
+  "defaultLocale": "th",
+  "roles": {
+    "realm": [
+      {
+        "name": "customer",
+        "description": "Shopper on any CBG store"
+      },
+      {
+        "name": "store-manager",
+        "description": "Staff: manages a store's products, content and orders"
+      },
+      {
+        "name": "platform-admin",
+        "description": "Staff: manages companies, payment gateways and stores in the Commerce API admin"
+      }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-cbg",
+    "composite": true,
+    "composites": {
+      "realm": [
+        "customer",
+        "offline_access",
+        "uma_authorization"
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "cbg-shop",
+      "name": "CBG storefronts",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      }
+    },
+    {
+      "clientId": "platform-admin",
+      "name": "CBG Commerce platform admin",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:4000/admin/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:4000"
+      ]
+    }
+  ]
+}
