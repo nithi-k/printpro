@@ -42,3 +42,17 @@ body { font-family: var(--font-sans); font-size: 13px; -webkit-font-smoothing: a
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 }
+
+/* Content from WordPress pages */
+.wp-content { font-size: 15px; line-height: 1.75; color: rgba(255,255,255,.82); }
+.wp-content > * + * { margin-top: 1em; }
+.wp-content h2, .wp-content h3 { color: #fff; font-weight: 700; text-transform: uppercase; letter-spacing: -0.03em; line-height: 1.1; margin-top: 1.8em; }
+.wp-content h2 { font-size: 24px; } .wp-content h3 { font-size: 18px; }
+.wp-content a { color: #b98cff; text-decoration: underline; text-underline-offset: 3px; }
+.wp-content ul, .wp-content ol { padding-left: 1.3em; } .wp-content ul { list-style: disc; } .wp-content ol { list-style: decimal; }
+.wp-content img { max-width: 100%; height: auto; }
+.wp-content table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.wp-content th, .wp-content td { border-bottom: 1px solid rgba(255,255,255,.15); padding: 8px 6px; text-align: left; }
+.wp-content th { color: #b98cff; text-transform: uppercase; font-size: 11px; }
+.wp-content blockquote { border-left: 3px solid #7b2fff; padding-left: 1em; color: #fff; }
+.wp-content em { color: rgba(255,255,255,.5); }

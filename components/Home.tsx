@@ -2,59 +2,58 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { COLLECTION, getProduct } from "@/lib/catalog";
+import type { Card } from "@/lib/types";
 
-const C = "/collections/rock-alarm-2027/";
-const img = (slug: string) => getProduct(slug)!.image;
+/* All content here comes from WordPress: Hero Slides, Home Tiles, PrintPro Site settings. */
 
-/* ───────── Hero slideshow (collection content → Rock Alarm 2027 artwork) ───────── */
-type Slide = { href: string; src: string; pos?: string; wordmark?: boolean; label: string };
-const slides: Slide[] = [
-  { href: C, src: COLLECTION.keyVisual, label: "Shop Rock Alarm 2027" },
-  { href: "/products/rock-alarm-fade-tee-v4/", src: img("rock-alarm-fade-tee-v4"), pos: "center 42%", wordmark: true, label: "Shop Fade Tee V4" },
-  { href: "/products/saosin-fade-tee-v6/", src: img("saosin-fade-tee-v6"), pos: "center 45%", wordmark: true, label: "Shop Saosin Fade Tee V6" },
-];
-
-export function HeroSlider() {
+/* ───────── Hero slideshow ───────── */
+export function HeroSlider({ slides, logo }: { slides: Card[]; logo: string }) {
+  const list = slides.filter((s) => s.image);
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
-    if (paused) return;
-    const t = setTimeout(() => setI((n) => (n + 1) % slides.length), 6000);
+    if (paused || list.length < 2) return;
+    const t = setTimeout(() => setI((n) => (n + 1) % list.length), 6000);
     return () => clearTimeout(t);
-  }, [i, paused]);
-  const s = slides[i];
+  }, [i, paused, list.length]);
+  if (!list.length) return null;
+  const s = list[i % list.length];
   return (
     <section className="relative aspect-[4/5] overflow-hidden bg-black md:aspect-[16/8.6]">
       <AnimatePresence initial={false}>
-        <motion.div key={i} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7 }}>
-          <Link href={s.href} aria-label={s.label} className="absolute inset-0">
-            <motion.img src={s.src} alt="" className="h-full w-full object-cover" style={{ objectPosition: s.pos ?? "center" }}
+        <motion.div key={s.id} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7 }}>
+          <Link href={s.link || "/"} aria-label={s.title} className="absolute inset-0">
+            <motion.img src={s.image!} alt={s.title} className="h-full w-full object-cover" style={{ objectPosition: s.position || "center" }}
               initial={{ scale: 1.08 }} animate={{ scale: 1 }} transition={{ duration: 6, ease: "linear" }} />
           </Link>
         </motion.div>
       </AnimatePresence>
-      {s.wordmark && <img src={COLLECTION.wordmarkWhite} alt="Rock Alarm Festival" className="pointer-events-none absolute bottom-6 right-14 z-10 w-[38%] max-w-[300px] drop-shadow-[0_4px_20px_rgba(0,0,0,.6)]" />}
-      <button aria-label="Previous slide" onClick={() => setI((i - 1 + slides.length) % slides.length)} className="absolute left-3 top-1/2 z-10 -translate-y-1/2 p-2 text-white hover:text-pp-glow">
-        <svg viewBox="0 0 24 24" className="h-8 w-8 fill-none stroke-current" strokeWidth="1.4"><path d="M15 4 7 12l8 8" /></svg>
-      </button>
-      <button aria-label="Next slide" onClick={() => setI((i + 1) % slides.length)} className="absolute right-3 top-1/2 z-10 -translate-y-1/2 p-2 text-white hover:text-pp-glow">
-        <svg viewBox="0 0 24 24" className="h-8 w-8 fill-none stroke-current" strokeWidth="1.4"><path d="m9 4 8 8-8 8" /></svg>
-      </button>
-      <div className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
-        {slides.map((_, k) => <button key={k} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} className={`h-[3px] w-8 transition ${k === i ? "bg-pp" : "bg-white/40"}`} />)}
-      </div>
-      <button aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => setPaused(!paused)} className="absolute bottom-5 right-4 z-10 text-white">
-        {paused ? "▶" : <span className="flex gap-[3px]"><i className="block h-3 w-[3px] bg-white" /><i className="block h-3 w-[3px] bg-white" /></span>}
-      </button>
+      {s.wordmark && logo && <img src={logo} alt="" className="pointer-events-none absolute bottom-6 right-14 z-10 w-[38%] max-w-[300px] drop-shadow-[0_4px_20px_rgba(0,0,0,.6)]" />}
+      {list.length > 1 && (
+        <>
+          <button aria-label="Previous slide" onClick={() => setI((i - 1 + list.length) % list.length)} className="absolute left-3 top-1/2 z-10 -translate-y-1/2 p-2 text-white hover:text-pp-glow">
+            <svg viewBox="0 0 24 24" className="h-8 w-8 fill-none stroke-current" strokeWidth="1.4"><path d="M15 4 7 12l8 8" /></svg>
+          </button>
+          <button aria-label="Next slide" onClick={() => setI((i + 1) % list.length)} className="absolute right-3 top-1/2 z-10 -translate-y-1/2 p-2 text-white hover:text-pp-glow">
+            <svg viewBox="0 0 24 24" className="h-8 w-8 fill-none stroke-current" strokeWidth="1.4"><path d="m9 4 8 8-8 8" /></svg>
+          </button>
+          <div className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
+            {list.map((x, k) => <button key={x.id} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} className={`h-[3px] w-8 transition ${k === i % list.length ? "bg-pp" : "bg-white/40"}`} />)}
+          </div>
+          <button aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => setPaused(!paused)} className="absolute bottom-5 right-4 z-10 text-white">
+            {paused ? "▶" : <span className="flex gap-[3px]"><i className="block h-3 w-[3px] bg-white" /><i className="block h-3 w-[3px] bg-white" /></span>}
+          </button>
+        </>
+      )}
     </section>
   );
 }
 
 /* ───────── Scrolling text bar ───────── */
-export function TextBar() {
+export function TextBar({ text }: { text: string }) {
   const [paused, setPaused] = useState(false);
-  const msg = ["PRE-ORDER ROCK ALARM 2027 OPENS 25.12.2026", "FREE SHIPPING ON ORDERS OVER ฿1,500", "CLICK TO SUBSCRIBE TO OUR EMAIL FOR 10% OFF YOUR FIRST ORDER", "ALL IN ONE MERCH SOLUTION"];
+  const msg = text.split("\n").map((m) => m.trim()).filter(Boolean);
+  if (!msg.length) return null;
   return (
     <div className="relative flex items-center overflow-hidden py-2.5">
       <div className={`marquee flex w-max whitespace-nowrap text-[20px] font-bold uppercase tracking-tight md:text-[24px] ${paused ? "paused" : ""}`}>
@@ -67,30 +66,18 @@ export function TextBar() {
   );
 }
 
-/* ───────── Square tiles (2-column grid, like the reference) ───────── */
-type Tile = { href: string; src: string; label: string; wordmark?: boolean };
-const tiles: Tile[] = [
-  { href: C, src: COLLECTION.keyVisualSquare, label: "Rock Alarm 2027" },
-  { href: "/products/rock-alarm-fade-tee-v2/", src: img("rock-alarm-fade-tee-v2"), label: "Fade Tee V2", wordmark: true },
-  { href: "/products/rock-alarm-black-tee-v1/", src: img("rock-alarm-black-tee-v1"), label: "Black Tee V1" },
-  { href: `${C}?band=saosin`, src: img("saosin-black-tee-v5"), label: "Saosin" },
-  { href: `${C}?band=suicide-silence`, src: img("suicide-silence-tee-v7"), label: "Suicide Silence" },
-  { href: `${C}?band=tdwp`, src: img("the-devil-wears-prada-v9"), label: "The Devil Wears Prada" },
-  { href: "/products/suicide-silence-tee-v8/", src: img("suicide-silence-tee-v8"), label: "Suicide Silence V8" },
-  { href: `${C}?band=underoath`, src: img("underoath-tee-v11"), label: "Underoath" },
-];
-
-export function TileGrid() {
+/* ───────── Square tiles (2-column grid) ───────── */
+export function TileGrid({ tiles, logo }: { tiles: Card[]; logo: string }) {
   return (
     <div className="grid gap-2.5 md:grid-cols-2">
-      {tiles.map((t, i) => (
-        <motion.div key={t.href + i} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.6, delay: (i % 2) * 0.08 }}>
-          <Link href={t.href} className="group relative block aspect-square overflow-hidden bg-card">
-            <img src={t.src} alt={t.label} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.05]" />
-            {t.wordmark && <img src={COLLECTION.wordmarkWhite} alt="" className="pointer-events-none absolute bottom-6 right-6 w-[34%]" />}
+      {tiles.filter((t) => t.image).map((t, i) => (
+        <motion.div key={t.id} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.6, delay: (i % 2) * 0.08 }}>
+          <Link href={t.link || "/"} className="group relative block aspect-square overflow-hidden bg-card">
+            <img src={t.image!} alt={t.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.05]" style={{ objectPosition: t.position || "center" }} />
+            {t.wordmark && logo && <img src={logo} alt="" className="pointer-events-none absolute bottom-6 right-6 w-[34%]" />}
             <div className="absolute inset-0 bg-pp/0 transition group-hover:bg-pp/10" />
             <div className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between bg-pp px-4 py-3 transition-transform duration-300 group-hover:translate-y-0">
-              <span className="label text-[14px]">SHOP {t.label}</span><span>→</span>
+              <span className="label text-[14px]">SHOP {t.title}</span><span>→</span>
             </div>
           </Link>
         </motion.div>

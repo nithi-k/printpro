@@ -1,11 +1,14 @@
 import { B2BBanner, HeroSlider, TextBar, TileGrid } from "@/components/Home";
+import { getSite } from "@/lib/wp";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const site = await getSite();
+  const logo = site.settings.collection_logo;
   return (
-    <div className="space-y-0">
-      <HeroSlider />
-      <TextBar />
-      <TileGrid />
+    <div>
+      <HeroSlider slides={site.slides} logo={logo} />
+      <TextBar text={site.settings.marquee} />
+      <TileGrid tiles={site.tiles} logo={logo} />
       <B2BBanner />
     </div>
   );

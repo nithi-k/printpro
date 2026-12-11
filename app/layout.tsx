@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Shell from "@/components/Shell";
+import { getCollections, getProducts, getSite } from "@/lib/wp";
 
 export const metadata: Metadata = {
   title: "PrintPro Shop — Rock Alarm 2027 Merch",
   icons: { icon: "/images/printpro-logo.png" },
-  description: "เสื้อยืด Rock Alarm 2027 พรีออเดอร์ 25.12.2026 · เทศกาล 06.02.2027 · พิมพ์โดย PrintPro",
+  description: "เสื้อยืด Rock Alarm 2027 และบริการรับผลิตเมอร์ช — PrintPro by Chaiyaboon Brothers Group",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [site, products, collections] = await Promise.all([getSite(), getProducts(), getCollections()]);
   return (
     <html lang="th">
       <head>
@@ -17,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet" />
       </head>
       <body>
-        <Shell>{children}</Shell>
+        <Shell site={site} products={products} collections={collections}>{children}</Shell>
       </body>
     </html>
   );

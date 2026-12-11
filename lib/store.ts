@@ -1,18 +1,18 @@
 "use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-
-export type Line = { slug: string; option: string; qty: number };
+import type { CartLine, Product } from "./types";
 
 type State = {
-  lines: Line[];
+  lines: CartLine[];
   cartOpen: boolean;
   menuOpen: boolean;
   subscribeOpen: boolean;
   searchOpen: boolean;
   set: (s: Partial<Pick<State, "cartOpen" | "menuOpen" | "subscribeOpen" | "searchOpen">>) => void;
-  add: (slug: string, option: string) => void;
-  qty: (slug: string, option: string, qty: number) => void;
+  add: (p: Product, size: string) => void;
+  qty: (slug: string, size: string, qty: number) => void;
+  clear: () => void;
 };
 
 export const useStore = create<State>()(
@@ -24,17 +24,18 @@ export const useStore = create<State>()(
       subscribeOpen: false,
       searchOpen: false,
       set: (s) => set(s),
-      add: (slug, option) =>
+      add: (p, size) =>
         set((s) => {
-          const hit = s.lines.find((l) => l.slug === slug && l.option === option);
-          return {
-            cartOpen: true,
-            lines: hit ? s.lines.map((l) => (l === hit ? { ...l, qty: l.qty + 1 } : l)) : [...s.lines, { slug, option, qty: 1 }],
-          };
+          const hit = s.lines.find((l) => l.slug === p.slug && l.size === size);
+          const lines = hit
+            ? s.lines.map((l) => (l === hit ? { ...l, qty: l.qty + 1, price: p.price, id: p.id } : l))
+            : [...s.lines, { id: p.id, slug: p.slug, name: p.name, price: p.price, image: p.image, fit: p.fit, size, qty: 1 }];
+          return { cartOpen: true, lines };
         }),
-      qty: (slug, option, qty) =>
-        set((s) => ({ lines: s.lines.map((l) => (l.slug === slug && l.option === option ? { ...l, qty } : l)).filter((l) => l.qty > 0) })),
+      qty: (slug, size, qty) =>
+        set((s) => ({ lines: s.lines.map((l) => (l.slug === slug && l.size === size ? { ...l, qty } : l)).filter((l) => l.qty > 0) })),
+      clear: () => set({ lines: [] }),
     }),
-    { name: "ra27-cart", partialize: (s) => ({ lines: s.lines }) }
+    { name: "pp-cart-v2", partialize: (s) => ({ lines: s.lines }) }
   )
 );

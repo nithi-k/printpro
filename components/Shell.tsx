@@ -1,27 +1,23 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BANDS, FESTIVAL_DATE, FREE_SHIP, PREORDER_OPENS, getProduct, products, thb } from "@/lib/catalog";
+import type { Collection, Product, Site } from "@/lib/types";
+import { encodeCart, thb } from "@/lib/format";
 import { useStore } from "@/lib/store";
-
-const C = "/collections/rock-alarm-2027/";
 
 /* ───────── PrintPro logo ───────── */
 export function Logo({ className = "" }: { className?: string }) {
   return <img src="/images/printpro-logo.png" alt="PrintPro" className={className} />;
 }
 
-const nav = {
-  collections: [["ROCK ALARM 2027", C], ["FESTIVAL TEES", `${C}?band=rock-alarm`], ["OVERSIZE FIT", `${C}?fit=Oversize`]],
-  shops: (Object.keys(BANDS) as (keyof typeof BANDS)[]).filter((b) => b !== "rock-alarm").map((b) => [BANDS[b].toUpperCase(), `${C}?band=${b}`]),
-  b2b: [["OVERVIEW", "/merch-production/"], ["PROCESS", "/merch-production/#process"], ["PRINT TECHNIQUES", "/merch-production/#techniques"], ["WHAT WE PRODUCE", "/merch-production/#products"], ["SUSTAINABILITY", "/merch-production/#sustainability"], ["GET A QUOTE", "/merch-production/#quote"]],
-  back: [["฿900 & UNDER", `${C}?max=900`], ["฿1,100 & UNDER", `${C}?max=1100`]],
-  footer: ["PRE-ORDER FAQ", "FAQ'S", "CONTACT", "SHIPPING POLICY", "RETURNS & EXCHANGES", "SIZE GUIDE", "TERMS & CONDITIONS", "PRIVACY POLICY"],
-};
+const asDate = (s: string) => (/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : `${s}${s.length <= 16 ? ":00" : ""}+07:00`);
+
+type Data = { site: Site; products: Product[]; collections: Collection[] };
 
 function NavGroup({ title, items, open: initial = false, onNav }: { title: string; items: string[][]; open?: boolean; onNav?: () => void }) {
   const [open, setOpen] = useState(initial);
+  if (!items.length) return null;
   return (
     <div>
       <button onClick={() => setOpen(!open)} className="label flex w-full items-center justify-between text-[15px] leading-[1.15] hover:text-pp-glow">
@@ -31,7 +27,7 @@ function NavGroup({ title, items, open: initial = false, onNav }: { title: strin
         {open && (
           <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden pl-[10px]">
             {items.map(([l, h]) => (
-              <li key={l}><Link href={h} onClick={onNav} className="micro block hover:text-pp-glow">{l}</Link></li>
+              <li key={l + h}><Link href={h} onClick={onNav} className="micro block hover:text-pp-glow">{l}</Link></li>
             ))}
           </motion.ul>
         )}
@@ -40,25 +36,38 @@ function NavGroup({ title, items, open: initial = false, onNav }: { title: strin
   );
 }
 
-function SideContent({ onNav }: { onNav?: () => void }) {
+function SideContent({ site, products, collections, onNav }: Data & { onNav?: () => void }) {
   const set = useStore((s) => s.set);
+  const first = collections[0] ? `/collections/${collections[0].slug}/` : "/";
+  const artists = useMemo(() => {
+    const m = new Map<string, string>();
+    products.forEach((p) => p.band && p.bandName && p.band !== "rock-alarm" && m.set(p.band, p.bandName));
+    return [...m].map(([slug, name]) => [name.toUpperCase(), `${first}?band=${slug}`]);
+  }, [products, first]);
+  const s = site.settings;
+  const socials = [["facebook", s.facebook], ["instagram", s.instagram], ["tiktok", s.tiktok]].filter(([, u]) => u);
   return (
     <div className="flex h-full flex-col">
-      <Link href={C} onClick={onNav} className="label block text-[15px] leading-[1.15] text-pp-glow hover:text-white">PRE-ORDER NOW</Link>
-      <Link href={`${C}?sort=new`} onClick={onNav} className="label block text-[15px] leading-[1.15] hover:text-pp-glow">NEW ARRIVALS</Link>
-      <NavGroup title="COLLECTIONS" items={nav.collections} open onNav={onNav} />
-      <NavGroup title="SHOPS" items={nav.shops} onNav={onNav} />
-      <NavGroup title="BACK CATALOGUE" items={nav.back} onNav={onNav} />
+      <Link href={first} onClick={onNav} className="label block text-[15px] leading-[1.15] text-pp-glow hover:text-white">PRE-ORDER NOW</Link>
+      <Link href={`${first}?sort=new`} onClick={onNav} className="label block text-[15px] leading-[1.15] hover:text-pp-glow">NEW ARRIVALS</Link>
+      <NavGroup title="COLLECTIONS" items={[...collections.map((c) => [c.name.toUpperCase(), `/collections/${c.slug}/`]), ["OVERSIZE FIT", `${first}?fit=Oversize`]]} open onNav={onNav} />
+      <NavGroup title="SHOPS" items={artists} onNav={onNav} />
+      <NavGroup title="BACK CATALOGUE" items={[["฿900 & UNDER", `${first}?max=900`], ["฿1,100 & UNDER", `${first}?max=1100`]]} onNav={onNav} />
       <div className="mt-4 border-t border-white/10 pt-3">
         <p className="micro mb-1 font-bold text-white/40">FOR BRANDS & EVENTS</p>
-        <NavGroup title="MERCH PRODUCTION" items={nav.b2b} open onNav={onNav} />
+        <NavGroup title="MERCH PRODUCTION" open onNav={onNav} items={[
+          ["OVERVIEW", "/merch-production/"], ["PROCESS", "/merch-production/#process"], ["PRINT TECHNIQUES", "/merch-production/#techniques"],
+          ["WHAT WE PRODUCE", "/merch-production/#products"], ["SUSTAINABILITY", "/merch-production/#sustainability"], ["GET A QUOTE", "/merch-production/#quote"],
+        ]} />
         <Link href="/merch-production/#quote" onClick={onNav} className="label mt-2 inline-block rounded-full bg-pp px-3 py-1.5 text-[12px] hover:brightness-110">GET A QUOTE →</Link>
       </div>
-      <div className="mt-5 flex gap-3">
-        {["facebook", "instagram", "tiktok"].map((s) => <a key={s} href="#" aria-label={s} className="hover:text-pp-glow"><SocialIcon name={s} /></a>)}
-      </div>
+      {socials.length > 0 && (
+        <div className="mt-5 flex gap-3">
+          {socials.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noopener" aria-label={name} className="hover:text-pp-glow"><SocialIcon name={name} /></a>)}
+        </div>
+      )}
       <ul className="mt-5">
-        {nav.footer.map((f) => <li key={f}><a href="#" className="micro font-bold hover:text-pp-glow">{f}</a></li>)}
+        {site.pages.map((p) => <li key={p.slug}><Link href={`/pages/${p.slug}/`} onClick={onNav} className="micro font-bold uppercase hover:text-pp-glow">{p.title}</Link></li>)}
         <li><button onClick={() => set({ subscribeOpen: true })} className="micro font-bold hover:text-pp-glow">SUBSCRIBE −10%</button></li>
       </ul>
       <p className="micro mt-4 opacity-50">© {new Date().getFullYear()} PRINTPRO · ALL IN ONE MERCH SOLUTION</p>
@@ -75,39 +84,40 @@ function SocialIcon({ name }: { name: string }) {
   return <svg viewBox="0 0 24 24" className="h-[13px] w-[13px] fill-current"><path d={d[name]} /></svg>;
 }
 
-/* ───────── Countdown (in place of the reference's live-radio bar) ───────── */
+/* ───────── Countdown bar (in place of the reference's live-radio bar) ───────── */
 function useCountdown(target: string) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
-  if (now === null) return null;
-  const ms = Math.max(0, new Date(target).getTime() - now);
+  if (now === null || !target) return null;
+  const ms = Math.max(0, new Date(asDate(target)).getTime() - now);
+  if (Number.isNaN(ms)) return null;
   return { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, s: Math.floor(ms / 1e3) % 60, done: ms === 0 };
 }
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export function TopBar() {
+function TopBar({ site }: { site: Site }) {
   const set = useStore((s) => s.set);
   const lines = useStore((s) => s.lines);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const pre = useCountdown(PREORDER_OPENS);
-  const fest = useCountdown(FESTIVAL_DATE);
-  const t = pre && !pre.done ? { label: "PRE-ORDER IN", c: pre } : { label: "FESTIVAL IN", c: fest };
+  const s = site.settings;
+  const pre = useCountdown(s.preorder_date);
+  const fest = useCountdown(s.festival_date);
+  const t = pre && !pre.done ? { label: "PRE-ORDER IN", c: pre } : fest && !fest.done ? { label: "FESTIVAL IN", c: fest } : null;
   const count = mounted ? lines.reduce((a, l) => a + l.qty, 0) : 0;
   return (
     <div className="flex items-center gap-4">
-      <Link href={C} className="flex h-[34px] min-w-0 flex-1 items-center gap-2 border border-[var(--line)] px-3 hover:border-pp sm:gap-3">
+      <Link href={s.topbar_link || "/"} className="flex h-[34px] min-w-0 flex-1 items-center gap-2 border border-[var(--line)] px-3 hover:border-pp sm:gap-3">
         <span className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-pp text-[8px]">▶</span>
-        <span className="truncate font-semibold sm:shrink-0">Rock Alarm 2027</span>
-        <span className="hidden truncate opacity-70 md:block">Festival merch by PrintPro · Pre-order 25.12.2026 · Festival 06.02.2027</span>
+        <span className="truncate font-semibold sm:shrink-0">{s.topbar_title}</span>
+        <span className="hidden truncate opacity-70 md:block">{s.topbar_text}</span>
         <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full bg-pp px-2.5 py-[3px] text-[10px] font-bold text-white">
           <span className="blink inline-block h-[6px] w-[6px] rounded-full bg-white" />
-          {t.c ? <><span className="hidden sm:inline">{t.label} </span>{`${t.c.d}D ${pad(t.c.h)}:${pad(t.c.m)}:${pad(t.c.s)}`}</> : "LIVE"}
+          {t ? <><span className="hidden sm:inline">{t.label} </span>{`${t.c.d}D ${pad(t.c.h)}:${pad(t.c.m)}:${pad(t.c.s)}`}</> : "LIVE"}
         </span>
       </Link>
       <div className="flex items-center gap-3">
         <IconBtn label="Search" onClick={() => set({ searchOpen: true })} d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4.3-4.3" />
-        <IconBtn label="Account" className="hidden md:grid" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6" />
         <button aria-label="Cart" onClick={() => set({ cartOpen: true })} className="relative grid h-6 w-6 place-items-center hover:text-pp-glow">
           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] fill-none stroke-current" strokeWidth="1.8"><path d="M5 8h14l-1.2 12H6.2L5 8Zm3 0a4 4 0 0 1 8 0" /></svg>
           {count > 0 && <span className="absolute -right-1.5 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-pp px-1 text-[9px] font-bold text-white">{count}</span>}
@@ -125,12 +135,19 @@ function IconBtn({ d, label, onClick, className = "grid" }: { d: string; label: 
   );
 }
 
-/* ───────── Cart drawer ───────── */
-function CartDrawer() {
+/* ───────── Cart drawer → WooCommerce checkout ───────── */
+function CartDrawer({ site }: { site: Site }) {
   const { lines, cartOpen, set, qty } = useStore();
-  const items = lines.map((l) => ({ ...l, p: getProduct(l.slug)! })).filter((x) => x.p);
-  const sub = items.reduce((a, x) => a + x.p.price * x.qty, 0);
-  const left = Math.max(0, FREE_SHIP - sub);
+  const [going, setGoing] = useState(false);
+  const freeShip = Number(site.settings.free_ship) || 0;
+  const sub = lines.reduce((a, x) => a + x.price * x.qty, 0);
+  const left = Math.max(0, freeShip - sub);
+  const canCheckout = Boolean(site.checkoutUrl) && lines.length > 0 && lines.every((l) => l.id > 0);
+  const checkout = () => {
+    if (!site.checkoutUrl || !canCheckout) return;
+    setGoing(true);
+    window.location.href = site.checkoutUrl + encodeCart(lines.map((l) => ({ id: l.id, size: l.size, qty: l.qty })));
+  };
   return (
     <AnimatePresence>
       {cartOpen && (
@@ -139,30 +156,32 @@ function CartDrawer() {
           <motion.aside className="fixed inset-y-0 right-0 z-[61] flex w-full max-w-[420px] flex-col border-l border-white/10 bg-coal"
             initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "tween", duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}>
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-              <p className="label text-[15px]">CART ({items.reduce((a, x) => a + x.qty, 0)})</p>
+              <p className="label text-[15px]">CART ({lines.reduce((a, x) => a + x.qty, 0)})</p>
               <button onClick={() => set({ cartOpen: false })} className="label text-[12px] underline hover:text-pp-glow">CLOSE</button>
             </div>
-            <div className="border-b border-white/10 px-5 py-3">
-              <p className="micro">{left ? <>YOU&apos;RE <b className="text-pp-glow">{thb(left)}</b> AWAY FROM FREE SHIPPING</> : <span className="text-pp-glow">YOU&apos;VE UNLOCKED FREE SHIPPING</span>}</p>
-              <div className="mt-2 h-[3px] bg-white/10"><div className="h-full bg-pp transition-all duration-500" style={{ width: `${Math.min(100, (sub / FREE_SHIP) * 100)}%` }} /></div>
-            </div>
+            {freeShip > 0 && (
+              <div className="border-b border-white/10 px-5 py-3">
+                <p className="micro">{left ? <>YOU&apos;RE <b className="text-pp-glow">{thb(left)}</b> AWAY FROM FREE SHIPPING</> : <span className="text-pp-glow">YOU&apos;VE UNLOCKED FREE SHIPPING</span>}</p>
+                <div className="mt-2 h-[3px] bg-white/10"><div className="h-full bg-pp transition-all duration-500" style={{ width: `${Math.min(100, (sub / freeShip) * 100)}%` }} /></div>
+              </div>
+            )}
             <ul className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
-              {!items.length && <li className="label pt-16 text-center text-[15px] opacity-40">YOUR CART IS EMPTY</li>}
-              {items.map(({ p, option, qty: q }) => (
-                <li key={p.slug + option} className="flex gap-3">
-                  <Link href={`/products/${p.slug}/`} onClick={() => set({ cartOpen: false })} className="h-[100px] w-[100px] shrink-0 overflow-hidden bg-card">
-                    <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+              {!lines.length && <li className="label pt-16 text-center text-[15px] opacity-40">YOUR CART IS EMPTY</li>}
+              {lines.map((l) => (
+                <li key={l.slug + l.size} className="flex gap-3">
+                  <Link href={`/products/${l.slug}/`} onClick={() => set({ cartOpen: false })} className="h-[100px] w-[100px] shrink-0 overflow-hidden bg-card">
+                    <img src={l.image} alt={l.name} className="h-full w-full object-cover" />
                   </Link>
                   <div className="flex flex-1 flex-col">
-                    <p className="label text-[13px] leading-tight">{p.name}</p>
-                    <p className="micro opacity-60">{option} · {p.fit} · PRE-ORDER</p>
+                    <p className="label text-[13px] leading-tight">{l.name}</p>
+                    <p className="micro opacity-60">{l.size}{l.fit ? ` · ${l.fit}` : ""}</p>
                     <div className="mt-auto flex items-center justify-between">
                       <div className="flex items-center border border-white/30">
-                        <button className="px-2.5 py-1 hover:text-pp-glow" onClick={() => qty(p.slug, option, q - 1)}>−</button>
-                        <span className="w-6 text-center">{q}</span>
-                        <button className="px-2.5 py-1 hover:text-pp-glow" onClick={() => qty(p.slug, option, q + 1)}>+</button>
+                        <button className="px-2.5 py-1 hover:text-pp-glow" onClick={() => qty(l.slug, l.size, l.qty - 1)}>−</button>
+                        <span className="w-6 text-center">{l.qty}</span>
+                        <button className="px-2.5 py-1 hover:text-pp-glow" onClick={() => qty(l.slug, l.size, l.qty + 1)}>+</button>
                       </div>
-                      <span className="font-semibold">{thb(p.price * q)}</span>
+                      <span className="font-semibold">{thb(l.price * l.qty)}</span>
                     </div>
                   </div>
                 </li>
@@ -170,8 +189,12 @@ function CartDrawer() {
             </ul>
             <div className="border-t border-white/10 p-5">
               <div className="label mb-3 flex justify-between text-[15px]"><span>SUBTOTAL</span><span>{thb(sub)}</span></div>
-              <button disabled={!items.length} className="label w-full rounded-full bg-pp py-3.5 text-[13px] text-white transition hover:bg-white hover:text-black disabled:opacity-30">CHECKOUT</button>
-              <p className="micro mt-2 text-center opacity-50">Payment (Omise / PromptPay) opens with pre-order on 25.12.2026</p>
+              <button onClick={checkout} disabled={!canCheckout || going} className="label w-full rounded-full bg-pp py-3.5 text-[13px] text-white transition hover:bg-white hover:text-black disabled:opacity-30">
+                {going ? "GOING TO CHECKOUT…" : "CHECKOUT"}
+              </button>
+              <p className="micro mt-2 text-center opacity-50">
+                {site.checkoutUrl ? "Secure checkout · PromptPay / card by Omise" : "Checkout opens once the WooCommerce back office is connected"}
+              </p>
             </div>
           </motion.aside>
         </>
@@ -181,11 +204,11 @@ function CartDrawer() {
 }
 
 /* ───────── Search, subscribe popup, mobile menu ───────── */
-function Overlays() {
+function Overlays(props: Data) {
   const { searchOpen, subscribeOpen, menuOpen, set } = useStore();
   const [q, setQ] = useState("");
   const [done, setDone] = useState(false);
-  const hits = q.length > 1 ? products.filter((p) => (p.name + " " + BANDS[p.band]).toLowerCase().includes(q.toLowerCase())) : [];
+  const hits = q.length > 1 ? props.products.filter((p) => `${p.name} ${p.bandName ?? ""}`.toLowerCase().includes(q.toLowerCase())) : [];
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && set({ searchOpen: false, subscribeOpen: false, menuOpen: false, cartOpen: false });
     addEventListener("keydown", k);
@@ -246,7 +269,7 @@ function Overlays() {
               <Logo className="h-12" />
               <button onClick={() => set({ menuOpen: false })} className="label underline">CLOSE</button>
             </div>
-            <SideContent onNav={() => set({ menuOpen: false })} />
+            <SideContent {...props} onNav={() => set({ menuOpen: false })} />
           </motion.aside>
         )}
       </AnimatePresence>
@@ -255,13 +278,13 @@ function Overlays() {
 }
 
 /* ───────── Frame: fixed left sidebar + content ───────── */
-export default function Shell({ children }: { children: React.ReactNode }) {
+export default function Shell({ children, ...data }: Data & { children: React.ReactNode }) {
   const set = useStore((s) => s.set);
   return (
     <>
       <aside className="no-scrollbar fixed inset-y-0 left-0 z-40 hidden w-[var(--side)] overflow-y-auto bg-black px-5 pb-20 pt-3 lg:block">
         <Link href="/" className="mb-4 block"><Logo className="w-[150px]" /></Link>
-        <SideContent />
+        <SideContent {...data} />
       </aside>
       <header className="sticky top-0 z-40 flex items-center justify-between bg-black px-4 py-2 lg:hidden">
         <Link href="/"><Logo className="h-11" /></Link>
@@ -270,14 +293,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </button>
       </header>
       <div className="lg:pl-[var(--side)]">
-        <div className="sticky top-[60px] z-30 bg-black px-4 py-2.5 lg:top-0 lg:px-5"><TopBar /></div>
+        <div className="sticky top-[60px] z-30 bg-black px-4 py-2.5 lg:top-0 lg:px-5"><TopBar site={data.site} /></div>
         <main className="px-4 pb-24 lg:px-5">{children}</main>
       </div>
       <button onClick={() => set({ subscribeOpen: true })} className="fixed bottom-4 left-4 z-50 rounded-md bg-pp px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_6px_30px_rgba(123,47,255,.45)] hover:brightness-110">
         Limited time 10%
       </button>
-      <CartDrawer />
-      <Overlays />
+      <CartDrawer site={data.site} />
+      <Overlays {...data} />
     </>
   );
 }
