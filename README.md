@@ -30,12 +30,15 @@ npm run dev
 |---|---|---|
 | หน้าร้าน PrintPro | http://localhost:3000 | – |
 | Platform admin (บริษัท, ร้าน, ออเดอร์) | http://localhost:4000/admin | `PLATFORM_ADMIN_PASSWORD` ใน `.env` |
-| หลังบ้าน WordPress (สินค้า, เนื้อหา) | http://localhost:8080/wp-admin | `ADMIN_USER` / `ADMIN_PASSWORD` ใน `.env` |
+| หลังบ้าน WordPress (สินค้า, สต็อก, ออเดอร์) | http://localhost:8080/wp-admin | `ADMIN_USER` / `ADMIN_PASSWORD` ใน `.env` |
 
 ครั้งแรก `.env` จะถูกสร้างพร้อมรหัสผ่านใหม่ และระบบสร้างบริษัท `cbg` (โหมดทดสอบ) + ร้าน `printpro` ให้เอง
 โหมดทดสอบที่ยังไม่ใส่ Omise key: PromptPay/บัตรเป็นการจำลอง กดปุ่ม "จำลองว่าจ่ายแล้ว" ในหน้าออเดอร์ได้
 
 แยกรันทีละส่วน: `npm run backend` · `npm run api` · `npm run shop` · ข้ามบางส่วน: `npm run dev -- --no-backend`
+
+## เนื้อหาเว็บ
+สไลด์ tile ข้อความ วันนับถอยหลัง และหน้า FAQ/นโยบาย อยู่ในโค้ดที่ `apps/shop-printpro/content/site.ts` (WordPress ใช้แค่สินค้า สต็อก ออเดอร์)
 
 ## เพิ่มเว็บใหม่ (ร้านที่ 2–5)
 1. หลังบ้าน: เปิด WordPress + WooCommerce ของร้านนั้น (หรือใช้ตัวเดิม) ติดตั้งปลั๊กอิน `backoffice/wordpress/mu-plugins`

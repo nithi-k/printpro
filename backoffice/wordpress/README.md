@@ -34,18 +34,15 @@ npm run backend      # หรือเปิดเฉพาะหลังบ้
 
 ## ทีมงานแก้อะไรได้ที่ไหน
 
-| อยากแก้ | เมนูใน /wp-admin |
+| อยากแก้ | ที่ไหน |
 |---|---|
-| เพิ่ม/แก้สินค้า ราคา รูป ไซส์ สต็อก | **Products** (ไซส์ = Variations ของ attribute *Size*) |
-| ศิลปิน / ทรง (ใช้กรองในหน้าคอลเลกชัน) | Products › Attributes › *Artist*, *Fit* |
-| ป้าย NEW / BEST SELLER / LIMITED | Product tags ของสินค้า |
-| คอลเลกชัน + รูปแบนเนอร์ + คำอธิบาย | **Products › Categories** |
-| สไลด์หน้าแรก | **Hero Slides** (รูป = Featured image, ลำดับ = Order) |
-| tile สี่เหลี่ยมหน้าแรก | **Home Tiles** |
-| แถบบนสุด, ข้อความวิ่ง, วันนับถอยหลัง, ส่งฟรี, ช่องทางติดต่อ | **PrintPro Site** |
-| หน้า FAQ, การจัดส่ง, ตารางไซส์ ฯลฯ (เพิ่มหน้าใหม่ได้) | **Pages** → แสดงที่ `/pages/<slug>/` และลิงก์ในเมนูซ้าย |
-| ออเดอร์ | **WooCommerce › Orders** |
-| Omise (PromptPay / บัตร) | ไม่ได้ตั้งที่นี่ — ตั้งที่ Platform admin › Companies (ใช้ร่วมกันทุกร้านของบริษัท) |
+| เพิ่ม/แก้สินค้า ราคา รูป ไซส์ สต็อก | wp-admin › **Products** (ไซส์ = Variations ของ attribute *Size*) |
+| ศิลปิน / ทรง (ใช้กรองในหน้าคอลเลกชัน) | wp-admin › Products › Attributes › *Artist*, *Fit* |
+| ป้าย NEW / BEST SELLER / LIMITED | wp-admin › Product tags ของสินค้า |
+| คอลเลกชัน + รูปแบนเนอร์ + คำอธิบาย | wp-admin › **Products › Categories** |
+| ออเดอร์ / จัดส่ง | wp-admin › **WooCommerce › Orders** |
+| สไลด์, tile หน้าแรก, แถบบน, ข้อความวิ่ง, วันนับถอยหลัง, หน้า FAQ/นโยบาย | **โค้ด**: `apps/shop-printpro/content/site.ts` (แก้แล้ว deploy) |
+| Omise / ข้อมูลบริษัท | Platform admin (`localhost:4000/admin`) |
 
 ## Omise
 

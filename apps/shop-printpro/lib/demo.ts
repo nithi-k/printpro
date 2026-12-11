@@ -1,6 +1,6 @@
-// Demo data — used when the Commerce API is not set or can't be reached,
-// so the shop still runs without the back office. Real data lives in WooCommerce.
-import type { Collection, Page, Product, Site } from "./types";
+// Demo products — used when the Commerce API is not set or can't be reached,
+// so the shop still runs without the back office. Real products live in WooCommerce.
+import type { Collection, Product } from "./types";
 
 const S = ["S", "M", "L", "XL", "2XL", "3XL"];
 const img = (f: string) => `/images/products/${f}.jpg`;
@@ -31,48 +31,3 @@ export const demoProducts: Product[] = [
 export const demoCollections: Collection[] = [
   { slug: C, name: "Rock Alarm 2027", description: "เสื้อ Rock Alarm Festival 2027 · พรีออเดอร์ 25.12.2026 · เทศกาล 06.02.2027", image: "/images/ra27-keyvisual.jpg" },
 ];
-
-const p = (slug: string) => `/products/${slug}/`;
-const c = `/collections/${C}/`;
-
-export const demoSite: Site = {
-  settings: {
-    topbar_title: "Rock Alarm 2027",
-    topbar_text: "Festival merch by PrintPro · Pre-order 25.12.2026 · Festival 06.02.2027",
-    topbar_link: c,
-    preorder_date: "2026-12-25T00:00",
-    festival_date: "2027-02-06T00:00",
-    marquee: "PRE-ORDER ROCK ALARM 2027 OPENS 25.12.2026\nFREE SHIPPING ON ORDERS OVER ฿1,500\nCLICK TO SUBSCRIBE TO OUR EMAIL FOR 10% OFF YOUR FIRST ORDER\nALL IN ONE MERCH SOLUTION",
-    free_ship: "1500",
-    contact_email: "printpro@chaiyaboon.com",
-    contact_line: "https://lin.ee/JXKVmm4",
-    facebook: "", instagram: "", tiktok: "",
-    collection_logo: "/images/ra-wordmark-white.png",
-  },
-  slides: [
-    { id: 1, title: "Rock Alarm 2027", image: "/images/ra27-keyvisual.jpg", link: c, wordmark: false },
-    { id: 2, title: "Fade Tee V4", image: img("ra-fade-tee-v4"), link: p("rock-alarm-fade-tee-v4"), wordmark: true, position: "center 42%" },
-    { id: 3, title: "Saosin Fade Tee V6", image: img("saosin-fade-tee-v6"), link: p("saosin-fade-tee-v6"), wordmark: true, position: "center 45%" },
-  ],
-  tiles: [
-    { id: 1, title: "Rock Alarm 2027", image: "/images/ra27-keyvisual-square.jpg", link: c, wordmark: false },
-    { id: 2, title: "Fade Tee V2", image: img("ra-fade-tee-v2"), link: p("rock-alarm-fade-tee-v2"), wordmark: true },
-    { id: 3, title: "Black Tee V1", image: img("ra-black-tee-v1"), link: p("rock-alarm-black-tee-v1"), wordmark: false },
-    { id: 4, title: "Saosin", image: img("saosin-black-tee-v5"), link: `${c}?band=saosin`, wordmark: false },
-    { id: 5, title: "Suicide Silence", image: img("suicide-silence-tee-v7"), link: `${c}?band=suicide-silence`, wordmark: false },
-    { id: 6, title: "The Devil Wears Prada", image: img("tdwp-tee-v9"), link: `${c}?band=the-devil-wears-prada`, wordmark: false },
-    { id: 7, title: "Suicide Silence V8", image: img("suicide-silence-tee-v8"), link: p("suicide-silence-tee-v8"), wordmark: false },
-    { id: 8, title: "Underoath", image: img("underoath-tee-v11"), link: `${c}?band=underoath`, wordmark: false },
-  ],
-  pages: [
-    { title: "Pre-order FAQ", slug: "pre-order-faq" }, { title: "FAQ", slug: "faq" }, { title: "Contact", slug: "contact" },
-    { title: "Shipping Policy", slug: "shipping-policy" }, { title: "Returns & Exchanges", slug: "returns-exchanges" },
-    { title: "Size Guide", slug: "size-guide" }, { title: "Terms & Conditions", slug: "terms-conditions" }, { title: "Privacy Policy", slug: "privacy-policy" },
-  ],
-  checkoutUrl: null,
-};
-
-export const demoPage = (slug: string): Page | null => {
-  const pg = demoSite.pages.find((x) => x.slug === slug);
-  return pg ? { slug, title: pg.title, content: "<p><em>เนื้อหาหน้านี้จะมาจาก WordPress เมื่อเชื่อมต่อหลังบ้านแล้ว</em></p>" } : null;
-};

@@ -1,10 +1,12 @@
 import "server-only";
 import { createCommerceClient, CommerceError, type CommerceClient } from "@cbg/commerce-sdk";
 import type { Collection, Page, Product, Site, StoreConfig } from "./types";
-import { demoCollections, demoPage, demoProducts, demoSite } from "./demo";
+import { demoCollections, demoProducts } from "./demo";
+import * as content from "@/content/site";
 
 /**
- * Data layer: everything goes through the CBG Commerce API (never straight to WooCommerce).
+ * Data layer: products & collections come from the CBG Commerce API (WooCommerce behind it).
+ * Site content (slides, tiles, texts, info pages) lives in code: content/site.ts.
  * This shop is store COMMERCE_STORE_ID; company info + payment come from the platform.
  * If the API is not running, demo data is shown so the site still works.
  * Pages are cached 5 minutes, or refreshed instantly when WordPress calls /api/revalidate.
@@ -48,15 +50,18 @@ export async function getCollection(slug: string) {
 }
 
 export async function getSite(): Promise<Site> {
-  const data = await load("site", (c) => c.site(), () => null);
-  if (!data) return { ...demoSite, checkoutUrl: cached ? "/checkout/" : null };
   return {
-    ...data,
-    settings: { ...demoSite.settings, ...data.settings, collection_logo: data.settings.collection_logo || demoSite.settings.collection_logo },
-    checkoutUrl: "/checkout/",
+    settings: content.settings,
+    slides: content.slides,
+    tiles: content.tiles,
+    pages: content.pages.map(({ slug, title }) => ({ slug, title })),
+    checkoutUrl: cached ? "/checkout/" : null,
   };
 }
 
-export const getPage = (slug: string): Promise<Page | null> => or404(load("page", (c) => c.page(slug), () => demoPage(slug)));
+export async function getPage(slug: string): Promise<Page | null> {
+  const p = content.pages.find((x) => x.slug === slug);
+  return p ? { slug: p.slug, title: p.title, content: p.html } : null;
+}
 
 export const getStoreConfig = (): Promise<StoreConfig | null> => load("config", (c) => c.config(), () => null);

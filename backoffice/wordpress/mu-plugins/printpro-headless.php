@@ -464,11 +464,7 @@ add_action( 'wp_dashboard_setup', function () {
 			'Add product'      => admin_url( 'post-new.php?post_type=product' ),
 			'Orders'           => admin_url( 'admin.php?page=wc-orders' ),
 			'Collections'      => admin_url( 'edit-tags.php?taxonomy=product_cat&post_type=product' ),
-			'Hero slides'      => admin_url( 'edit.php?post_type=pp_slide' ),
-			'Home tiles'       => admin_url( 'edit.php?post_type=pp_tile' ),
-			'Pages (FAQ etc.)' => admin_url( 'edit.php?post_type=page' ),
-			'Site text & dates'=> admin_url( 'admin.php?page=printpro-site' ),
-			'Payments (Omise)' => admin_url( 'admin.php?page=wc-settings&tab=checkout' ),
+			'Stock'            => admin_url( 'edit.php?post_type=product&product_type=variable' ),
 		);
 		echo '<div class="pp-grid">';
 		foreach ( $links as $label => $url ) {
@@ -491,6 +487,12 @@ add_action( 'wp_dashboard_setup', function () {
 // Hide what the team doesn't need.
 add_action( 'admin_menu', function () {
 	remove_menu_page( 'edit-comments.php' );
+	// Site content (slides, tiles, texts, info pages) now lives in the shop's code (content/site.ts).
+	// WordPress is only for products, stock and orders. Old entries are kept in the database, just hidden.
+	remove_menu_page( 'edit.php?post_type=pp_slide' );
+	remove_menu_page( 'edit.php?post_type=pp_tile' );
+	remove_menu_page( 'printpro-site' );
+	remove_menu_page( 'edit.php?post_type=page' );
 	if ( ! current_user_can( 'manage_options' ) ) {
 		remove_menu_page( 'tools.php' );
 		remove_menu_page( 'edit.php' ); // blog posts are not used by the shop

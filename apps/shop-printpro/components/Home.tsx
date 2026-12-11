@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Card } from "@/lib/types";
 
-/* All content here comes from WordPress: Hero Slides, Home Tiles, PrintPro Site settings. */
+/* Home content (slides, tiles, marquee) is edited in content/site.ts. */
 
 /* ───────── Hero slideshow ───────── */
 export function HeroSlider({ slides, logo }: { slides: Card[]; logo: string }) {
