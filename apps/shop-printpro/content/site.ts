@@ -164,7 +164,90 @@ export const pages: ContentPage[] = [
   {
     slug: "terms-conditions",
     title: "Terms & Conditions",
-    html: `<p>[TODO: terms and conditions — have legal review]</p>`,
+    html: `
+<p><strong>Business name:</strong> PrintPro by Chaiyaboon Brothers Group<br />
+<strong>Last updated:</strong> 14 December 2026</p>
+<p>These Terms and Conditions ("Terms") apply when you visit printpromerch.com or any PrintPro page that links to them (the "Site"), create an account, or buy from us. By using the Site or placing an order, you agree to these Terms together with our <a href="/pages/shipping-policy/">Shipping Policy</a>, <a href="/pages/refund-policy/">Refund Policy</a> and <a href="/pages/privacy-policy/">Privacy Policy</a>.</p>
+<p>We may update these Terms from time to time. The version on this page, with the date above, is the one that applies. Orders already placed follow the Terms in force when you placed them.</p>
+<h2>1. Who can use the Site</h2>
+<p>You can browse without an account. To buy, you must be able to enter into a binding agreement under Thai law. If you are under 20, please shop with the consent of a parent or legal guardian.</p>
+<h2>2. Your PrintPro account</h2>
+<p>An account lets you check out faster and see your orders in one place. One account works across all stores run by Chaiyaboon Brothers Group.</p>
+<ul>
+<li>Keep your email and password to yourself. You are responsible for activity on your account.</li>
+<li>Don't use someone else's account, or pretend to be another person or brand.</li>
+<li>Tell us right away at <a href="mailto:printpro@chaiyaboon.com">printpro@chaiyaboon.com</a> if you think someone else has used your account.</li>
+<li>We may suspend or close an account that breaks these Terms, is used for fraud, or puts other customers at risk.</li>
+</ul>
+<h2>3. Using the Site fairly</h2>
+<p>When you use the Site, please don't:</p>
+<ul>
+<li>Break the law, or use the Site for fraud or to buy with someone else's payment details.</li>
+<li>Use bots, scripts or other automated tools to buy, reserve, scrape or monitor products, especially limited or pre-order items.</li>
+<li>Overload, attack or try to get around the Site's security, or upload anything harmful such as malware.</li>
+<li>Buy for resale in bulk, or place orders designed to get around per-customer limits.</li>
+<li>Copy, frame or republish the Site or its content without our written permission.</li>
+</ul>
+<h2>4. Products, artwork and trademarks</h2>
+<p>The Site, including its design, text, photos and the PrintPro name and logo, belongs to Chaiyaboon Brothers Group. Festival and artist names, logos and artwork used on official merchandise (for example, Rock Alarm Festival and the artists on the line-up) belong to their respective owners and are used under licence. Buying a product gives you the product itself — not the right to reproduce its artwork or use these names and logos.</p>
+<h2>5. Orders and prices</h2>
+<ul>
+<li>Prices are shown in Thai baht (THB). Shipping is added at checkout as set out in our <a href="/pages/shipping-policy/">Shipping Policy</a>.</li>
+<li>Your order confirmation means we've received your order. A contract is formed when we accept it, which happens when your payment is confirmed.</li>
+<li>We may limit quantities per customer, per order or per address, and may decline or cancel an order — for example, if an item is out of stock, a price or description was wrong, payment fails, or the order looks fraudulent or breaks Section 3. If we cancel after you've paid, we refund you in full.</li>
+<li>We try to show colours and print details accurately, but screens vary, and hand-finished prints can differ slightly from photos.</li>
+<li>If we spot an error in a price or description, we may correct it. If it affects an order you've placed, we'll contact you before it ships so you can confirm or cancel.</li>
+</ul>
+<h2>6. Pre-orders</h2>
+<p>Some products, including festival merchandise, are sold as pre-orders.</p>
+<ul>
+<li>Pre-order items are produced after the pre-order period closes. Each order ships, or is ready to collect where that option is offered, within the estimated window shown on the product page and in your order confirmation.</li>
+<li>Windows are estimates. If production is delayed, we'll let you know by email with a new estimate.</li>
+<li>Pre-order quantities may be limited, and sizes can sell out.</li>
+<li>Cancellations and refunds for pre-orders follow our <a href="/pages/refund-policy/">Refund Policy</a>.</li>
+</ul>
+<h2>7. Payment</h2>
+<p>Payments are processed securely by our payment provider (Omise). We don't see or store your full card number. Your order is confirmed only after the payment goes through.</p>
+<h2>8. Shipping, refunds and privacy</h2>
+<p>Delivery is covered by our <a href="/pages/shipping-policy/">Shipping Policy</a>, refunds and cancellations by our <a href="/pages/refund-policy/">Refund Policy</a>, and how we handle your personal information by our <a href="/pages/privacy-policy/">Privacy Policy</a>.</p>
+<h2>9. Reviews, photos and posts</h2>
+<p>If you send us or tag us in reviews, photos or posts about PrintPro products, you confirm you have the right to share them. You allow us to repost and use them, with credit where practical, on our Site and social media to show our products. We won't sell your content, and you can ask us to take it down at any time.</p>
+<h2>10. Links to other sites</h2>
+<p>The Site may link to other websites, such as festival, artist or social media pages. We don't control them and aren't responsible for their content or privacy practices.</p>
+<h2>11. Our responsibility to you</h2>
+<p>We work to keep the Site accurate, secure and available, but we can't promise it will always be uninterrupted or error-free. To the extent permitted by Thai law:</p>
+<ul>
+<li>We are not liable for indirect or unforeseeable loss, or for delays caused by events outside our reasonable control, such as carrier delays, natural disasters or system outages.</li>
+<li>Our total liability for any order is limited to the amount you paid for that order.</li>
+</ul>
+<p>Nothing in these Terms limits your rights as a consumer under Thai law, or our liability where the law doesn't allow it to be limited.</p>
+<h2>12. If you break these Terms</h2>
+<p>If you break these Terms, we may cancel related orders, suspend or close your account, and take any action the law allows. You are responsible for loss you cause us by breaking these Terms or the law.</p>
+<h2>13. Governing law</h2>
+<p>These Terms are governed by the laws of Thailand. If a problem comes up, please contact us first — most issues can be solved quickly. Any dispute we can't resolve will be handled by the courts of Thailand.</p>
+<h2>14. Contact us</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email</td>
+<td><a href="mailto:printpro@chaiyaboon.com">printpro@chaiyaboon.com</a></td>
+</tr>
+<tr>
+<td>Phone</td>
+<td><a href="tel:+66839392356">+66 83 939 2356</a> · <a href="tel:+66863403699">+66 86 340 3699</a></td>
+</tr>
+<tr>
+<td>LINE</td>
+<td><a href="https://lin.ee/JXKVmm4" target="_blank" rel="noopener">PrintPro</a></td>
+</tr>
+</tbody>
+</table>`,
   },
   {
     slug: "privacy-policy",
