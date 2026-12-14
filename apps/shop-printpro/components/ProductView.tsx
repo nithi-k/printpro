@@ -40,7 +40,7 @@ function ZoomImage({ src, alt }: { src: string; alt: string }) {
 }
 
 export default function ProductView({ product: p, next, related, logo }: { product: Product; next: Product; related: Product[]; logo: string }) {
-  const [size, setSize] = useState(p.sizes.length === 1 ? p.sizes[0] : "");
+  const [size, setSize] = useState(p.sizes.length === 1 && !p.soldOut?.includes(p.sizes[0]) ? p.sizes[0] : "");
   const [img, setImg] = useState(0);
   const [nudge, setNudge] = useState(0);
   const add = useStore((s) => s.add);
@@ -79,7 +79,7 @@ export default function ProductView({ product: p, next, related, logo }: { produ
           {needsSize && (
             <motion.div key={nudge} animate={nudge ? { x: [0, -6, 6, -3, 3, 0] } : {}} className="mt-5 flex flex-wrap gap-1.5">
               {p.sizes.map((o) => (
-                <button key={o} onClick={() => setSize(o)} className={`rounded-full border px-3 py-[5px] text-[10px] font-semibold transition ${size === o ? "border-pp bg-pp" : "border-white/50 hover:border-pp"}`}>{o}</button>
+                <button key={o} disabled={p.soldOut?.includes(o)} title={p.soldOut?.includes(o) ? "Sold out" : undefined} onClick={() => setSize(o)} className={`rounded-full border px-3 py-[5px] text-[10px] font-semibold transition disabled:cursor-not-allowed disabled:border-white/20 disabled:text-white/30 disabled:line-through ${size === o ? "border-pp bg-pp" : "border-white/50 hover:border-pp"}`}>{o}</button>
               ))}
             </motion.div>
           )}

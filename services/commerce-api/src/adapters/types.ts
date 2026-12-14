@@ -1,4 +1,4 @@
-import type { Address, Collection, Page, Product, SiteContent } from "../../../../packages/commerce-sdk/src/types.ts";
+import type { Address, Collection, Product } from "../../../../packages/commerce-sdk/src/types.ts";
 
 /**
  * A store backend: where products, content and orders live.
@@ -10,8 +10,8 @@ export interface Backend {
   product(slug: string): Promise<Product | null>;
   productById(id: number): Promise<(Product & { variations: { id: number; size: string }[] }) | null>;
   collections(): Promise<Collection[]>;
-  site(): Promise<SiteContent | null>;
-  page(slug: string): Promise<Page | null>;
+  /** Raw response for an uploaded image path (e.g. "2026/12/tee.jpg"). */
+  media(path: string): Promise<Response>;
   createOrder(input: BackendOrderInput): Promise<{ backendOrderId: string; total: number; currency: string }>;
   setOrderStatus(backendOrderId: string, status: "paid" | "failed" | "cancelled", ref?: string): Promise<void>;
   test(): Promise<{ ok: boolean; message: string }>;

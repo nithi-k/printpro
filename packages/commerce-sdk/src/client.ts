@@ -1,5 +1,5 @@
 import type {
-  CheckoutRequest, Collection, OrderView, Page, Product, SiteContent, StoreConfig,
+  CheckoutRequest, Collection, OrderView, Product, StoreConfig,
 } from "./types.ts";
 
 export class CommerceError extends Error {
@@ -40,11 +40,9 @@ export function createCommerceClient(opts: ClientOptions) {
 
   return {
     config: () => call<StoreConfig>("/config"),
-    site: () => call<SiteContent | null>("/site"),
     products: (collection?: string) => call<Product[]>(`/products${collection ? `?collection=${encodeURIComponent(collection)}` : ""}`),
     product: (slug: string) => call<Product>(`/products/${encodeURIComponent(slug)}`),
     collections: () => call<Collection[]>("/collections"),
-    page: (slug: string) => call<Page>(`/pages/${encodeURIComponent(slug)}`),
     checkout: (body: CheckoutRequest) => call<OrderView>("/checkout", { method: "POST", body: JSON.stringify(body) }, false),
     order: (id: string, key: string) => call<OrderView>(`/orders/${encodeURIComponent(id)}?key=${encodeURIComponent(key)}`, {}, false),
     myOrders: () => call<OrderView[]>("/me/orders", {}, false),

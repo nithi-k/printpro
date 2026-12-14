@@ -37,6 +37,10 @@ npm run dev
 
 แยกรันทีละส่วน: `npm run backend` · `npm run api` · `npm run shop` · ข้ามบางส่วน: `npm run dev -- --no-backend`
 
+## WordPress = หลังบ้านอย่างเดียว
+แอปคุยกับ WooCommerce ผ่าน **REST API v3** เท่านั้น (Commerce API) และรูปสินค้าส่งผ่าน `/v1/stores/<id>/media/…` ลูกค้าไม่เคยเข้า WordPress → ใน PROD ซ่อน WordPress จาก internet ได้
+PROD ใช้ WooCommerce API key: wp-admin › WooCommerce › Settings › Advanced › REST API › Add key (Read/Write) แล้วใส่ใน Platform admin › Stores (API user = ck_…, password = cs_…)
+
 ## เนื้อหาเว็บ
 สไลด์ tile ข้อความ วันนับถอยหลัง และหน้า FAQ/นโยบาย อยู่ในโค้ดที่ `apps/shop-printpro/content/site.ts` (WordPress ใช้แค่สินค้า สต็อก ออเดอร์)
 
@@ -72,7 +76,7 @@ Webhook ใน Omise dashboard: `https://<api-domain>/v1/webhooks/omise` (ระ
 | `apps/shop-printpro` | หน้าร้าน PrintPro (Next.js 15, React 19, Tailwind v4) — checkout, หน้าออเดอร์, บัญชีลูกค้า |
 | `services/commerce-api` | Commerce API (Node 22+, TypeScript, ไม่มี dependency) — `src/modules` บริษัท/ร้าน/ออเดอร์, `src/payments` Omise + ทดสอบ, `src/adapters` WooCommerce, `src/erp`, `src/admin` |
 | `packages/commerce-sdk` | type + client ที่ทุกหน้าร้านใช้คุยกับ API |
-| `backoffice/wordpress` | ปลั๊กอิน PrintPro, ข้อมูลตั้งต้น, ตัวรัน WordPress Playground, Docker setup |
+| `backoffice/wordpress` | ปลั๊กอิน PrintPro (หลังบ้านอย่างเดียว ไม่มีหน้าเว็บ), ข้อมูลตั้งต้น, ตัวรัน WordPress Playground, Docker setup |
 | `infra/` | Keycloak realm + docker compose |
 | `.commerce-data/` | ฐานข้อมูล API (SQLite) — ไม่ commit |
 | `.wp-local/` | WordPress ในเครื่อง — ไม่ commit (ลบเพื่อเริ่มใหม่) |

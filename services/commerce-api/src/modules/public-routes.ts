@@ -1,3 +1,4 @@
+import { Readable } from "node:stream";
 import { route, json, readJson, HttpError } from "../core/http.ts";
 import { optionalCustomer, requireCustomer } from "../core/auth.ts";
 import { config, keycloakEnabled } from "../core/config.ts";
@@ -24,7 +25,6 @@ export function registerPublicRoutes() {
     json(res, 200, body);
   });
 
-  route("GET", "/v1/stores/:store/site", async (req, res) => json(res, 200, await storeContext(req.params.store).backend.site()));
   route("GET", "/v1/stores/:store/products", async (req, res) =>
     json(res, 200, await storeContext(req.params.store).backend.products(req.query.get("collection") ?? undefined)));
   route("GET", "/v1/stores/:store/products/:slug", async (req, res) => {
@@ -33,10 +33,19 @@ export function registerPublicRoutes() {
     json(res, 200, p);
   });
   route("GET", "/v1/stores/:store/collections", async (req, res) => json(res, 200, await storeContext(req.params.store).backend.collections()));
-  route("GET", "/v1/stores/:store/pages/:slug", async (req, res) => {
-    const p = await storeContext(req.params.store).backend.page(req.params.slug);
-    if (!p) throw new HttpError(404, "page_not_found", "Page not found");
-    json(res, 200, p);
+  // Product images, proxied from the store backend so WordPress stays private.
+  route("GET", "/v1/stores/:store/media/*", async (req, res) => {
+    const path = req.path.replace(/^\/v1\/stores\/[^/]+\/media\//, "");
+    if (!/^[\w\-./]+\.(jpe?g|png|webp|gif|avif)$/i.test(path) || path.includes("..")) throw new HttpError(404, "not_found", "No such image");
+    const upstream = await storeContext(req.params.store).backend.media(path);
+    if (!upstream.ok || !upstream.body) throw new HttpError(404, "not_found", "No such image");
+    res.writeHead(200, {
+      "content-type": upstream.headers.get("content-type") ?? "application/octet-stream",
+      "cache-control": "public, max-age=86400, stale-while-revalidate=604800",
+      ...(upstream.headers.get("content-length") ? { "content-length": upstream.headers.get("content-length")! } : {}),
+      "x-content-type-options": "nosniff",
+    });
+    Readable.fromWeb(upstream.body as import("node:stream/web").ReadableStream).pipe(res);
   });
 
   route("POST", "/v1/stores/:store/checkout", async (req, res) => {

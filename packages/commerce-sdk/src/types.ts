@@ -10,6 +10,7 @@ export type Product = {
   images: string[];
   badge?: string;
   sizes: string[];
+  soldOut?: string[];   // sizes currently out of stock
   fit?: string;
   band?: string;         // artist slug
   bandName?: string;
