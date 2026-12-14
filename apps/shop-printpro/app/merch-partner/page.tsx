@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACT, catalogue, certs, reasons, sustainability, techniques } from "@/lib/b2b";
+import { CONTACT, alsoMake, catalogue, certs, reasons, sustainability, techniques } from "@/lib/b2b";
 import QuoteForm from "@/components/QuoteForm";
 
 export const metadata = {
@@ -33,16 +33,27 @@ export default function MerchPartner() {
         </div>
       </header>
 
-      <Section id="products" title="WHAT WE MAKE" intro="If it can be printed on, we can make it your brand's product.">
-        <div className="grid gap-10 sm:grid-cols-3">
+      <Section id="products" title="WHAT WE MAKE" intro="If it can be printed on, we can make it your brand's product. Custom print and embroidery on the full range.">
+        <div className="space-y-12">
           {catalogue.map((c) => (
             <div key={c.t}>
-              <p className="label text-[18px]">{c.t}</p>
-              <ul className="mt-3 space-y-1.5 text-[14px] text-white/75">
-                {c.items.map((i) => <li key={i}>{i}</li>)}
-              </ul>
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                <p className="label text-[20px]">{c.t} <span className="text-white/40">· {c.items.length}</span></p>
+                <p className="text-[13px] text-white/55">{c.d}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
+                {c.items.map((i) => (
+                  <figure key={i.name}>
+                    <div className="overflow-hidden bg-[#e4e4e7]">
+                      <img src={i.image} alt={i.name} loading="lazy" className="aspect-square w-full object-cover transition duration-500 hover:scale-[1.04]" />
+                    </div>
+                    <figcaption className="label mt-2 text-[13px]">{i.name}</figcaption>
+                  </figure>
+                ))}
+              </div>
             </div>
           ))}
+          <p className="text-[13px] text-white/55"><span className="label text-white/80">ALSO:</span> {alsoMake.join(" · ")}</p>
         </div>
       </Section>
 
