@@ -56,11 +56,11 @@ function SideContent({ site, products, collections, onNav }: Data & { onNav?: ()
       <NavGroup title="BACK CATALOGUE" items={[["฿900 & UNDER", `${first}?max=900`], ["฿1,100 & UNDER", `${first}?max=1100`]]} onNav={onNav} />
       <div className="mt-4 border-t border-white/10 pt-3">
         <p className="micro mb-1 font-bold text-white/40">FOR BRANDS & EVENTS</p>
-        <NavGroup title="MERCH PRODUCTION" open onNav={onNav} items={[
-          ["OVERVIEW", "/merch-production/"], ["PROCESS", "/merch-production/#process"], ["PRINT TECHNIQUES", "/merch-production/#techniques"],
-          ["WHAT WE PRODUCE", "/merch-production/#products"], ["SUSTAINABILITY", "/merch-production/#sustainability"], ["GET A QUOTE", "/merch-production/#quote"],
+        <NavGroup title="MERCH PARTNER" open onNav={onNav} items={[
+          ["WHAT WE MAKE", "/merch-partner/#products"], ["PRINT TECHNIQUES", "/merch-partner/#techniques"],
+          ["SUSTAINABILITY", "/merch-partner/#sustainability"], ["GET A QUOTE", "/merch-partner/#quote"],
         ]} />
-        <Link href="/merch-production/#quote" onClick={onNav} className="label mt-2 inline-block rounded-full bg-pp px-3 py-1.5 text-[12px] hover:brightness-110">GET A QUOTE →</Link>
+        <Link href="/merch-partner/#quote" onClick={onNav} className="label mt-2 inline-block rounded-full bg-pp px-3 py-1.5 text-[12px] hover:brightness-110">GET A QUOTE →</Link>
       </div>
       {socials.length > 0 && (
         <div className="mt-5 flex gap-3">

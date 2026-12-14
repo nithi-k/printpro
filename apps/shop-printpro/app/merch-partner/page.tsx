@@ -1,0 +1,115 @@
+import Link from "next/link";
+import { CONTACT, catalogue, certs, reasons, sustainability, techniques } from "@/lib/b2b";
+import QuoteForm from "@/components/QuoteForm";
+
+export const metadata = {
+  title: "Merch Partner — PrintPro",
+  description: "PrintPro รับผลิตเมอร์ชและ OEM ครบวงจร — Silk Screen, DTG, DTF, Sublimation, Heat Transfer และ Embroidery ต่อยอดจากประสบการณ์ผลิตหมึกสกรีนกว่า 70 ปีของ Chaiyaboon Brothers Group",
+};
+
+// Same structure as the shop's info pages: one title, then plain sections separated by a rule.
+function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-20 border-t border-white/15 pt-10">
+      <h2 className="label text-[28px] leading-none md:text-[40px]">{title}</h2>
+      {intro && <p className="mt-3 max-w-[680px] text-[15px] leading-relaxed text-white/70">{intro}</p>}
+      <div className="mt-8">{children}</div>
+    </section>
+  );
+}
+
+export default function MerchPartner() {
+  return (
+    <div className="mx-auto max-w-[1100px] space-y-16 py-8 md:space-y-20 md:py-14">
+      <header>
+        <p className="micro mb-2 font-bold text-pp-glow">FOR BRANDS & EVENTS</p>
+        <h1 className="label text-[44px] leading-[.9] md:text-[80px]">MERCH PARTNER</h1>
+        <p className="mt-5 max-w-[680px] text-[15px] leading-relaxed text-white/75 md:text-[17px]">
+          รับผลิตเมอร์ชและ OEM ครบวงจร ตั้งแต่ 50 ถึง 50,000 ชิ้น หนุนหลังด้วยประสบการณ์ผลิตหมึกสกรีนกว่า 70 ปีของ Chaiyaboon Brothers Group
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a href="#quote" className="label rounded-full bg-pp px-6 py-3 text-[13px] transition hover:brightness-110">GET A QUOTE →</a>
+          <a href={CONTACT.line} target="_blank" rel="noopener" className="label rounded-full border border-white/40 px-6 py-3 text-[13px] transition hover:border-pp hover:text-pp-glow">LINE PRINTPRO</a>
+        </div>
+      </header>
+
+      <Section id="products" title="WHAT WE MAKE" intro="ถ้าสินค้ารองรับงานพิมพ์ เราทำให้เป็นสินค้าของแบรนด์คุณได้">
+        <div className="grid gap-10 sm:grid-cols-3">
+          {catalogue.map((c) => (
+            <div key={c.t}>
+              <p className="label text-[18px]">{c.t}</p>
+              <ul className="mt-3 space-y-1.5 text-[14px] text-white/75">
+                {c.items.map((i) => <li key={i}>{i}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="techniques" title="PRINT TECHNIQUES">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 xl:grid-cols-4">
+          {techniques.map((t) => (
+            <div key={t.t}>
+              {t.image ? (
+                <img src={t.image} alt={t.t} className="aspect-[4/5] w-full bg-card object-cover" />
+              ) : (
+                <div className="grid aspect-[4/5] w-full place-items-center border border-white/10 bg-white/[.06]" aria-hidden>
+                  <span className="micro font-bold text-white/25">PHOTO</span>
+                </div>
+              )}
+              <p className="label mt-3 text-[16px] leading-tight">{t.t}</p>
+              <p className="micro mt-1 font-bold text-pp-glow">{t.best}</p>
+              <p className="mt-2 text-[13px] leading-relaxed text-white/65">{t.d}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Link href="/collections/rock-alarm-2027/" className="group relative block overflow-hidden border border-white/10">
+        <img src="/images/ra27-keyvisual.jpg" alt="Rock Alarm Festival 2027" className="aspect-[16/7] w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.2)_60%,transparent)]" />
+        <div className="absolute inset-y-0 left-0 flex max-w-[520px] flex-col justify-center p-6 md:p-10">
+          <p className="micro font-bold text-pp-glow">NOW ON PRINTPRO SHOP</p>
+          <p className="label mt-1 text-[28px] leading-none md:text-[44px]">ROCK ALARM 2027</p>
+          <p className="mt-3 text-[13px] text-white/75 md:text-[14px]">คอลเลกชันเมอร์ชเทศกาลบนร้านออนไลน์ของ PrintPro — เปิดพรีออเดอร์ 25.12.2026</p>
+          <span className="label mt-5 text-[12px] underline underline-offset-4 group-hover:text-pp-glow">SHOP THE COLLECTION →</span>
+        </div>
+      </Link>
+
+      <Section id="sustainability" title="SUSTAINABILITY">
+        <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+          {sustainability.map((s) => (
+            <div key={s.t}>
+              <p className="label text-[16px]">{s.t}</p>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-white/65">{s.d}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 flex flex-wrap gap-2">
+          {certs.map((c) => <span key={c} className="label border border-white/30 px-3 py-1 text-[12px]">{c}</span>)}
+        </div>
+      </Section>
+
+      <Section id="why" title="WHY PRINTPRO">
+        <div className="space-y-6">
+          {reasons.map((r) => (
+            <div key={r.t} className="max-w-[760px]">
+              <p className="label text-[16px]">{r.t}</p>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-white/65">{r.d}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="quote" title="GET A QUOTE" intro="เล่ารายละเอียดงาน จำนวน และกำหนดส่ง ทีมงานจะติดต่อกลับพร้อมใบเสนอราคา">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+          <div className="space-y-1 text-[14px]">
+            <a href={`mailto:${CONTACT.email}`} className="block hover:text-pp-glow">{CONTACT.email}</a>
+            <a href={CONTACT.line} target="_blank" rel="noopener" className="block hover:text-pp-glow">LINE: PrintPro →</a>
+          </div>
+          <QuoteForm />
+        </div>
+      </Section>
+    </div>
+  );
+}
