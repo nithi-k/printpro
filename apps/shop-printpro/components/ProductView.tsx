@@ -8,10 +8,12 @@ import { useStore } from "@/lib/store";
 import ProductCard from "./ProductCard";
 import { sizeGuide } from "@/content/site";
 
-function Accordion({ title, children }: { title: string; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+function Accordion({ title, children, id, open: forced, onToggle }: { title: string; children: React.ReactNode; id?: string; open?: boolean; onToggle?: (o: boolean) => void }) {
+  const [own, setOwn] = useState(false);
+  const open = forced ?? own;
+  const setOpen = (o: boolean) => (onToggle ? onToggle(o) : setOwn(o));
   return (
-    <div className="border-b border-white/15">
+    <div id={id} className="scroll-mt-24 border-b border-white/15">
       <button onClick={() => setOpen(!open)} className="micro flex w-full items-center justify-between py-3 font-bold hover:text-pp-glow">
         {title} <span className="text-[16px] font-normal">{open ? "−" : "+"}</span>
       </button>
@@ -40,13 +42,16 @@ function ZoomImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-export default function ProductView({ product: p, next, related, logo }: { product: Product; next: Product; related: Product[]; logo: string }) {
+export default function ProductView({ product: p, next, related, logo, freeShip = 0 }: { product: Product; next: Product; related: Product[]; logo: string; freeShip?: number }) {
   const [size, setSize] = useState(p.sizes.length === 1 && !p.soldOut?.includes(p.sizes[0]) ? p.sizes[0] : "");
   const [img, setImg] = useState(0);
   const [nudge, setNudge] = useState(0);
+  const [qty, setQty] = useState(1);
+  const [sizingOpen, setSizingOpen] = useState(false);
   const add = useStore((s) => s.add);
   const needsSize = p.sizes.length > 0;
-  const tryAdd = () => (!p.inStock ? null : !needsSize || size ? add(p, size || "-") : setNudge((n) => n + 1));
+  const tryAdd = () => (!p.inStock ? null : !needsSize || size ? add(p, size || "-", qty) : setNudge((n) => n + 1));
+  const openSizing = () => { setSizingOpen(true); setTimeout(() => document.getElementById("size-guide")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); };
 
   return (
     <div>
@@ -72,28 +77,68 @@ export default function ProductView({ product: p, next, related, logo }: { produ
         <div className="md:sticky md:top-20 md:self-start md:pt-8">
           {logo && p.collection && <img src={logo} alt="" className="mb-4 w-[150px] opacity-90" />}
           <h1 className="label text-[22px] leading-none md:text-[26px]">{p.name}</h1>
-          <p className="mt-2 text-[11px] opacity-80">{p.compareAt && <s className="mr-2 opacity-60">{thb(p.compareAt)}</s>}{thb(p.price)}</p>
-          <p className="micro mt-1 font-bold text-pp-glow">
-            {[p.inStock ? "PRE-ORDER" : "SOLD OUT", p.bandName, p.fit && `${p.fit} fit`].filter(Boolean).join(" · ").toUpperCase()}
+          <p className="micro mt-2 font-bold text-pp-glow">
+            {[p.inStock ? "PRE-ORDER" : "SOLD OUT", p.bandName].filter(Boolean).join(" · ").toUpperCase()}
           </p>
 
+          {p.fit && <p className="mt-5 text-[12px] text-white/60">Fit: <span className="text-white">{p.fit}</span></p>}
+
           {needsSize && (
-            <motion.div key={nudge} animate={nudge ? { x: [0, -6, 6, -3, 3, 0] } : {}} className="mt-5 flex flex-wrap gap-1.5">
-              {p.sizes.map((o) => (
-                <button key={o} disabled={p.soldOut?.includes(o)} title={p.soldOut?.includes(o) ? "Sold out" : undefined} onClick={() => setSize(o)} className={`rounded-full border px-3 py-[5px] text-[10px] font-semibold transition disabled:cursor-not-allowed disabled:border-white/20 disabled:text-white/30 disabled:line-through ${size === o ? "border-pp bg-pp" : "border-white/50 hover:border-pp"}`}>{o}</button>
-              ))}
-            </motion.div>
+            <div className="mt-4">
+              <p className="text-[12px] text-white/60">Size: <span className="text-white">{size || "Select a size"}</span></p>
+              <motion.div key={nudge} animate={nudge ? { x: [0, -6, 6, -3, 3, 0] } : {}} className="mt-2 flex flex-wrap gap-2">
+                {p.sizes.map((o) => {
+                  const out = p.soldOut?.includes(o);
+                  return (
+                    <button key={o} disabled={out} title={out ? "Sold out" : undefined} onClick={() => setSize(o)}
+                      className={`relative grid h-11 min-w-11 place-items-center overflow-hidden border px-2 text-[12px] font-bold transition disabled:cursor-not-allowed disabled:border-white/25 disabled:text-white/35 ${size === o ? "border-pp bg-pp text-white outline outline-2 outline-offset-2 outline-pp" : "border-white/50 hover:border-white"}`}>
+                      {o}
+                      {out && <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top_right,transparent_calc(50%-0.5px),rgba(255,255,255,.35)_50%,transparent_calc(50%+0.5px))]" />}
+                    </button>
+                  );
+                })}
+              </motion.div>
+              <div className="mt-2 flex justify-end">
+                <button onClick={openSizing} className="flex items-center gap-1.5 text-[12px] text-pp-glow hover:text-white">
+                  <svg viewBox="0 0 24 12" className="h-3 w-6 fill-none stroke-current" strokeWidth="1.4"><rect x="1" y="1" width="22" height="10" /><path d="M5 1v4M9 1v3M13 1v4M17 1v3M21 1v4" /></svg>
+                  Sizing
+                </button>
+              </div>
+            </div>
           )}
 
-          <button onClick={tryAdd} disabled={!p.inStock} className="label mt-5 w-full rounded-full border border-white py-2 text-[11px] transition hover:border-pp hover:bg-pp disabled:opacity-40">
-            {!p.inStock ? "SOLD OUT" : needsSize && !size ? "SELECT A SIZE" : "ADD TO CART"}
-          </button>
+          <p className="label mt-5 text-[30px] leading-none md:text-[34px]">
+            {p.compareAt && <s className="mr-3 align-middle text-[16px] font-normal opacity-50">{thb(p.compareAt)}</s>}{thb(p.price)}
+          </p>
+
+          <div className="mt-5 flex items-start gap-3 text-[12px] leading-snug">
+            <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0 fill-none stroke-current" strokeWidth="1.4"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11L12 2Z" /><path d="m3 6.5 9 4.5 9-4.5M12 11v11M7.5 4.2l9 4.6" /></svg>
+            <div>
+              <p>{p.inStock ? "Pre-order: ship to you or pick up at our festival booth" : "This item is sold out"}</p>
+              <p className="mt-0.5 text-white/60">
+                {freeShip > 0 && <>Free shipping on orders {thb(freeShip)}+ · </>}
+                <Link href="/pages/pre-order-faq/" className="text-pp-glow hover:text-white">How pre-orders work</Link>
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 flex gap-3">
+            <div className="flex h-12 w-[132px] shrink-0 items-center justify-between rounded-full bg-white/10 px-4">
+              <button aria-label="Decrease quantity" disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))} className="text-[20px] leading-none disabled:opacity-30">−</button>
+              <span className="text-[15px] font-semibold tabular-nums">{qty}</span>
+              <button aria-label="Increase quantity" disabled={qty >= 10} onClick={() => setQty((q) => Math.min(10, q + 1))} className="text-[20px] leading-none disabled:opacity-30">+</button>
+            </div>
+            <button onClick={tryAdd} disabled={!p.inStock} className="label h-12 flex-1 rounded-full bg-pp text-[13px] transition hover:brightness-110 disabled:bg-white/15 disabled:opacity-60">
+              {!p.inStock ? "SOLD OUT" : needsSize && !size ? "SELECT A SIZE" : "ADD TO CART"}
+            </button>
+          </div>
+          <p className="mt-2 text-[11px] text-white/50">{p.inStock ? "Pre-order open" : "Sold out"}</p>
 
           <div className="mt-6 border-t border-white/15">
             <Accordion title="DETAILS">
               <div dangerouslySetInnerHTML={{ __html: p.description || p.details }} />
             </Accordion>
-            <Accordion title="SIZE GUIDE">
+            <Accordion id="size-guide" title="SIZE GUIDE" open={sizingOpen} onToggle={setSizingOpen}>
               <div className="size-guide" dangerouslySetInnerHTML={{ __html: sizeGuide }} />
             </Accordion>
             <Accordion title="SHIPPING & RETURNS">

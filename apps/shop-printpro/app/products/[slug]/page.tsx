@@ -22,5 +22,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const idx = same.findIndex((x) => x.slug === slug);
   const next = same[(idx + 1) % same.length] ?? product;
   const related = [...same.filter((x) => x.slug !== slug && x.band === product.band), ...same.filter((x) => x.band !== product.band)].slice(0, 4);
-  return <ProductView product={product} next={next} related={related} logo={site.settings.collection_logo} />;
+  return <ProductView product={product} next={next} related={related} logo={site.settings.collection_logo} freeShip={Number(site.settings.free_ship) || 0} />;
 }

@@ -10,7 +10,7 @@ type State = {
   subscribeOpen: boolean;
   searchOpen: boolean;
   set: (s: Partial<Pick<State, "cartOpen" | "menuOpen" | "subscribeOpen" | "searchOpen">>) => void;
-  add: (p: Product, size: string) => void;
+  add: (p: Product, size: string, qty?: number) => void;
   qty: (slug: string, size: string, qty: number) => void;
   clear: () => void;
 };
@@ -24,12 +24,12 @@ export const useStore = create<State>()(
       subscribeOpen: false,
       searchOpen: false,
       set: (s) => set(s),
-      add: (p, size) =>
+      add: (p, size, n = 1) =>
         set((s) => {
           const hit = s.lines.find((l) => l.slug === p.slug && l.size === size);
           const lines = hit
-            ? s.lines.map((l) => (l === hit ? { ...l, qty: l.qty + 1, price: p.price, id: p.id } : l))
-            : [...s.lines, { id: p.id, slug: p.slug, name: p.name, price: p.price, image: p.image, fit: p.fit, size, qty: 1 }];
+            ? s.lines.map((l) => (l === hit ? { ...l, qty: l.qty + n, price: p.price, id: p.id } : l))
+            : [...s.lines, { id: p.id, slug: p.slug, name: p.name, price: p.price, image: p.image, fit: p.fit, size, qty: n }];
           return { cartOpen: true, lines };
         }),
       qty: (slug, size, qty) =>
