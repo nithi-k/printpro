@@ -30,8 +30,8 @@ export const settings: SiteSettings = {
   free_ship: "1500", // fallback only — the real threshold is set in Platform admin › Stores › Shipping
   contact_email: "printpro@chaiyaboon.com",
   contact_line: "https://lin.ee/JXKVmm4",
-  facebook: "",
-  instagram: "",
+  facebook: "https://www.facebook.com/PrintProTShirt/",
+  instagram: "https://www.instagram.com/printprotshirt/",
   tiktok: "",
   collection_logo: "/images/ra-wordmark-white.png",
 };
@@ -103,9 +103,16 @@ export const pages: ContentPage[] = [
     slug: "contact",
     title: "Contact",
     html: `
-      <p>Email <a href="mailto:printpro@chaiyaboon.com">printpro@chaiyaboon.com</a></p>
-      <p>LINE: <a href="https://lin.ee/JXKVmm4" target="_blank" rel="noopener">PrintPro</a></p>
-      <p>[TODO: phone / opening hours]</p>`,
+      <p>Questions about an order, a pre-order or merch for your brand or event? Get in touch.</p>
+      <table>
+        <tbody>
+          <tr><td>Email</td><td><a href="mailto:printpro@chaiyaboon.com">printpro@chaiyaboon.com</a></td></tr>
+          <tr><td>Phone</td><td><a href="tel:+66839392356">+66 83 939 2356</a><br><a href="tel:+66863403699">+66 86 340 3699</a></td></tr>
+          <tr><td>LINE</td><td><a href="https://lin.ee/JXKVmm4" target="_blank" rel="noopener">PrintPro</a></td></tr>
+          <tr><td>Facebook</td><td><a href="https://www.facebook.com/PrintProTShirt/" target="_blank" rel="noopener">facebook.com/PrintProTShirt</a></td></tr>
+          <tr><td>Instagram</td><td><a href="https://www.instagram.com/printprotshirt/" target="_blank" rel="noopener">@printprotshirt</a></td></tr>
+        </tbody>
+      </table>`,
   },
   {
     slug: "shipping-policy",
