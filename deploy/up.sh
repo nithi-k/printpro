@@ -24,5 +24,11 @@ dc run --rm -T wpcli sh /install.sh
 dc up -d api
 dc up -d --force-recreate shop
 dc up -d caddy
+
+# 5. PrintPro login theme on the existing realm (the import only applies to a fresh database)
+for i in $(seq 1 40); do
+  dc exec -T keycloak sh -c '/opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:8080 --realm master --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" >/dev/null 2>&1 && /opt/keycloak/bin/kcadm.sh update realms/cbg -s loginTheme=printpro' && { echo "[up] login theme: printpro"; break; }
+  sleep 5
+done
 dc ps
 echo "[up] done — shop builds for ~2 min on first start: docker compose logs -f shop"

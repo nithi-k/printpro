@@ -142,6 +142,7 @@ services:
       JAVA_OPTS_KC_HEAP: "-Xms256m -Xmx640m"
     volumes:
       - ../../keycloak/realm-cbg.json:/opt/keycloak/data/import/realm-cbg.json:ro
+      - ../infra/keycloak/themes/printpro:/opt/keycloak/themes/printpro:ro
     mem_limit: 1g
 
 volumes:
