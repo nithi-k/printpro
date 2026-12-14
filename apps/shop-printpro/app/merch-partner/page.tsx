@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CONTACT, alsoMake, catalogue, certs, reasons, sustainability, techniques } from "@/lib/b2b";
+import { CONTACT, alsoMake, catalogue, certs, sustainability, techniques } from "@/lib/b2b";
 import QuoteForm from "@/components/QuoteForm";
 
 export const metadata = {
@@ -96,17 +96,15 @@ export default function MerchPartner() {
             </div>
           ))}
         </div>
-        <div className="mt-6 flex flex-wrap gap-2">
-          {certs.map((c) => <span key={c} className="label border border-white/30 px-3 py-1 text-[12px]">{c}</span>)}
-        </div>
-      </Section>
-
-      <Section id="why" title="WHY PRINTPRO">
-        <div className="space-y-6">
-          {reasons.map((r) => (
-            <div key={r.t} className="max-w-[760px]">
-              <p className="label text-[16px]">{r.t}</p>
-              <p className="mt-1.5 text-[14px] leading-relaxed text-white/65">{r.d}</p>
+        <p className="micro mt-10 font-bold text-white/50">STANDARDS OUR INKS AND MATERIALS MEET</p>
+        <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden border border-white/10 bg-white/10 sm:grid-cols-3 lg:grid-cols-6">
+          {certs.map((c) => (
+            <div key={c.name} className="flex flex-col items-center justify-center gap-2 bg-black px-3 py-6 text-center">
+              <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-pp-glow/70 text-pp-glow">
+                <svg viewBox="0 0 24 24" className="h-6 w-6 fill-none stroke-current" strokeWidth="2"><path d="M4 12.5l5 5L20 6.5" /></svg>
+              </span>
+              <span className="label text-[16px] normal-case leading-none">{c.name}</span>
+              <span className="text-[11px] leading-snug text-white/55">{c.scope}</span>
             </div>
           ))}
         </div>

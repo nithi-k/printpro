@@ -56,12 +56,15 @@ export const sustainability = [
   { t: "Recycled and organic fabrics", d: "Recycled polyester (rPET) and organic cotton options, sourced through ArriveGuide and our mill network in Southeast Asia." },
 ];
 
-export const reasons = [
-  { t: "70+ years of manufacturing", d: "We don't just print — we make the inks we print with. Decades of know-how go into every step of production." },
-  { t: "End to end, under one roof", d: "Ink formulation, sourcing, printing, quality control and delivery are connected, so fewer hand-offs and fewer mistakes." },
-  { t: "A full range for events and brands", d: "Apparel, headwear and accessories — from basic tees to souvenirs printed live at your event." },
-  { t: "Sustainable materials, certified inks", d: "REACH, RoHS, EN71, ZDHC and OEKO-TEX compliant, with rPET and organic cotton options." },
-  { t: "From small runs to big ones", d: "Brother GTX for live printing at events; Kornit DTG and screen printing for volume — 50 to 50,000 pieces with one partner." },
+/**
+ * Standards shown under Sustainability (plain badges, not the official marks — see note in README).
+ * To use an official logo, you need the file and permission from the certificate holder.
+ */
+export const certs = [
+  { name: "REACH", scope: "EU chemical safety (inks)" },
+  { name: "RoHS", scope: "Restricted substances (inks)" },
+  { name: "EN 71", scope: "Toy safety, EN 71-3 (inks)" },
+  { name: "ZDHC", scope: "Chemical management (inks)" },
+  { name: "OEKO-TEX", scope: "Certified inks on Kornit DTG" },
+  { name: "GRS · rPET", scope: "Recycled fabrics via ArriveGuide" },
 ];
-
-export const certs = ["REACH", "RoHS", "EN71", "ZDHC", "OEKO-TEX"];
