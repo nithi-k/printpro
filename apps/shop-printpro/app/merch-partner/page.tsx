@@ -64,8 +64,8 @@ export default function MerchPartner() {
               {t.image ? (
                 <img src={t.image} alt={t.t} className="aspect-[4/5] w-full bg-card object-cover" />
               ) : (
-                <div className="grid aspect-[4/5] w-full place-items-center border border-white/10 bg-white/[.06]" aria-hidden>
-                  <span className="micro font-bold text-white/25">PHOTO</span>
+                <div className="grid aspect-[4/5] w-full place-items-center bg-[linear-gradient(180deg,#ececef,#d6d6db)]" aria-hidden>
+                  <span className="micro font-bold text-black/25">PHOTO COMING SOON</span>
                 </div>
               )}
               <p className="label mt-3 text-[16px] leading-tight">{t.t}</p>

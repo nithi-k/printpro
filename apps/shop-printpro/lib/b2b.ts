@@ -10,9 +10,9 @@ export const CONTACT = {
  */
 export const techniques: { t: string; d: string; best: string; image?: string }[] = [
   { t: "SILK SCREEN", d: "Classic screen printing with inks made in-house by CBG. Vivid, opaque and wash-fast, with the lowest cost per piece on larger runs.", best: "Large runs · Special colours" },
-  { t: "DTG", d: "Direct-to-garment printing on Kornit and Brother GTX machines. Photo-quality detail, unlimited colours, no screens needed.", best: "Fine detail · Small runs · Live printing" },
+  { t: "DTG", d: "Direct-to-garment printing on Kornit and Brother GTX machines. Photo-quality detail, unlimited colours, no screens needed.", best: "Fine detail · Small runs · Live printing", image: "/images/techniques/dtg.jpg" },
   { t: "DTF", d: "Printed on film, then heat-pressed onto the product. Works on many fabrics and materials DTG can't print on, with vivid colour and fine detail.", best: "Mixed fabrics · Caps · Bags" },
-  { t: "SUBLIMATION", d: "Dye sublimates into polyester fibres for full-coverage prints that never crack or peel and stay soft to wear.", best: "Sportswear · All-over print" },
+  { t: "SUBLIMATION", d: "Dye sublimates into polyester fibres on our in-house DGI printers — full-coverage prints that never crack or peel and stay soft to wear.", best: "Sportswear · All-over print", image: "/images/techniques/sublimation.jpg" },
   { t: "HEAT TRANSFER — WATER-BASED", d: "Water-based ink transfers, heat-pressed onto garments. Thin, soft and breathable, with a hand-feel close to screen printing.", best: "Logos · Neck labels · Repeat runs" },
   { t: "HEAT TRANSFER — SILICONE 3D", d: "Raised 3D silicone transfers. Flexible, durable and premium-looking for logos.", best: "Raised logos · Sportswear · Jackets" },
   { t: "EMBROIDERY", d: "Stitched designs — the most premium and durable finish for logos and brand pieces.", best: "Caps · Polos · Jackets · Hoodies" },
