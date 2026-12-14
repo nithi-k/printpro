@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Instrument Sans", "Noto Sans Thai", system-ui, sans-serif;
-  --font-display: "Anton", "Instrument Sans", "Noto Sans Thai", sans-serif;
+  --font-sans: "Instrument Sans", "Sarabun", system-ui, sans-serif;
+  --font-display: "Anton", "Instrument Sans", "Sarabun", sans-serif;
   --color-pp: #7b2fff;        /* PrintPro glow purple */
   --color-pp-soft: #7452a2;   /* PrintPro logo purple */
   --color-pp-glow: #b98cff;
