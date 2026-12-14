@@ -26,7 +26,6 @@ export const settings: SiteSettings = {
     "PRE-ORDER ROCK ALARM 2027 OPENS 25.12.2026",
     "FREE SHIPPING ON ORDERS OVER ฿1,500",
     "CLICK TO SUBSCRIBE TO OUR EMAIL FOR 10% OFF YOUR FIRST ORDER",
-    "ALL IN ONE MERCH SOLUTION",
   ].join("\n"),
   free_ship: "1500", // fallback only — the real threshold is set in Platform admin › Stores › Shipping
   contact_email: "printpro@chaiyaboon.com",

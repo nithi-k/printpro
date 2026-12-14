@@ -71,7 +71,7 @@ function SideContent({ site, products, collections, onNav }: Data & { onNav?: ()
         {site.pages.map((p) => <li key={p.slug}><Link href={`/pages/${p.slug}/`} onClick={onNav} className="micro font-bold uppercase hover:text-pp-glow">{p.title}</Link></li>)}
         <li><button onClick={() => set({ subscribeOpen: true })} className="micro font-bold hover:text-pp-glow">SUBSCRIBE −10%</button></li>
       </ul>
-      <p className="micro mt-4 opacity-50">© {new Date().getFullYear()} PRINTPRO · ALL IN ONE MERCH SOLUTION</p>
+      <p className="micro mt-4 opacity-50">© {new Date().getFullYear()} PRINTPRO BY CHAIYABOON BROTHERS GROUP</p>
     </div>
   );
 }

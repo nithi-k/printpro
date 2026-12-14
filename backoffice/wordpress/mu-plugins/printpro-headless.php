@@ -180,7 +180,7 @@ add_filter( 'login_headertext', function () {
 	return 'PrintPro';
 } );
 add_filter( 'admin_footer_text', function () {
-	return 'PrintPro admin · All in One Merch Solution';
+	return 'PrintPro admin';
 } );
 
 /* ─────────────────────────── CBG Commerce API connection ─────────────────────────── */
