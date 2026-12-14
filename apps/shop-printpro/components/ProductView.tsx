@@ -135,9 +135,6 @@ export default function ProductView({ product: p, next, related, logo, freeShip 
           <p className="mt-2 text-[11px] text-white/50">{p.inStock ? "Pre-order open" : "Sold out"}</p>
 
           <div className="mt-6 border-t border-white/15">
-            <Accordion title="DETAILS">
-              <div dangerouslySetInnerHTML={{ __html: p.description || p.details }} />
-            </Accordion>
             <Accordion id="size-guide" title="SIZE GUIDE" open={sizingOpen} onToggle={setSizingOpen}>
               <div className="size-guide" dangerouslySetInnerHTML={{ __html: sizeGuide }} />
             </Accordion>
