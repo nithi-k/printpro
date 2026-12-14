@@ -40,12 +40,12 @@ export default function CollectionView({ collection, products }: { collection: C
   const [sortOpen, setSortOpen] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
 
-  /* Picking an artist (sidebar menu or filter) scrolls past the banner to the products */
+  /* Picking an artist, fit or price (sidebar menu or filter) scrolls past the banner to the products */
   useEffect(() => {
-    if (!band || !gridRef.current) return;
+    if (!(band || fit || max) || !gridRef.current) return;
     const id = requestAnimationFrame(() => gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     return () => cancelAnimationFrame(id);
-  }, [band]);
+  }, [band, fit, max]);
 
   const artists = useMemo(() => {
     const m = new Map<string, string>();
