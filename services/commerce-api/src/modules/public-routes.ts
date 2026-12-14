@@ -85,6 +85,7 @@ export function registerPublicRoutes() {
 
   // Test payments only: simulate a customer paying a mock PromptPay QR.
   route("POST", "/v1/stores/:store/orders/:id/mock-pay", async (req, res) => {
+    if (config.production) throw new HttpError(404, "not_found", "Not found");
     const key = req.query.get("key") ?? "";
     const o = getOrder(req.params.store, req.params.id, key);
     const ref = listOrders({ store: req.params.store }).find((x) => x.id === o.id)?.paymentRef ?? "";

@@ -152,6 +152,7 @@ export function registerAdmin() {
   });
   route("POST", "/admin/orders/:id/mock-pay", async (req, res) => {
     if (!(await guardPost(req, res))) return;
+    if (config.production) throw new HttpError(404, "not_found", "Not found");
     const o = listOrders().find((x) => x.id === req.params.id);
     if (!o?.paymentRef.startsWith("mock_")) throw new HttpError(400, "not_mock", "Only test orders");
     mockMarkPaid(o.paymentRef);

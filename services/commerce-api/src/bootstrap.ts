@@ -1,4 +1,5 @@
 import { companies } from "./modules/companies.ts";
+import { config } from "./core/config.ts";
 import { stores } from "./modules/stores.ts";
 
 /**
@@ -10,12 +11,12 @@ export async function bootstrap() {
   if (!companies.list().length) {
     companies.save({
       id: "cbg", name: "Chaiyaboon Brothers Group", legalName: "", taxId: "", branch: "สำนักงานใหญ่",
-      email: "printpro@chaiyaboon.com", paymentMethods: ["promptpay", "card", "mock"], testMode: true,
+      email: "printpro@chaiyaboon.com", paymentMethods: config.production ? ["promptpay", "card"] : ["promptpay", "card", "mock"], testMode: !config.production,
     });
     console.log("[bootstrap] created company: cbg (test mode)");
   }
   if (!stores.list().length && wp) {
-    stores.save({ id: "printpro", name: "PrintPro Merch", url: "http://localhost:3000", companyId: "cbg", backendType: "woocommerce", backendUrl: wp, orderPrefix: "PP",
+    stores.save({ id: "printpro", name: "PrintPro Merch", url: process.env.SHOP_URL || "http://localhost:3000", companyId: "cbg", backendType: "woocommerce", backendUrl: wp, orderPrefix: "PP",
       shipping: { first: 50, additional: 10, freeOver: 1500 } });
     console.log("[bootstrap] created store: printpro →", wp);
   }

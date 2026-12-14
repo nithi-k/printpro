@@ -1,3 +1,4 @@
+import { config } from "../core/config.ts";
 import { db, now } from "../core/db.ts";
 import { decrypt, encrypt } from "../core/crypto.ts";
 import { HttpError } from "../core/http.ts";
@@ -43,7 +44,7 @@ export const companies = {
     const prev = this.get(input.id);
     const c = { ...prev, ...input } as Company;
     const secret = input.omiseSecretKey ? input.omiseSecretKey : prev?.omiseSecretKey ?? "";
-    const methods = (c.paymentMethods ?? ["mock"]).filter((m) => ["promptpay", "card", "mock"].includes(m));
+    const methods = (c.paymentMethods ?? ["mock"]).filter((m) => ["promptpay", "card", "mock"].includes(m) && !(config.production && m === "mock"));
     const t = now();
     db.prepare(`INSERT INTO companies (id, name, legal_name, tax_id, branch, address, phone, email, logo, omise_public_key, omise_secret_key, payment_methods, test_mode, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)

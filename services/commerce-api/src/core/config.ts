@@ -18,6 +18,8 @@ if (fs.existsSync(envFile)) {
 const env = (k: string, d = "") => process.env[k] || d;
 
 export const config = {
+  /** PLATFORM_ENV=production on the live server: test (mock) payments are switched off everywhere. */
+  production: env("PLATFORM_ENV") === "production",
   port: Number(env("COMMERCE_API_PORT", "4000")),
   publicUrl: env("COMMERCE_API_URL", `http://localhost:${env("COMMERCE_API_PORT", "4000")}`).replace(/\/$/, ""),
   dataDir: path.resolve(ROOT, env("COMMERCE_DATA_DIR", ".commerce-data")),

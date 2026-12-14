@@ -1,0 +1,153 @@
+# PrintPro PROD — one server: shop, Commerce API, WordPress + MySQL, Keycloak + PostgreSQL, Caddy (HTTPS).
+# Secrets live in /opt/printpro/.env (made by make-env.mjs on the server, never committed).
+# Run through up.sh, not directly.
+name: printpro
+
+x-env: &env
+  env_file: ../../.env
+
+services:
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [shop, api, wordpress, keycloak]
+
+  shop:
+    <<: *env
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    image: printpro-node
+    restart: unless-stopped
+    command: ["/app/deploy/shop-start.sh"]
+    environment:
+      COMMERCE_API_URL: http://api:4000        # server-side calls stay inside Docker
+    depends_on: [api]
+    mem_limit: 1200m
+
+  api:
+    <<: *env
+    image: printpro-node
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    restart: unless-stopped
+    working_dir: /app/services/commerce-api
+    command: ["npm", "start"]
+    environment:
+      COMMERCE_DATA_DIR: /data
+      WP_URL: http://wordpress
+    volumes: [api_data:/data]
+    depends_on: [wordpress]
+    mem_limit: 400m
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    command: ["--performance-schema=OFF", "--innodb-buffer-pool-size=128M"]
+    environment:
+      MYSQL_DATABASE: printpro
+      MYSQL_USER: printpro
+      MYSQL_PASSWORD: ${DB_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?}
+    volumes: [db_data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      retries: 30
+    mem_limit: 512m
+
+  wordpress:
+    image: wordpress:6.7-php8.2-apache
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: printpro
+      WORDPRESS_DB_USER: printpro
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      PRINTPRO_FRONTEND_URL: ${SHOP_URL}
+      PRINTPRO_REVALIDATE_URL: http://shop:3000
+      PRINTPRO_REVALIDATE_SECRET: ${REVALIDATE_SECRET}
+      PRINTPRO_PLATFORM_SECRET: ${WP_PLATFORM_SECRET}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', '${WP_PUBLIC_URL}');
+        define('WP_SITEURL', '${WP_PUBLIC_URL}');
+        $$_SERVER['HTTPS'] = 'on';   // only reachable through Caddy (HTTPS) or from inside Docker
+        define('FORCE_SSL_ADMIN', true);
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_ENVIRONMENT_TYPE', 'production');
+        define('PRINTPRO_FRONTEND_URL', getenv('PRINTPRO_FRONTEND_URL'));
+        define('PRINTPRO_REVALIDATE_URL', getenv('PRINTPRO_REVALIDATE_URL'));
+        define('PRINTPRO_REVALIDATE_SECRET', getenv('PRINTPRO_REVALIDATE_SECRET'));
+        define('PRINTPRO_PLATFORM_SECRET', getenv('PRINTPRO_PLATFORM_SECRET'));
+    volumes:
+      - wp_data:/var/www/html
+      - ../backoffice/wordpress/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./wordpress/php.ini:/usr/local/etc/php/conf.d/printpro.ini:ro
+    mem_limit: 512m
+
+  wpcli:
+    image: wordpress:cli-php8.2
+    profiles: ["tools"]
+    user: "33:33"
+    env_file: ../../.env
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: printpro
+      WORDPRESS_DB_USER: printpro
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      SEED_IMAGES: /seed-images
+      PRINTPRO_TEAM_USER: ${TEAM_USER}
+      PRINTPRO_TEAM_PASSWORD: ${TEAM_PASSWORD}
+      HOME: /tmp
+    volumes:
+      - wp_data:/var/www/html
+      - ../backoffice/wordpress/mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ../backoffice/wordpress/seed:/seed:ro
+      - ../apps/shop-printpro/public/images:/seed-images:ro
+      - ./wordpress/install.sh:/install.sh:ro
+
+  kcdb:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KC_DB_PASSWORD:?}
+    volumes: [kc_db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak"]
+      interval: 5s
+      retries: 30
+    mem_limit: 256m
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    restart: unless-stopped
+    command: ["start", "--import-realm"]
+    depends_on: { kcdb: { condition: service_healthy } }
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://kcdb:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+      KC_HOSTNAME: ${AUTH_PUBLIC_URL}
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      JAVA_OPTS_KC_HEAP: "-Xms256m -Xmx640m"
+    volumes:
+      - ../../keycloak/realm-cbg.json:/opt/keycloak/data/import/realm-cbg.json:ro
+    mem_limit: 1g
+
+volumes:
+  caddy_data:
+  caddy_config:
+  api_data:
+  db_data:
+  wp_data:
+  kc_db:

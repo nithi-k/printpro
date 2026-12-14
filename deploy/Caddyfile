@@ -1,0 +1,29 @@
+{
+	email printpro@chaiyaboon.com
+}
+
+printpromerch.com {
+	encode gzip
+	reverse_proxy shop:3000
+}
+
+www.printpromerch.com {
+	redir https://printpromerch.com{uri} permanent
+}
+
+# Customer + staff login (Keycloak)
+auth.printpromerch.com {
+	reverse_proxy keycloak:8080
+}
+
+# Back office: WordPress (/wp-admin) + Commerce API (/admin = platform admin, /v1 = API, product images, Omise webhook)
+admin.printpromerch.com {
+	encode gzip
+	@api path /admin /admin/* /v1/* /health
+	handle @api {
+		reverse_proxy api:4000
+	}
+	handle {
+		reverse_proxy wordpress:80
+	}
+}
