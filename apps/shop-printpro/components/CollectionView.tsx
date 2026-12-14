@@ -32,8 +32,9 @@ export default function CollectionView({ collection, products }: { collection: C
   const params = useSearchParams();
   const router = useRouter();
   const path = usePathname();
-  const band = params.get("band");
-  const fit = params.get("fit");
+  // Multi-select: ?band=saosin,underoath&fit=Oversize
+  const bands = useMemo(() => (params.get("band") || "").split(",").filter(Boolean), [params]);
+  const fitsSel = useMemo(() => (params.get("fit") || "").split(",").filter(Boolean), [params]);
   const max = Number(params.get("max")) || 0;
   const [sort, setSort] = useState<string>(params.get("sort") || "featured");
   const [filterOpen, setFilterOpen] = useState(false);
@@ -63,19 +64,27 @@ export default function CollectionView({ collection, products }: { collection: C
   const fits = useMemo(() => [...new Set(products.map((p) => p.fit).filter(Boolean))] as string[], [products]);
 
   const list = useMemo(() => {
-    let l = products.filter((p) => (!band || p.band === band) && (!fit || p.fit === fit) && (!max || p.price <= max));
+    let l = products.filter((p) => (!bands.length || (!!p.band && bands.includes(p.band))) && (!fitsSel.length || (!!p.fit && fitsSel.includes(p.fit))) && (!max || p.price <= max));
     if (sort === "low") l = [...l].sort((a, b) => a.price - b.price);
     if (sort === "high") l = [...l].sort((a, b) => b.price - a.price);
     if (sort === "new") l = [...l].sort((a, b) => Number(/new/i.test(b.badge ?? "")) - Number(/new/i.test(a.badge ?? "")));
     return l;
-  }, [products, band, fit, max, sort]);
+  }, [products, bands, fitsSel, max, sort]);
 
-  const go = (q: Record<string, string | null>) => {
+  const go = (next: { band?: string[]; fit?: string[] }) => {
     const u = new URLSearchParams();
-    Object.entries({ band, fit, ...q }).forEach(([k, v]) => v && u.set(k, v));
+    const b = next.band ?? bands, f = next.fit ?? fitsSel;
+    if (b.length) u.set("band", b.join(","));
+    if (f.length) u.set("fit", f.join(","));
+    if (max) u.set("max", String(max));
     router.replace(`${path}${u.toString() ? `?${u}` : ""}`, { scroll: false });
   };
-  const active = [band && (artists.find(([s]) => s === band)?.[1] ?? band), fit, max && `≤ ฿${max.toLocaleString()}`].filter(Boolean);
+  const toggle = (arr: string[], v: string) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+  const artistName = (slug: string) => artists.find(([s]) => s === slug)?.[1] ?? slug;
+  const chips: [string, () => void][] = [
+    ...bands.map((b) => [artistName(b), () => go({ band: bands.filter((x) => x !== b) })] as [string, () => void]),
+    ...fitsSel.map((f) => [f, () => go({ fit: fitsSel.filter((x) => x !== f) })] as [string, () => void]),
+  ];
 
   return (
     <div className="relative">
@@ -85,10 +94,13 @@ export default function CollectionView({ collection, products }: { collection: C
           <button onClick={() => setFilterOpen(!filterOpen)} className="micro flex items-center gap-1.5 font-bold hover:text-pp-glow">
             <svg viewBox="0 0 16 16" className="h-3 w-3 stroke-current" strokeWidth="1.5"><path d="M2 4h12M4 8h8M6 12h4" /></svg> FILTER
           </button>
-          {active.length > 0 && (
-            <button onClick={() => router.replace(path, { scroll: false })} className="micro rounded-full border border-pp px-2 py-[1px] font-bold text-pp-glow">
-              {active.join(" · ")} ✕
+          {chips.map(([label, remove]) => (
+            <button key={label} onClick={remove} className="micro rounded-full border border-pp px-2 py-[1px] font-bold uppercase text-pp-glow hover:bg-pp/20">
+              {label} ✕
             </button>
+          ))}
+          {chips.length > 1 && (
+            <button onClick={() => router.replace(path, { scroll: false })} className="micro font-bold text-white/60 underline hover:text-pp-glow">CLEAR ALL</button>
           )}
           <AnimatePresence>
             {filterOpen && (
@@ -101,7 +113,7 @@ export default function CollectionView({ collection, products }: { collection: C
                     <p className="micro mb-1 font-bold text-pp-glow">ARTIST</p>
                     {([[null, "ALL"], ...artists.map(([k, v]) => [k, v.toUpperCase()])] as [string | null, string][]).map(([v, l]) => (
                       <label key={l} className="micro flex cursor-pointer items-center gap-2 py-0.5 font-bold">
-                        <input type="radio" name="band" checked={band === v} onChange={() => go({ band: v })} className="accent-[#7b2fff]" /> {l}
+                        <input type="checkbox" checked={v ? bands.includes(v) : !bands.length} onChange={() => go({ band: v ? toggle(bands, v) : [] })} className="accent-[#7b2fff]" /> {l}
                       </label>
                     ))}
                   </>
@@ -111,7 +123,7 @@ export default function CollectionView({ collection, products }: { collection: C
                     <p className="micro mb-1 mt-3 font-bold text-pp-glow">FIT</p>
                     {([[null, "ALL"], ...fits.map((f) => [f, f.toUpperCase()])] as [string | null, string][]).map(([v, l]) => (
                       <label key={l} className="micro flex cursor-pointer items-center gap-2 py-0.5 font-bold">
-                        <input type="radio" name="fit" checked={fit === v} onChange={() => go({ fit: v })} className="accent-[#7b2fff]" /> {l}
+                        <input type="checkbox" checked={v ? fitsSel.includes(v) : !fitsSel.length} onChange={() => go({ fit: v ? toggle(fitsSel, v) : [] })} className="accent-[#7b2fff]" /> {l}
                       </label>
                     ))}
                   </>
