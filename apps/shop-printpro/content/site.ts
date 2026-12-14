@@ -5,7 +5,7 @@
  *
  *  Images: put files in public/images/ and use "/images/<file>".
  *  Links: product → "/products/<slug>/", collection → "/collections/<slug>/".
- *  Text marked [ใส่…] / [TODO] still needs real content before launch.
+ *  Text marked [TODO] still needs real content before launch.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 import type { Card, SiteSettings } from "@cbg/commerce-sdk";
@@ -67,50 +67,50 @@ export const pages: ContentPage[] = [
     slug: "pre-order-faq",
     title: "Pre-order FAQ",
     html: `
-      <h2>พรีออเดอร์คืออะไร</h2>
-      <p>สั่งและชำระเงินล่วงหน้า แล้วรับสินค้าตามรอบจัดส่ง หรือรับที่บูธหน้างานในวันเทศกาล</p>
-      <h2>เปิดพรีออเดอร์เมื่อไหร่</h2>
-      <p>25 ธันวาคม 2026 [ใส่วันปิดรอบพรีออเดอร์]</p>
-      <h2>ได้รับสินค้าเมื่อไหร่</h2>
-      <p>[ใส่รอบจัดส่ง / วันรับที่บูธ]</p>`,
+      <h2>What is a pre-order?</h2>
+      <p>You order and pay in advance, then receive your items in the shipping round or pick them up at our booth at the festival.</p>
+      <h2>When do pre-orders open?</h2>
+      <p>25 December 2026. [TODO: pre-order closing date]</p>
+      <h2>When will I get my order?</h2>
+      <p>[TODO: shipping rounds / booth pick-up dates]</p>`,
   },
   {
     slug: "faq",
     title: "FAQ",
     html: `
-      <h2>ชำระเงินได้ทางไหนบ้าง</h2>
-      <p>PromptPay QR และบัตรเครดิต/เดบิต (Visa, Mastercard, JCB)</p>
-      <h2>ติดตามคำสั่งซื้อได้อย่างไร</h2>
-      <p>หลังสั่งซื้อจะได้ลิงก์หน้าคำสั่งซื้อ เก็บลิงก์นั้นไว้เพื่อดูสถานะ หรือติดต่อทีมงานพร้อมเลขคำสั่งซื้อ (เช่น PP-000123)</p>
-      <h2>[ใส่คำถามเพิ่ม]</h2>
-      <p>[คำตอบ]</p>`,
+      <h2>How can I pay?</h2>
+      <p>PromptPay QR and credit/debit cards (Visa, Mastercard, JCB).</p>
+      <h2>How do I track my order?</h2>
+      <p>After checkout you get a link to your order page — bookmark it to check the status, or contact us with your order number (e.g. PP-000123).</p>
+      <h2>[TODO: more questions]</h2>
+      <p>[Answer]</p>`,
   },
   {
     slug: "contact",
     title: "Contact",
     html: `
-      <p>อีเมล <a href="mailto:printpro@chaiyaboon.com">printpro@chaiyaboon.com</a></p>
+      <p>Email <a href="mailto:printpro@chaiyaboon.com">printpro@chaiyaboon.com</a></p>
       <p>LINE: <a href="https://lin.ee/JXKVmm4" target="_blank" rel="noopener">PrintPro</a></p>
-      <p>[ใส่เบอร์โทร / เวลาทำการ]</p>`,
+      <p>[TODO: phone / opening hours]</p>`,
   },
   {
     slug: "shipping-policy",
     title: "Shipping Policy",
     html: `
-      <p>ค่าจัดส่งชิ้นแรก ฿50 ชิ้นถัดไปชิ้นละ ฿10 (เช่น 3 ตัว = ฿70)</p>
-      <p>ส่งฟรีทั่วประเทศเมื่อสั่งซื้อครบ ฿1,500</p>
-      <p>สินค้าพรีออเดอร์จัดส่งตามรอบ [ใส่รอบจัดส่งและบริษัทขนส่ง]</p>`,
+      <p>Shipping is ฿50 for the first item and ฿10 for each additional item (e.g. 3 tees = ฿70).</p>
+      <p>Free shipping nationwide on orders of ฿1,500 or more.</p>
+      <p>Pre-order items ship in rounds. [TODO: shipping rounds and carrier]</p>`,
   },
   {
     slug: "returns-exchanges",
     title: "Returns & Exchanges",
-    html: `<p>[ใส่เงื่อนไขการเปลี่ยน/คืนสินค้า เช่น เปลี่ยนไซส์ได้ภายในกี่วัน สภาพสินค้า ใครออกค่าส่ง]</p>`,
+    html: `<p>[TODO: return/exchange terms — e.g. how many days to exchange a size, item condition, who pays return shipping]</p>`,
   },
   {
     slug: "size-guide",
     title: "Size Guide",
     html: `
-      <p>[ตรวจสอบตัวเลขกับไซส์จริงของเสื้อแต่ละทรงก่อนเปิดขาย]</p>
+      <p>[TODO: check these measurements against the actual 2027 tees before launch]</p>
       <table>
         <thead><tr><th>Size</th><th>Chest (in)</th><th>Length (in)</th></tr></thead>
         <tbody>
@@ -126,11 +126,11 @@ export const pages: ContentPage[] = [
   {
     slug: "terms-conditions",
     title: "Terms & Conditions",
-    html: `<p>[ใส่ข้อกำหนดและเงื่อนไขการใช้บริการ — ควรให้ฝ่ายกฎหมายตรวจ]</p>`,
+    html: `<p>[TODO: terms and conditions — have legal review]</p>`,
   },
   {
     slug: "privacy-policy",
     title: "Privacy Policy",
-    html: `<p>[ใส่นโยบายความเป็นส่วนตัวตาม PDPA — ข้อมูลที่เก็บ (ชื่อ อีเมล เบอร์ ที่อยู่) วัตถุประสงค์ ระยะเวลาเก็บ ช่องทางติดต่อขอลบข้อมูล — ควรให้ฝ่ายกฎหมายตรวจ]</p>`,
+    html: `<p>[TODO: PDPA privacy policy — data collected (name, email, phone, address), purpose, retention period, how to request deletion — have legal review]</p>`,
   },
 ];

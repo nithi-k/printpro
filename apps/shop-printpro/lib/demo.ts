@@ -16,18 +16,18 @@ const row = (slug: string, name: string, band: string, fit: string, price: numbe
 });
 
 export const demoProducts: Product[] = [
-  row("rock-alarm-black-tee-v1", "Rock Alarm Black Tee V1", "rock-alarm", "Regular", 690, "ra-black-tee-v1", "New", "เสื้อยืดสีดำทรงปกติ ลายหน้าเต็มตัว ด้านหลังเป็นไลน์อัพศิลปินทั้งหมดของงาน"),
-  row("rock-alarm-fade-tee-v2", "Rock Alarm Fade Tee V2", "rock-alarm", "Oversize", 890, "ra-fade-tee-v2", "Best Seller", "เสื้อฟอกสีวินเทจทรง Oversize ลายหน้าเต็มตัว ด้านหลังไลน์อัพศิลปิน"),
-  row("rock-alarm-fade-tee-v4", "Rock Alarm Fade Tee V4", "rock-alarm", "Oversize", 890, "ra-fade-tee-v4", "New", "เสื้อฟอกสีทรง Oversize ลายนกพิราบขาว-ดำ หัวใจและเฟือง ด้านหลังไลน์อัพศิลปิน"),
-  row("saosin-black-tee-v5", "Saosin Black Tee V5", "saosin", "Regular", 1090, "saosin-black-tee-v5", undefined, "เสื้อวง Saosin สีดำ ลายเส้นดอกกุหลาบ หน้าอกและเต็มหลัง"),
-  row("saosin-fade-tee-v6", "Saosin Fade Tee V6", "saosin", "Oversize", 1290, "saosin-fade-tee-v6", "Limited", "เสื้อวง Saosin ฟอกสีทรง Oversize ลายคาวบอยขี่กระทิง"),
-  row("suicide-silence-tee-v7", "Suicide Silence Tee V7", "suicide-silence", "Regular", 1090, "suicide-silence-tee-v7", undefined, "เสื้อวง Suicide Silence ลายสีเขียว ด้านหลัง “Where is your God?”"),
-  row("suicide-silence-tee-v8", "Suicide Silence Tee V8", "suicide-silence", "Regular", 1090, "suicide-silence-tee-v8", undefined, "เสื้อวง Suicide Silence ลาย Asia Tour ด้านหลัง"),
-  row("the-devil-wears-prada-v9", "The Devil Wears Prada V9", "the-devil-wears-prada", "Regular", 1090, "tdwp-tee-v9", undefined, "เสื้อวง The Devil Wears Prada ลายหน้าสีเหลือง-แดง"),
-  row("the-devil-wears-prada-v10", "The Devil Wears Prada V10", "the-devil-wears-prada", "Regular", 1090, "tdwp-tee-v10", undefined, "เสื้อวง The Devil Wears Prada ลายขาวบนดำ"),
-  row("underoath-tee-v11", "Underoath Tee V11", "underoath", "Regular", 1090, "underoath-tee-v11", undefined, "เสื้อวง Underoath ลายเหลือง หน้า-หลัง"),
+  row("rock-alarm-black-tee-v1", "Rock Alarm Black Tee V1", "rock-alarm", "Regular", 690, "ra-black-tee-v1", "New", "Black regular-fit tee with a full front print and the full festival line-up on the back."),
+  row("rock-alarm-fade-tee-v2", "Rock Alarm Fade Tee V2", "rock-alarm", "Oversize", 890, "ra-fade-tee-v2", "Best Seller", "Vintage washed oversized tee with a full front print and the line-up on the back."),
+  row("rock-alarm-fade-tee-v4", "Rock Alarm Fade Tee V4", "rock-alarm", "Oversize", 890, "ra-fade-tee-v4", "New", "Washed oversized tee with a black-and-white dove, heart and gear print, line-up on the back."),
+  row("saosin-black-tee-v5", "Saosin Black Tee V5", "saosin", "Regular", 1090, "saosin-black-tee-v5", undefined, "Black Saosin band tee with a line-art rose on the chest and full back."),
+  row("saosin-fade-tee-v6", "Saosin Fade Tee V6", "saosin", "Oversize", 1290, "saosin-fade-tee-v6", "Limited", "Washed oversized Saosin band tee with a cowboy-on-a-bull print."),
+  row("suicide-silence-tee-v7", "Suicide Silence Tee V7", "suicide-silence", "Regular", 1090, "suicide-silence-tee-v7", undefined, "Suicide Silence band tee with a green print and “Where is your God?” on the back."),
+  row("suicide-silence-tee-v8", "Suicide Silence Tee V8", "suicide-silence", "Regular", 1090, "suicide-silence-tee-v8", undefined, "Suicide Silence band tee with an Asia Tour print on the back."),
+  row("the-devil-wears-prada-v9", "The Devil Wears Prada V9", "the-devil-wears-prada", "Regular", 1090, "tdwp-tee-v9", undefined, "The Devil Wears Prada band tee with a yellow-and-red front print."),
+  row("the-devil-wears-prada-v10", "The Devil Wears Prada V10", "the-devil-wears-prada", "Regular", 1090, "tdwp-tee-v10", undefined, "The Devil Wears Prada band tee, white print on black."),
+  row("underoath-tee-v11", "Underoath Tee V11", "underoath", "Regular", 1090, "underoath-tee-v11", undefined, "Underoath band tee with a yellow front-and-back print."),
 ];
 
 export const demoCollections: Collection[] = [
-  { slug: C, name: "Rock Alarm 2027", description: "เสื้อ Rock Alarm Festival 2027 · พรีออเดอร์ 25.12.2026 · เทศกาล 06.02.2027", image: "/images/ra27-keyvisual.jpg" },
+  { slug: C, name: "Rock Alarm 2027", description: "Rock Alarm Festival 2027 tees · Pre-order 25.12.2026 · Festival 06.02.2027", image: "/images/ra27-keyvisual.jpg" },
 ];

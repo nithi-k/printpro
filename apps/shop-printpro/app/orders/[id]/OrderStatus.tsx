@@ -5,12 +5,12 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import type { OrderView } from "@/lib/types";
 import { thb } from "@/lib/format";
 
-const LABEL: Record<OrderView["status"], { th: string; tone: string }> = {
-  pending: { th: "รอชำระเงิน", tone: "text-amber-300 border-amber-300/40" },
-  paid: { th: "ชำระเงินแล้ว", tone: "text-emerald-300 border-emerald-300/40" },
-  failed: { th: "ชำระเงินไม่สำเร็จ", tone: "text-red-300 border-red-300/40" },
-  expired: { th: "หมดเวลาชำระเงิน", tone: "text-red-300 border-red-300/40" },
-  cancelled: { th: "ยกเลิกแล้ว", tone: "text-red-300 border-red-300/40" },
+const LABEL: Record<OrderView["status"], { text: string; tone: string }> = {
+  pending: { text: "Awaiting payment", tone: "text-amber-300 border-amber-300/40" },
+  paid: { text: "Paid", tone: "text-emerald-300 border-emerald-300/40" },
+  failed: { text: "Payment failed", tone: "text-red-300 border-red-300/40" },
+  expired: { text: "Payment expired", tone: "text-red-300 border-red-300/40" },
+  cancelled: { text: "Cancelled", tone: "text-red-300 border-red-300/40" },
 };
 
 function Inner({ id, testMode, company }: { id: string; testMode: boolean; company: string }) {
@@ -23,7 +23,7 @@ function Inner({ id, testMode, company }: { id: string; testMode: boolean; compa
   const load = useCallback(async () => {
     const r = await fetch(url, { cache: "no-store" });
     const d = await r.json();
-    if (!r.ok) setErr(d.message || "ไม่พบคำสั่งซื้อ");
+    if (!r.ok) setErr(d.message || "Order not found");
     else setO(d);
   }, [url]);
 
@@ -43,25 +43,25 @@ function Inner({ id, testMode, company }: { id: string; testMode: boolean; compa
   }
 
   if (err) return <p className="py-16 text-center opacity-70">{err}</p>;
-  if (!o) return <p className="py-16 text-center opacity-50">กำลังโหลด…</p>;
+  if (!o) return <p className="py-16 text-center opacity-50">Loading…</p>;
   const s = LABEL[o.status];
   const qr = o.status === "pending" && o.payment.action.type === "qr" ? o.payment.action : null;
 
   return (
     <section className="mx-auto max-w-[760px] py-8 md:py-14">
       <p className="micro mb-2 font-bold text-pp-glow">ORDER {o.id}</p>
-      <h1 className="label mb-3 text-[36px] leading-none md:text-[52px]">{o.status === "paid" ? "ขอบคุณสำหรับคำสั่งซื้อ" : "คำสั่งซื้อของคุณ"}</h1>
-      <span className={`inline-block rounded-full border px-3 py-1 text-[13px] ${s.tone}`}>{s.th}</span>
+      <h1 className="label mb-3 text-[36px] leading-none md:text-[52px]">{o.status === "paid" ? "Thank you for your order" : "Your order"}</h1>
+      <span className={`inline-block rounded-full border px-3 py-1 text-[13px] ${s.tone}`}>{s.text}</span>
 
       {qr && (
         <div className="mt-8 flex flex-col items-center gap-3 border border-white/15 bg-coal p-6 text-center">
-          <p className="label text-[15px]">สแกนเพื่อจ่ายด้วย PromptPay</p>
+          <p className="label text-[15px]">Scan to pay with PromptPay</p>
           <img src={qr.image} alt="PromptPay QR" className="h-[260px] w-[260px] bg-white p-2" />
           <p className="label text-[22px]">{thb(o.total)}</p>
-          {qr.expiresAt && <p className="micro opacity-60">ชำระภายใน {new Date(qr.expiresAt).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })} · หน้านี้อัปเดตเองเมื่อจ่ายแล้ว</p>}
+          {qr.expiresAt && <p className="micro opacity-60">Pay by {new Date(qr.expiresAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} · this page updates by itself once paid</p>}
           {testMode && (
             <button onClick={mockPay} disabled={paying} className="label mt-2 rounded-full border border-amber-300/60 px-5 py-2 text-[12px] text-amber-300 hover:bg-amber-300 hover:text-black disabled:opacity-40">
-              {paying ? "…" : "จำลองว่าจ่ายแล้ว (โหมดทดสอบ)"}
+              {paying ? "…" : "SIMULATE PAYMENT (TEST MODE)"}
             </button>
           )}
         </div>
@@ -75,12 +75,12 @@ function Inner({ id, testMode, company }: { id: string; testMode: boolean; compa
             <span className="text-[14px]">{thb(i.price * i.qty)}</span>
           </div>
         ))}
-        <div className="flex justify-between px-4 pt-4 text-[14px]"><span className="opacity-70">ค่าจัดส่ง</span><span>{o.shipping ? thb(o.shipping) : "ฟรี"}</span></div>
-        <div className="label flex justify-between p-4 text-[15px]"><span>รวมทั้งหมด</span><span>{thb(o.total)}</span></div>
+        <div className="flex justify-between px-4 pt-4 text-[14px]"><span className="opacity-70">Shipping</span><span>{o.shipping ? thb(o.shipping) : "Free"}</span></div>
+        <div className="label flex justify-between p-4 text-[15px]"><span>Total</span><span>{thb(o.total)}</span></div>
       </div>
-      <p className="mt-4 text-[13px] opacity-60">อีเมลผู้สั่งซื้อ {o.customer.email} · ขายโดย {company}</p>
-      <p className="mt-2 text-[13px] opacity-60">เก็บลิงก์หน้านี้ไว้เพื่อติดตามสถานะคำสั่งซื้อ</p>
-      <Link href="/" className="label mt-8 inline-block rounded-full bg-pp px-6 py-3 text-[13px]">กลับไปหน้าร้าน</Link>
+      <p className="mt-4 text-[13px] opacity-60">Order email: {o.customer.email} · Sold by {company}</p>
+      <p className="mt-2 text-[13px] opacity-60">Bookmark this page to check your order status.</p>
+      <Link href="/" className="label mt-8 inline-block rounded-full bg-pp px-6 py-3 text-[13px]">BACK TO SHOP</Link>
     </section>
   );
 }

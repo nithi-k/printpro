@@ -6,13 +6,13 @@ import { getCollections, getProducts, getSite } from "@/lib/commerce";
 export const metadata: Metadata = {
   title: "PrintPro Shop — Rock Alarm 2027 Merch",
   icons: { icon: "/images/printpro-logo.png" },
-  description: "เสื้อยืด Rock Alarm 2027 และบริการรับผลิตเมอร์ช — PrintPro by Chaiyaboon Brothers Group",
+  description: "Rock Alarm 2027 official tees and merch production — PrintPro by Chaiyaboon Brothers Group",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [site, products, collections] = await Promise.all([getSite(), getProducts(), getCollections()]);
   return (
-    <html lang="th">
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />

@@ -9,34 +9,34 @@ export const CONTACT = {
  * e.g. image: "/images/techniques/dtg.jpg" (4:5, at least 800×1000). Empty = gray placeholder.
  */
 export const techniques: { t: string; d: string; best: string; image?: string }[] = [
-  { t: "SILK SCREEN", d: "งานพิมพ์บล็อกสกรีนด้วยหมึกที่ CBG ผลิตเอง สีสด ทึบแสง ทนการซัก ต้นทุนต่อชิ้นต่ำเมื่อสั่งจำนวนมาก", best: "งานจำนวนมาก · สีพิเศษ" },
-  { t: "DTG", d: "พิมพ์ตรงลงบนเสื้อด้วยเครื่อง Kornit และ Brother GTX คมชัดระดับภาพถ่าย ไม่จำกัดสี ไม่ต้องทำบล็อก", best: "ลายละเอียด · งานน้อยชิ้น · พิมพ์สดหน้างาน" },
-  { t: "DTF", d: "พิมพ์ลงฟิล์มแล้วรีดร้อนลงสินค้า ใช้ได้กับผ้าหลายชนิดและวัสดุที่ DTG พิมพ์ไม่ได้ สีสด รายละเอียดสูง", best: "ผ้าหลายชนิด · หมวก · กระเป๋า" },
-  { t: "SUBLIMATION", d: "หมึกระเหิดซึมเข้าเนื้อผ้าโพลีเอสเตอร์ พิมพ์เต็มตัวได้ สีไม่หลุดลอก ใส่สบาย", best: "เสื้อกีฬา · All-over print" },
-  { t: "HEAT TRANSFER — WATER-BASED", d: "ทรานสเฟอร์หมึกน้ำ รีดร้อนลงเสื้อ เนื้อบาง นุ่ม ระบายอากาศดี ให้ผิวสัมผัสใกล้งานสกรีน", best: "โลโก้ · ป้ายคอ · งานผลิตซ้ำ" },
-  { t: "HEAT TRANSFER — SILICONE 3D", d: "ทรานสเฟอร์ซิลิโคนแบบนูน 3 มิติ ยืดหยุ่น ทนทาน ให้งานโลโก้ดูพรีเมียม", best: "โลโก้นูน · เสื้อกีฬา · แจ็กเก็ต" },
-  { t: "EMBROIDERY", d: "งานปักลาย ดูพรีเมียมและทนทานที่สุด เหมาะกับโลโก้และงานแบรนด์", best: "หมวก · โปโล · แจ็กเก็ต · ฮู้ด" },
+  { t: "SILK SCREEN", d: "Classic screen printing with inks made in-house by CBG. Vivid, opaque and wash-fast, with the lowest cost per piece on larger runs.", best: "Large runs · Special colours" },
+  { t: "DTG", d: "Direct-to-garment printing on Kornit and Brother GTX machines. Photo-quality detail, unlimited colours, no screens needed.", best: "Fine detail · Small runs · Live printing" },
+  { t: "DTF", d: "Printed on film, then heat-pressed onto the product. Works on many fabrics and materials DTG can't print on, with vivid colour and fine detail.", best: "Mixed fabrics · Caps · Bags" },
+  { t: "SUBLIMATION", d: "Dye sublimates into polyester fibres for full-coverage prints that never crack or peel and stay soft to wear.", best: "Sportswear · All-over print" },
+  { t: "HEAT TRANSFER — WATER-BASED", d: "Water-based ink transfers, heat-pressed onto garments. Thin, soft and breathable, with a hand-feel close to screen printing.", best: "Logos · Neck labels · Repeat runs" },
+  { t: "HEAT TRANSFER — SILICONE 3D", d: "Raised 3D silicone transfers. Flexible, durable and premium-looking for logos.", best: "Raised logos · Sportswear · Jackets" },
+  { t: "EMBROIDERY", d: "Stitched designs — the most premium and durable finish for logos and brand pieces.", best: "Caps · Polos · Jackets · Hoodies" },
 ];
 
 export const catalogue = [
-  { t: "APPAREL", h: "เสื้อผ้า", items: ["เสื้อยืดทรงปกติ", "เสื้อยืดโอเวอร์ไซซ์", "เสื้อยืดฟอก", "เสื้อฟุตบอลสั่งทำ", "เสื้อบาสเกตบอล", "กางเกงบาสเกตบอล", "เสื้อครอป", "Baby Tee", "เสื้อกล้าม", "เสื้อฮู้ด", "กางเกงวอร์ม", "เสื้อเบสบอล", "แจ็กเก็ต", "กางเกงบ็อกเซอร์"] },
-  { t: "HEADWEAR", h: "หมวก", items: ["หมวกแก๊ป", "หมวก Trucker", "หมวก Bucket", "หมวก Lifeguard", "หมวก Snapback", "หมวก Outdoor Bucket", "หมวกไหมพรม", "ผ้าคาดศีรษะ"] },
-  { t: "OTHERS", h: "สินค้าอื่น ๆ", items: ["ร่มพร้อมโลโก้", "สายคล้องคอทอลาย", "กระติก", "แก้ว Tumbler", "รองเท้าแตะ", "บรรจุภัณฑ์", "ผ้าห่ม", "ผ้าขนหนู", "ผ้าบันดานา", "พวงกุญแจ", "สติกเกอร์", "เคสโทรศัพท์กันน้ำ", "แม่เหล็ก", "พัดพกพา", "กระเป๋า Tote", "หมอน", "กระเป๋าเป้ใบเล็ก", "ผ้าคลุมไหล่", "สายรัดข้อมือ"] },
+  { t: "APPAREL", items: ["Regular tees", "Oversized tees", "Washed tees", "Custom football jerseys", "Basketball jerseys", "Basketball shorts", "Crop tops", "Baby tees", "Tank tops", "Hoodies", "Sweatpants", "Baseball jerseys", "Jackets", "Boxer shorts"] },
+  { t: "HEADWEAR", items: ["Caps", "Trucker hats", "Bucket hats", "Lifeguard hats", "Snapbacks", "Outdoor bucket hats", "Beanies", "Headbands"] },
+  { t: "OTHERS", items: ["Logo umbrellas", "Woven lanyards", "Water bottles", "Tumblers", "Slides", "Packaging", "Blankets", "Towels", "Bandanas", "Keychains", "Stickers", "Waterproof phone pouches", "Magnets", "Hand fans", "Tote bags", "Pillows", "Mini backpacks", "Scarves", "Wristbands"] },
 ];
 
 export const sustainability = [
-  { t: "การผลิตหมึกที่ผ่านมาตรฐาน", d: "โรงงานหมึกของ CBG ผ่านมาตรฐาน REACH, RoHS และ EN71 ครอบคลุมข้อกำหนดด้านความปลอดภัยและสารเคมีของสหภาพยุโรปสำหรับสูตรหมึก" },
-  { t: "สูตรหมึก Low-VOC", d: "หมึก Screen Printing ของเราพัฒนาให้มี VOC ต่ำ ช่วยลดผลกระทบต่อพนักงาน ช่างพิมพ์ ผู้ใช้งาน และสิ่งแวดล้อมในขั้นตอนการอบหมึก" },
-  { t: "หมึก DTG ผ่านมาตรฐาน ECO TEX", d: "งาน DTG บนเครื่อง Kornit ใช้เฉพาะหมึกที่ผ่านมาตรฐาน ECO TEX เป็นหมึกน้ำ ปลอดภัยต่อผิว และได้รับการรับรองสำหรับการใช้งานบนเสื้อผ้า" },
-  { t: "ผ้ารีไซเคิลและออร์แกนิก", d: "มีตัวเลือกทั้งโพลีเอสเตอร์รีไซเคิล (rPET) และผ้าฝ้ายออร์แกนิก จัดหาผ่าน ArriveGuide และเครือข่ายโรงทอในเอเชียตะวันออกเฉียงใต้" },
+  { t: "Certified ink manufacturing", d: "CBG's ink factory meets REACH, RoHS and EN71, covering EU safety and chemical requirements for ink formulations." },
+  { t: "Low-VOC ink formulas", d: "Our screen-printing inks are formulated for low VOC, reducing the impact on printers, wearers and the environment during curing." },
+  { t: "ECO TEX-certified DTG inks", d: "DTG on Kornit uses only ECO TEX-certified, water-based inks that are skin-safe and approved for apparel." },
+  { t: "Recycled and organic fabrics", d: "Recycled polyester (rPET) and organic cotton options, sourced through ArriveGuide and our mill network in Southeast Asia." },
 ];
 
 export const reasons = [
-  { t: "ประสบการณ์การผลิตกว่า 70 ปี", d: "เราไม่ได้มีแค่ความเชี่ยวชาญด้านงานพิมพ์ แต่ยังผลิตหมึกที่ใช้พิมพ์เองด้วย ความรู้ที่สั่งสมมาหลายทศวรรษจึงอยู่ในทุกขั้นตอนการผลิต" },
-  { t: "ดูแลครบตั้งแต่ต้นจนจบ", d: "ตั้งแต่พัฒนาสูตรหมึก จัดหาวัตถุดิบ พิมพ์ ตรวจสอบคุณภาพ ไปจนถึงจัดส่ง ทุกขั้นตอนเชื่อมต่อกัน ลดการส่งต่องานและโอกาสเกิดข้อผิดพลาด" },
-  { t: "สินค้าครบสำหรับอีเวนต์และแบรนด์", d: "ครอบคลุมเสื้อผ้า หมวก และแอ็กเซสซอรี ตั้งแต่เสื้อยืดพื้นฐานไปจนถึงของที่ระลึกพิมพ์สดหน้างาน" },
-  { t: "วัสดุทางเลือกและหมึกที่ผ่านมาตรฐาน", d: "รองรับมาตรฐาน REACH, RoHS, EN71, ZDHC และ ECO TEX พร้อมตัวเลือกผ้า rPET และผ้าฝ้ายออร์แกนิก" },
-  { t: "ยืดหยุ่นตั้งแต่งานเล็กถึงงานใหญ่", d: "Brother GTX สำหรับงานพิมพ์สดหน้างาน ส่วน Kornit DTG และ Screen Printing รองรับการผลิตจำนวนมาก ตั้งแต่ 50 ชิ้นถึง 50,000 ชิ้นกับพาร์ทเนอร์รายเดียว" },
+  { t: "70+ years of manufacturing", d: "We don't just print — we make the inks we print with. Decades of know-how go into every step of production." },
+  { t: "End to end, under one roof", d: "Ink formulation, sourcing, printing, quality control and delivery are connected, so fewer hand-offs and fewer mistakes." },
+  { t: "A full range for events and brands", d: "Apparel, headwear and accessories — from basic tees to souvenirs printed live at your event." },
+  { t: "Sustainable materials, certified inks", d: "REACH, RoHS, EN71, ZDHC and ECO TEX compliant, with rPET and organic cotton options." },
+  { t: "From small runs to big ones", d: "Brother GTX for live printing at events; Kornit DTG and screen printing for volume — 50 to 50,000 pieces with one partner." },
 ];
 
 export const certs = ["REACH", "RoHS", "EN71", "ZDHC", "ECO TEX"];

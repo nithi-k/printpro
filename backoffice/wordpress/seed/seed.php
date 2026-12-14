@@ -91,7 +91,7 @@ $cat = term_exists( 'rock-alarm-2027', 'product_cat' );
 if ( ! $cat ) {
 	$cat = wp_insert_term( 'Rock Alarm 2027', 'product_cat', array(
 		'slug'        => 'rock-alarm-2027',
-		'description' => 'เสื้อ Rock Alarm Festival 2027 · พรีออเดอร์ 25.12.2026 · เทศกาล 06.02.2027',
+		'description' => 'Rock Alarm Festival 2027 tees · Pre-order 25.12.2026 · Festival 06.02.2027',
 	) );
 }
 $cat_id = (int) $cat['term_id'];
@@ -103,16 +103,16 @@ WP_CLI::log( 'Collection: Rock Alarm 2027.' );
 /* ---------- products (Rock Alarm 2026 tees as mockups) ---------- */
 
 $products = array(
-	array( 'RA-V1', 'Rock Alarm Black Tee V1', 'Rock Alarm', 'Regular', 690, 'ra-black-tee-v1', 'new', 'เสื้อยืดสีดำทรงปกติ ลายหน้าเต็มตัว ด้านหลังเป็นไลน์อัพศิลปินทั้งหมดของงาน' ),
-	array( 'RA-V2', 'Rock Alarm Fade Tee V2', 'Rock Alarm', 'Oversize', 890, 'ra-fade-tee-v2', 'best-seller', 'เสื้อฟอกสีวินเทจทรง Oversize ลายหน้าเต็มตัว ด้านหลังไลน์อัพศิลปิน' ),
-	array( 'RA-V4', 'Rock Alarm Fade Tee V4', 'Rock Alarm', 'Oversize', 890, 'ra-fade-tee-v4', 'new', 'เสื้อฟอกสีทรง Oversize ลายนกพิราบขาว-ดำ หัวใจและเฟือง ด้านหลังไลน์อัพศิลปิน' ),
-	array( 'RA-V5', 'Saosin Black Tee V5', 'Saosin', 'Regular', 1090, 'saosin-black-tee-v5', '', 'เสื้อวง Saosin สีดำ ลายเส้นดอกกุหลาบ หน้าอกและเต็มหลัง' ),
-	array( 'RA-V6', 'Saosin Fade Tee V6', 'Saosin', 'Oversize', 1290, 'saosin-fade-tee-v6', 'limited', 'เสื้อวง Saosin ฟอกสีทรง Oversize ลายคาวบอยขี่กระทิง' ),
-	array( 'RA-V7', 'Suicide Silence Tee V7', 'Suicide Silence', 'Regular', 1090, 'suicide-silence-tee-v7', '', 'เสื้อวง Suicide Silence ลายสีเขียว ด้านหลัง “Where is your God?”' ),
-	array( 'RA-V8', 'Suicide Silence Tee V8', 'Suicide Silence', 'Regular', 1090, 'suicide-silence-tee-v8', '', 'เสื้อวง Suicide Silence ลาย Asia Tour ด้านหลัง' ),
-	array( 'RA-V9', 'The Devil Wears Prada V9', 'The Devil Wears Prada', 'Regular', 1090, 'tdwp-tee-v9', '', 'เสื้อวง The Devil Wears Prada ลายหน้าสีเหลือง-แดง' ),
-	array( 'RA-V10', 'The Devil Wears Prada V10', 'The Devil Wears Prada', 'Regular', 1090, 'tdwp-tee-v10', '', 'เสื้อวง The Devil Wears Prada ลายขาวบนดำ' ),
-	array( 'RA-V11', 'Underoath Tee V11', 'Underoath', 'Regular', 1090, 'underoath-tee-v11', '', 'เสื้อวง Underoath ลายเหลือง หน้า-หลัง' ),
+	array( 'RA-V1', 'Rock Alarm Black Tee V1', 'Rock Alarm', 'Regular', 690, 'ra-black-tee-v1', 'new', 'Black regular-fit tee with a full front print and the full festival line-up on the back.' ),
+	array( 'RA-V2', 'Rock Alarm Fade Tee V2', 'Rock Alarm', 'Oversize', 890, 'ra-fade-tee-v2', 'best-seller', 'Vintage washed oversized tee with a full front print and the line-up on the back.' ),
+	array( 'RA-V4', 'Rock Alarm Fade Tee V4', 'Rock Alarm', 'Oversize', 890, 'ra-fade-tee-v4', 'new', 'Washed oversized tee with a black-and-white dove, heart and gear print, line-up on the back.' ),
+	array( 'RA-V5', 'Saosin Black Tee V5', 'Saosin', 'Regular', 1090, 'saosin-black-tee-v5', '', 'Black Saosin band tee with a line-art rose on the chest and full back.' ),
+	array( 'RA-V6', 'Saosin Fade Tee V6', 'Saosin', 'Oversize', 1290, 'saosin-fade-tee-v6', 'limited', 'Washed oversized Saosin band tee with a cowboy-on-a-bull print.' ),
+	array( 'RA-V7', 'Suicide Silence Tee V7', 'Suicide Silence', 'Regular', 1090, 'suicide-silence-tee-v7', '', 'Suicide Silence band tee with a green print and “Where is your God?” on the back.' ),
+	array( 'RA-V8', 'Suicide Silence Tee V8', 'Suicide Silence', 'Regular', 1090, 'suicide-silence-tee-v8', '', 'Suicide Silence band tee with an Asia Tour print on the back.' ),
+	array( 'RA-V9', 'The Devil Wears Prada V9', 'The Devil Wears Prada', 'Regular', 1090, 'tdwp-tee-v9', '', 'The Devil Wears Prada band tee with a yellow-and-red front print.' ),
+	array( 'RA-V10', 'The Devil Wears Prada V10', 'The Devil Wears Prada', 'Regular', 1090, 'tdwp-tee-v10', '', 'The Devil Wears Prada band tee, white print on black.' ),
+	array( 'RA-V11', 'Underoath Tee V11', 'Underoath', 'Regular', 1090, 'underoath-tee-v11', '', 'Underoath band tee with a yellow front-and-back print.' ),
 );
 
 $menu_order = 0;
@@ -128,7 +128,7 @@ foreach ( $products as $row ) {
 	$p->set_status( 'publish' );
 	$p->set_menu_order( $menu_order );
 	$p->set_short_description( $details );
-	$p->set_description( $details . "\n\n" . ( 'Oversize' === $fit ? 'ผ้าคอตตอนฟอกสี ทรง Oversize' : 'ผ้าคอตตอน 100% ทรงปกติ' ) . ' · พิมพ์โดย PrintPro ด้วยหมึกที่ CBG ผลิตเอง' );
+	$p->set_description( $details . "\n\n" . ( 'Oversize' === $fit ? 'Washed cotton, oversized fit' : '100% cotton, regular fit' ) . ' · Printed by PrintPro with inks made by CBG' );
 	$p->set_category_ids( array( $cat_id ) );
 	$image_id = pp_seed_image( "$img_dir/products/$img.jpg", $name );
 	if ( $image_id ) {

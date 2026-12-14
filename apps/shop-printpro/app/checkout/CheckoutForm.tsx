@@ -20,9 +20,9 @@ declare global {
 }
 
 const METHOD: Record<PaymentMethod, { title: string; note: string }> = {
-  promptpay: { title: "PromptPay QR", note: "สแกนจ่ายผ่านแอปธนาคาร" },
-  card: { title: "บัตรเครดิต / เดบิต", note: "Visa · Mastercard · JCB" },
-  mock: { title: "ชำระเงินทดสอบ", note: "ใช้ทดสอบระบบเท่านั้น — ไม่มีการตัดเงินจริง" },
+  promptpay: { title: "PromptPay QR", note: "Scan with any Thai banking app" },
+  card: { title: "Credit / debit card", note: "Visa · Mastercard · JCB" },
+  mock: { title: "Test payment", note: "For testing only — no real charge" },
 };
 const field = "w-full border border-white/20 bg-black px-3 py-2.5 text-[14px] outline-none transition focus:border-pp";
 
@@ -52,11 +52,11 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
   async function cardToken(): Promise<string> {
     const [m, y] = card.exp.split("/").map((s) => s.trim());
     return new Promise((resolve, reject) => {
-      if (!window.Omise) return reject(new Error("โหลดระบบบัตรไม่สำเร็จ ลองรีเฟรชหน้า"));
+      if (!window.Omise) return reject(new Error("Card payment failed to load. Please refresh the page."));
       window.Omise.setPublicKey(config.payments.omisePublicKey!);
       window.Omise.createToken("card", {
         name: card.name, number: card.number.replace(/\s/g, ""), expiration_month: m, expiration_year: y?.length === 2 ? `20${y}` : y, security_code: card.cvc,
-      }, (status, res) => (status === 200 && res.id ? resolve(res.id) : reject(new Error(res.message || "ข้อมูลบัตรไม่ถูกต้อง"))));
+      }, (status, res) => (status === 200 && res.id ? resolve(res.id) : reject(new Error(res.message || "Please check your card details."))));
     });
   }
 
@@ -78,7 +78,7 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "สั่งซื้อไม่สำเร็จ");
+      if (!res.ok) throw new Error(data.message || "Order failed. Please try again.");
       const order = data as OrderView;
       clear();
       if (order.payment.action.type === "redirect") window.location.href = order.payment.action.url;
@@ -93,8 +93,8 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
   if (!lines.length)
     return (
       <div className="py-10">
-        <p className="mb-6 opacity-70">ตะกร้าว่างอยู่</p>
-        <Link href="/collections/rock-alarm-2027/" className="label rounded-full bg-pp px-6 py-3 text-[13px]">เลือกสินค้า</Link>
+        <p className="mb-6 opacity-70">Your cart is empty.</p>
+        <Link href="/collections/rock-alarm-2027/" className="label rounded-full bg-pp px-6 py-3 text-[13px]">SHOP NOW</Link>
       </div>
     );
 
@@ -104,28 +104,28 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
       <div className="space-y-8">
         {customer?.enabled && (
           <div className="flex items-center justify-between border border-white/15 px-4 py-3 text-[14px]">
-            {customer.user ? <span>เข้าสู่ระบบเป็น <b>{customer.user.email}</b></span> : <span className="opacity-70">มีบัญชีแล้ว? เข้าสู่ระบบเพื่อดูประวัติคำสั่งซื้อ</span>}
+            {customer.user ? <span>Logged in as <b>{customer.user.email}</b></span> : <span className="opacity-70">Have an account? Log in to keep your order history.</span>}
             {!customer.user && <button type="button" onClick={() => signIn("keycloak")} className="label text-[12px] underline hover:text-pp-glow">LOG IN</button>}
           </div>
         )}
         <fieldset className="grid gap-3 md:grid-cols-2">
-          <legend className="label mb-3 text-[15px]">ข้อมูลติดต่อ</legend>
-          <input required placeholder="ชื่อ-นามสกุล *" autoComplete="name" value={f.name} onChange={set("name")} className={`${field} md:col-span-2`} />
-          <input required type="email" placeholder="อีเมล *" autoComplete="email" value={f.email} onChange={set("email")} className={field} />
-          <input required type="tel" placeholder="เบอร์โทร *" autoComplete="tel" value={f.phone} onChange={set("phone")} className={field} />
+          <legend className="label mb-3 text-[15px]">Contact</legend>
+          <input required placeholder="Full name *" autoComplete="name" value={f.name} onChange={set("name")} className={`${field} md:col-span-2`} />
+          <input required type="email" placeholder="Email *" autoComplete="email" value={f.email} onChange={set("email")} className={field} />
+          <input required type="tel" placeholder="Phone *" autoComplete="tel" value={f.phone} onChange={set("phone")} className={field} />
         </fieldset>
         <fieldset className="grid gap-3 md:grid-cols-2">
-          <legend className="label mb-3 text-[15px]">ที่อยู่จัดส่ง</legend>
-          <input required placeholder="บ้านเลขที่ / อาคาร / ถนน *" autoComplete="address-line1" value={f.line1} onChange={set("line1")} className={`${field} md:col-span-2`} />
-          <input placeholder="ซอย / หมู่บ้าน (ถ้ามี)" autoComplete="address-line2" value={f.line2} onChange={set("line2")} className={`${field} md:col-span-2`} />
-          <input placeholder="แขวง / ตำบล" value={f.district} onChange={set("district")} className={field} />
-          <input required placeholder="เขต / อำเภอ *" autoComplete="address-level2" value={f.city} onChange={set("city")} className={field} />
-          <input required placeholder="จังหวัด *" autoComplete="address-level1" value={f.province} onChange={set("province")} className={field} />
-          <input required placeholder="รหัสไปรษณีย์ *" inputMode="numeric" pattern="\d{5}" maxLength={5} autoComplete="postal-code" value={f.postcode} onChange={set("postcode")} className={field} />
-          <textarea rows={2} placeholder="หมายเหตุถึงร้าน (ถ้ามี)" value={f.note} onChange={set("note")} className={`${field} md:col-span-2`} />
+          <legend className="label mb-3 text-[15px]">Shipping address</legend>
+          <input required placeholder="House no. / building / street *" autoComplete="address-line1" value={f.line1} onChange={set("line1")} className={`${field} md:col-span-2`} />
+          <input placeholder="Soi / village (optional)" autoComplete="address-line2" value={f.line2} onChange={set("line2")} className={`${field} md:col-span-2`} />
+          <input placeholder="Sub-district (Khwaeng / Tambon)" value={f.district} onChange={set("district")} className={field} />
+          <input required placeholder="District (Khet / Amphoe) *" autoComplete="address-level2" value={f.city} onChange={set("city")} className={field} />
+          <input required placeholder="Province *" autoComplete="address-level1" value={f.province} onChange={set("province")} className={field} />
+          <input required placeholder="Postcode *" inputMode="numeric" pattern="\d{5}" maxLength={5} autoComplete="postal-code" value={f.postcode} onChange={set("postcode")} className={field} />
+          <textarea rows={2} placeholder="Note to the shop (optional)" value={f.note} onChange={set("note")} className={`${field} md:col-span-2`} />
         </fieldset>
         <fieldset>
-          <legend className="label mb-3 text-[15px]">วิธีชำระเงิน</legend>
+          <legend className="label mb-3 text-[15px]">Payment</legend>
           <div className="grid gap-2">
             {methods.map((m) => (
               <label key={m} className={`flex cursor-pointer items-center gap-3 border px-4 py-3 transition ${method === m ? "border-pp bg-pp/10" : "border-white/20 hover:border-white/50"}`}>
@@ -136,21 +136,21 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
           </div>
           {realCard && (
             <div className="mt-3 grid grid-cols-2 gap-3">
-              <input required placeholder="ชื่อบนบัตร" autoComplete="cc-name" value={card.name} onChange={(e) => setCard({ ...card, name: e.target.value })} className={`${field} col-span-2`} />
-              <input required placeholder="หมายเลขบัตร" inputMode="numeric" autoComplete="cc-number" value={card.number} onChange={(e) => setCard({ ...card, number: e.target.value })} className={`${field} col-span-2`} />
+              <input required placeholder="Name on card" autoComplete="cc-name" value={card.name} onChange={(e) => setCard({ ...card, name: e.target.value })} className={`${field} col-span-2`} />
+              <input required placeholder="Card number" inputMode="numeric" autoComplete="cc-number" value={card.number} onChange={(e) => setCard({ ...card, number: e.target.value })} className={`${field} col-span-2`} />
               <input required placeholder="MM/YY" autoComplete="cc-exp" value={card.exp} onChange={(e) => setCard({ ...card, exp: e.target.value })} className={field} />
               <input required placeholder="CVC" inputMode="numeric" autoComplete="cc-csc" value={card.cvc} onChange={(e) => setCard({ ...card, cvc: e.target.value })} className={field} />
-              <p className="micro col-span-2 opacity-50">ข้อมูลบัตรส่งตรงไปที่ Omise — ร้านไม่เห็นและไม่เก็บเลขบัตร</p>
+              <p className="micro col-span-2 opacity-50">Card details go straight to Omise — we never see or store your card number.</p>
             </div>
           )}
           {config.payments.testMode && (
-            <p className="micro mt-3 text-amber-300">โหมดทดสอบ — {config.payments.omisePublicKey ? "ใช้บัตรทดสอบของ Omise" : "PromptPay และบัตรเป็นการจำลอง ไม่มีการตัดเงินจริง"}</p>
+            <p className="micro mt-3 text-amber-300">Test mode — {config.payments.omisePublicKey ? "use Omise test cards" : "PromptPay and card are simulated, no real charge"}</p>
           )}
         </fieldset>
       </div>
 
       <aside className="h-fit border border-white/15 bg-coal p-5 lg:sticky lg:top-24">
-        <p className="label mb-4 text-[15px]">สรุปคำสั่งซื้อ</p>
+        <p className="label mb-4 text-[15px]">Order summary</p>
         <ul className="mb-4 space-y-3">
           {lines.map((l) => (
             <li key={l.slug + l.size} className="flex gap-3">
@@ -161,18 +161,18 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
           ))}
         </ul>
         <div className="space-y-1.5 border-t border-white/10 pt-4 text-[14px]">
-          <div className="flex justify-between"><span className="opacity-70">ราคาสินค้า</span><span>{thb(sub)}</span></div>
-          <div className="flex justify-between"><span className="opacity-70">ค่าจัดส่ง</span><span>{ship ? thb(ship) : "ฟรี"}</span></div>
-          {ship > 0 && freeLeft > 0 && <p className="micro text-pp-glow">ซื้อเพิ่มอีก {thb(freeLeft)} ส่งฟรี</p>}
+          <div className="flex justify-between"><span className="opacity-70">Subtotal</span><span>{thb(sub)}</span></div>
+          <div className="flex justify-between"><span className="opacity-70">Shipping</span><span>{ship ? thb(ship) : "Free"}</span></div>
+          {ship > 0 && freeLeft > 0 && <p className="micro text-pp-glow">Add {thb(freeLeft)} more for free shipping</p>}
         </div>
-        <div className="label mt-3 flex justify-between border-t border-white/10 pt-3 text-[15px]"><span>รวมทั้งหมด</span><span>{thb(sub + ship)}</span></div>
-        <p className="micro mt-1 opacity-50">ราคาสุดท้ายยืนยันจากระบบตอนสั่งซื้อ</p>
+        <div className="label mt-3 flex justify-between border-t border-white/10 pt-3 text-[15px]"><span>Total</span><span>{thb(sub + ship)}</span></div>
+        <p className="micro mt-1 opacity-50">Final price is confirmed when you place the order.</p>
         {error && <p className="mt-4 border border-red-500/50 bg-red-500/10 px-3 py-2 text-[13px] text-red-300">{error}</p>}
-        {demoItems && <p className="mt-4 text-[13px] text-amber-300">มีสินค้าตัวอย่างในตะกร้า — ลบออกแล้วเลือกใหม่</p>}
+        {demoItems && <p className="mt-4 text-[13px] text-amber-300">Your cart has sample items — remove them and add products again.</p>}
         <button disabled={busy || demoItems} className="label mt-5 w-full rounded-full bg-pp py-3.5 text-[13px] text-white transition hover:bg-white hover:text-black disabled:opacity-40">
-          {busy ? "กำลังดำเนินการ…" : "สั่งซื้อและชำระเงิน"}
+          {busy ? "Processing…" : "PLACE ORDER & PAY"}
         </button>
-        <p className="micro mt-3 text-center opacity-50">ขายโดย {config.company.legalName || config.company.name}</p>
+        <p className="micro mt-3 text-center opacity-50">Sold by {config.company.legalName || config.company.name}</p>
       </aside>
     </form>
   );

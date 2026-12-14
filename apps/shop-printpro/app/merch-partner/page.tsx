@@ -4,7 +4,7 @@ import QuoteForm from "@/components/QuoteForm";
 
 export const metadata = {
   title: "Merch Partner — PrintPro",
-  description: "PrintPro รับผลิตเมอร์ชและ OEM ครบวงจร — Silk Screen, DTG, DTF, Sublimation, Heat Transfer และ Embroidery ต่อยอดจากประสบการณ์ผลิตหมึกสกรีนกว่า 70 ปีของ Chaiyaboon Brothers Group",
+  description: "PrintPro makes merch and OEM products end to end — Silk Screen, DTG, DTF, Sublimation, Heat Transfer and Embroidery, backed by 70+ years of screen-printing ink manufacturing at Chaiyaboon Brothers Group.",
 };
 
 // Same structure as the shop's info pages: one title, then plain sections separated by a rule.
@@ -25,7 +25,7 @@ export default function MerchPartner() {
         <p className="micro mb-2 font-bold text-pp-glow">FOR BRANDS & EVENTS</p>
         <h1 className="label text-[44px] leading-[.9] md:text-[80px]">MERCH PARTNER</h1>
         <p className="mt-5 max-w-[680px] text-[15px] leading-relaxed text-white/75 md:text-[17px]">
-          รับผลิตเมอร์ชและ OEM ครบวงจร ตั้งแต่ 50 ถึง 50,000 ชิ้น หนุนหลังด้วยประสบการณ์ผลิตหมึกสกรีนกว่า 70 ปีของ Chaiyaboon Brothers Group
+          End-to-end merch and OEM production, from 50 to 50,000 pieces — backed by 70+ years of screen-printing ink manufacturing at Chaiyaboon Brothers Group.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <a href="#quote" className="label rounded-full bg-pp px-6 py-3 text-[13px] transition hover:brightness-110">GET A QUOTE →</a>
@@ -33,7 +33,7 @@ export default function MerchPartner() {
         </div>
       </header>
 
-      <Section id="products" title="WHAT WE MAKE" intro="ถ้าสินค้ารองรับงานพิมพ์ เราทำให้เป็นสินค้าของแบรนด์คุณได้">
+      <Section id="products" title="WHAT WE MAKE" intro="If it can be printed on, we can make it your brand's product.">
         <div className="grid gap-10 sm:grid-cols-3">
           {catalogue.map((c) => (
             <div key={c.t}>
@@ -71,7 +71,7 @@ export default function MerchPartner() {
         <div className="absolute inset-y-0 left-0 flex max-w-[520px] flex-col justify-center p-6 md:p-10">
           <p className="micro font-bold text-pp-glow">NOW ON PRINTPRO SHOP</p>
           <p className="label mt-1 text-[28px] leading-none md:text-[44px]">ROCK ALARM 2027</p>
-          <p className="mt-3 text-[13px] text-white/75 md:text-[14px]">คอลเลกชันเมอร์ชเทศกาลบนร้านออนไลน์ของ PrintPro — เปิดพรีออเดอร์ 25.12.2026</p>
+          <p className="mt-3 text-[13px] text-white/75 md:text-[14px]">The official festival merch collection on the PrintPro shop — pre-order opens 25.12.2026.</p>
           <span className="label mt-5 text-[12px] underline underline-offset-4 group-hover:text-pp-glow">SHOP THE COLLECTION →</span>
         </div>
       </Link>
@@ -101,7 +101,7 @@ export default function MerchPartner() {
         </div>
       </Section>
 
-      <Section id="quote" title="GET A QUOTE" intro="เล่ารายละเอียดงาน จำนวน และกำหนดส่ง ทีมงานจะติดต่อกลับพร้อมใบเสนอราคา">
+      <Section id="quote" title="GET A QUOTE" intro="Tell us about the job, quantity and deadline — our team will get back to you with a quote.">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
           <div className="space-y-1 text-[14px]">
             <a href={`mailto:${CONTACT.email}`} className="block hover:text-pp-glow">{CONTACT.email}</a>

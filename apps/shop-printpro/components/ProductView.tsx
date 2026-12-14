@@ -93,10 +93,10 @@ export default function ProductView({ product: p, next, related, logo }: { produ
               <div dangerouslySetInnerHTML={{ __html: p.description || p.details }} />
             </Accordion>
             <Accordion title="SIZE GUIDE">
-              <p><Link href="/pages/size-guide/">ดูตารางไซส์ →</Link></p>
+              <p><Link href="/pages/size-guide/">Size guide →</Link></p>
             </Accordion>
             <Accordion title="SHIPPING & RETURNS">
-              <p><Link href="/pages/shipping-policy/">การจัดส่ง</Link> · <Link href="/pages/returns-exchanges/">เปลี่ยน/คืนสินค้า</Link></p>
+              <p><Link href="/pages/shipping-policy/">Shipping</Link> · <Link href="/pages/returns-exchanges/">Returns & exchanges</Link></p>
             </Accordion>
           </div>
         </div>

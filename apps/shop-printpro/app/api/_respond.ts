@@ -5,5 +5,5 @@ import { CommerceError } from "@cbg/commerce-sdk";
 export function fail(e: unknown) {
   if (e instanceof CommerceError) return NextResponse.json({ error: e.code, message: e.message }, { status: e.status });
   console.error("[shop api]", e);
-  return NextResponse.json({ error: "unavailable", message: "ระบบชำระเงินไม่พร้อมใช้งาน ลองใหม่อีกครั้ง" }, { status: 503 });
+  return NextResponse.json({ error: "unavailable", message: "Checkout is unavailable right now. Please try again." }, { status: 503 });
 }
