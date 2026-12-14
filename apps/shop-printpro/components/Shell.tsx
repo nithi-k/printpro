@@ -58,7 +58,7 @@ function SideContent({ site, products, collections, onNav }: Data & { onNav?: ()
         <p className="micro mb-1 font-bold text-white/40">FOR BRANDS & EVENTS</p>
         <NavGroup title="MERCH PARTNER" open onNav={onNav} items={[
           ["WHAT WE MAKE", "/merch-partner/#products"], ["PRINT TECHNIQUES", "/merch-partner/#techniques"],
-          ["SUSTAINABILITY", "/merch-partner/#sustainability"], ["GET A QUOTE", "/merch-partner/#quote"],
+          ["SUSTAINABILITY", "/merch-partner/#sustainability"], ["ACTIVITIES", "/activities/"], ["GET A QUOTE", "/merch-partner/#quote"],
         ]} />
         <Link href="/merch-partner/#quote" onClick={onNav} className="label mt-2 inline-block rounded-full bg-pp px-3 py-1.5 text-[12px] hover:brightness-110">GET A QUOTE →</Link>
       </div>
