@@ -28,17 +28,6 @@ function Banner({ c }: { c: Collection }) {
   );
 }
 
-function SideStrip({ name }: { name: string }) {
-  const t = name.toUpperCase();
-  return (
-    <div className="pointer-events-none absolute -right-5 top-1 hidden h-[640px] w-[46px] overflow-hidden bg-ra xl:block">
-      <p className="font-display absolute left-1/2 top-4 origin-top-left translate-x-[16px] rotate-90 whitespace-nowrap text-[28px] tracking-wide">
-        {t} <span className="text-ra-red">✦</span> {t} <span className="text-ra-red">✦</span> {t}
-      </p>
-    </div>
-  );
-}
-
 export default function CollectionView({ collection, products }: { collection: Collection; products: Product[]; settings?: SiteSettings }) {
   const params = useSearchParams();
   const router = useRouter();
@@ -73,8 +62,7 @@ export default function CollectionView({ collection, products }: { collection: C
   const active = [band && (artists.find(([s]) => s === band)?.[1] ?? band), fit, max && `≤ ฿${max.toLocaleString()}`].filter(Boolean);
 
   return (
-    <div className="relative xl:pr-10">
-      <SideStrip name={collection.name} />
+    <div className="relative">
       <Banner c={collection} />
       <div className="relative z-10 my-4 flex items-center justify-between">
         <div className="relative flex items-center gap-3">
