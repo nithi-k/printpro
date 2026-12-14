@@ -16,5 +16,6 @@ export async function POST(req: Request) {
   }
   revalidateTag("wp");
   revalidatePath("/", "layout");
+  revalidatePath("/[lang]", "layout");
   return NextResponse.json({ ok: true, at: new Date().toISOString() });
 }

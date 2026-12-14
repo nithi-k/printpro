@@ -2,11 +2,16 @@ import "server-only";
 import { createCommerceClient, CommerceError, type CommerceClient } from "@cbg/commerce-sdk";
 import type { Collection, Page, Product, Site, StoreConfig } from "./types";
 import { demoCollections, demoProducts } from "./demo";
+import fs from "node:fs/promises";
+import path from "node:path";
 import * as content from "@/content/site";
+import { pageList } from "@/content/pages";
+import { isLocale, localize, pick, type Locale } from "./i18n";
 
 /**
  * Data layer: products & collections come from the CBG Commerce API (WooCommerce behind it).
- * Site content (slides, tiles, texts, info pages) lives in code: content/site.ts.
+ * Site content lives in code: content/site.ts (slides, tiles, texts), content/pages/ (info pages,
+ * one HTML file per language) and content/i18n/ (website words in Thai and English).
  * This shop is store COMMERCE_STORE_ID; company info + payment come from the platform.
  * If the API is not running, demo data is shown so the site still works.
  * Pages are cached 5 minutes, or refreshed instantly when WordPress calls /api/revalidate.
@@ -49,23 +54,36 @@ export async function getCollection(slug: string) {
   return (await getCollections()).find((c) => c.slug === slug) ?? null;
 }
 
-export async function getSite(): Promise<Site> {
+export async function getSite(lang: Locale): Promise<Site> {
   // Free-shipping threshold comes from the store's shipping rules (admin › Stores), so the cart bar
   // always matches what checkout charges.
   const config = await getStoreConfig();
   const freeOver = config?.shipping.freeOver;
+  const settings = { ...content.settings, ...content.settingsText[lang] };
+  const link = (c: (typeof content.slides)[number]) => ({ ...c, link: c.link ? localize(c.link, lang) : c.link });
   return {
-    settings: freeOver === undefined ? content.settings : { ...content.settings, free_ship: String(freeOver) },
-    slides: content.slides,
-    tiles: content.tiles,
-    pages: content.pages.map(({ slug, title }) => ({ slug, title })),
-    checkoutUrl: cached ? "/checkout/" : null,
+    settings: {
+      ...settings,
+      topbar_link: localize(settings.topbar_link || "/", lang),
+      ...(freeOver === undefined ? {} : { free_ship: String(freeOver) }),
+    },
+    slides: content.slides.map(link),
+    tiles: content.tiles.map(link),
+    pages: pageList.map(({ slug, title }) => ({ slug, title: pick(title, lang) })),
+    checkoutUrl: cached ? localize("/checkout/", lang) : null,
   };
 }
 
-export async function getPage(slug: string): Promise<Page | null> {
-  const p = content.pages.find((x) => x.slug === slug);
-  return p ? { slug: p.slug, title: p.title, content: p.html } : null;
+/** Info page in one language: content/pages/<lang>/<slug>.html (falls back to English). */
+export async function getPage(slug: string, lang: Locale): Promise<Page | null> {
+  const entry = pageList.find((x) => x.slug === slug);
+  if (!entry || !/^[a-z0-9-]+$/.test(slug) || !isLocale(lang)) return null;
+  const dir = path.join(process.cwd(), "content", "pages");
+  const read = (l: Locale) => fs.readFile(path.join(dir, l, `${slug}.html`), "utf8");
+  let html = await read(lang).catch(() => read("en")).catch(() => "");
+  // Links written without a language ("/pages/x/") get the page's language.
+  html = html.replace(/href="(\/[^"]*)"/g, (_, h: string) => `href="${localize(h, lang)}"`);
+  return { slug, title: pick(entry.title, lang), content: html };
 }
 
 export const getStoreConfig = (): Promise<StoreConfig | null> => load("config", (c) => c.config(), () => null);

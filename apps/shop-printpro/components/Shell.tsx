@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Collection, Product, Site } from "@/lib/types";
 import { thb } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { useI18n } from "./I18n";
+import { locales, switchLocale } from "@/lib/i18n";
 
 // Bump v= when the logo file changes, so browsers load the new one.
 export const LOGO = "/images/printpro-logo.png?v=3";
@@ -21,6 +23,7 @@ type Data = { site: Site; products: Product[]; collections: Collection[] };
 
 function NavGroup({ title, items, open: initial = false, onNav }: { title: string; items: string[][]; open?: boolean; onNav?: () => void }) {
   const [open, setOpen] = useState(initial);
+  const { href } = useI18n();
   if (!items.length) return null;
   return (
     <div>
@@ -31,7 +34,7 @@ function NavGroup({ title, items, open: initial = false, onNav }: { title: strin
         {open && (
           <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden pl-[10px]">
             {items.map(([l, h]) => (
-              <li key={l + h}><Link href={h} onClick={onNav} className="micro block hover:text-pp-glow">{l}</Link></li>
+              <li key={l + h}><Link href={href(h)} onClick={onNav} className="micro block hover:text-pp-glow">{l}</Link></li>
             ))}
           </motion.ul>
         )}
@@ -42,22 +45,23 @@ function NavGroup({ title, items, open: initial = false, onNav }: { title: strin
 
 function SideContent({ site, collections, onNav }: Data & { onNav?: () => void }) {
   const set = useStore((s) => s.set);
-  const first = collections[0] ? `/collections/${collections[0].slug}/` : "/";
+  const { t, href } = useI18n();
+  const first = href(collections[0] ? `/collections/${collections[0].slug}/` : "/");
   // Shop menu: the current collection only (Rock Alarm 2027); artist/fit filtering lives in the collection's FILTER.
   const collection = collections[0];
   const s = site.settings;
   const socials = [["facebook", s.facebook], ["instagram", s.instagram], ["tiktok", s.tiktok]].filter(([, u]) => u);
   return (
     <div className="flex h-full flex-col">
-      <Link href={first} onClick={onNav} className="label block text-[15px] leading-[1.15] text-pp-glow hover:text-white">PRE-ORDER NOW</Link>
-      <Link href={first} onClick={onNav} className="label block text-[15px] leading-[1.15] hover:text-pp-glow">{(collection?.name ?? "SHOP").toUpperCase()}</Link>
+      <Link href={first} onClick={onNav} className="label block text-[15px] leading-[1.15] text-pp-glow hover:text-white">{t("nav.preorderNow")}</Link>
+      <Link href={first} onClick={onNav} className="label block text-[15px] leading-[1.15] hover:text-pp-glow">{(collection?.name ?? t("nav.shop")).toUpperCase()}</Link>
       <div className="mt-4 border-t border-white/10 pt-3">
-        <p className="micro mb-1 font-bold text-white/40">FOR BRANDS & EVENTS</p>
-        <NavGroup title="MERCH PARTNER" open onNav={onNav} items={[
-          ["WHAT WE MAKE", "/merch-partner/#products"], ["PRINT TECHNIQUES", "/merch-partner/#techniques"],
-          ["SUSTAINABILITY", "/merch-partner/#sustainability"], ["ACTIVITIES", "/activities/"], ["GET A QUOTE", "/merch-partner/#quote"],
+        <p className="micro mb-1 font-bold text-white/40">{t("nav.forBrands")}</p>
+        <NavGroup title={t("nav.merchPartner")} open onNav={onNav} items={[
+          [t("nav.whatWeMake"), "/merch-partner/#products"], [t("nav.techniques"), "/merch-partner/#techniques"],
+          [t("nav.sustainability"), "/merch-partner/#sustainability"], [t("nav.activities"), "/activities/"], [t("nav.getQuote"), "/merch-partner/#quote"],
         ]} />
-        <Link href="/merch-partner/#quote" onClick={onNav} className="label mt-2 inline-block rounded-full bg-pp px-3 py-1.5 text-[12px] hover:brightness-110">GET A QUOTE →</Link>
+        <Link href={href("/merch-partner/#quote")} onClick={onNav} className="label mt-2 inline-block rounded-full bg-pp px-3 py-1.5 text-[12px] hover:brightness-110">{t("nav.getQuoteArrow")}</Link>
       </div>
       {socials.length > 0 && (
         <div className="mt-5 flex gap-3">
@@ -65,10 +69,10 @@ function SideContent({ site, collections, onNav }: Data & { onNav?: () => void }
         </div>
       )}
       <ul className="mt-5">
-        {site.pages.map((p) => <li key={p.slug}><Link href={`/pages/${p.slug}/`} onClick={onNav} className="micro font-bold uppercase hover:text-pp-glow">{p.title}</Link></li>)}
-        <li><button onClick={() => set({ subscribeOpen: true })} className="micro font-bold hover:text-pp-glow">SUBSCRIBE −10%</button></li>
+        {site.pages.map((p) => <li key={p.slug}><Link href={href(`/pages/${p.slug}/`)} onClick={onNav} className="micro font-bold uppercase hover:text-pp-glow">{p.title}</Link></li>)}
+        <li><button onClick={() => set({ subscribeOpen: true })} className="micro font-bold hover:text-pp-glow">{t("nav.subscribe")}</button></li>
       </ul>
-      <p className="micro mt-4 opacity-50">© {new Date().getFullYear()} PRINTPRO BY CHAIYABOON BROTHERS GROUP</p>
+      <p className="micro mt-4 opacity-50">{t("nav.copyright", { year: new Date().getFullYear() })}</p>
     </div>
   );
 }
@@ -96,34 +100,53 @@ const pad = (n: number) => String(n).padStart(2, "0");
 function TopBar({ site }: { site: Site }) {
   const set = useStore((s) => s.set);
   const lines = useStore((s) => s.lines);
+  const { t: tr, href } = useI18n();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const s = site.settings;
   const pre = useCountdown(s.preorder_date);
   const fest = useCountdown(s.festival_date);
-  const t = pre && !pre.done ? { label: "PRE-ORDER IN", c: pre } : fest && !fest.done ? { label: "FESTIVAL IN", c: fest } : null;
+  const t = pre && !pre.done ? { label: tr("top.preorderIn"), c: pre } : fest && !fest.done ? { label: tr("top.festivalIn"), c: fest } : null;
   const count = mounted ? lines.reduce((a, l) => a + l.qty, 0) : 0;
   return (
     <div className="flex items-center gap-4">
-      <Link href={s.topbar_link || "/"} className="flex h-[34px] min-w-0 flex-1 items-center gap-2 border border-[var(--line)] px-3 hover:border-pp sm:gap-3">
+      <Link href={s.topbar_link || href("/")} className="flex h-[34px] min-w-0 flex-1 items-center gap-2 border border-[var(--line)] px-3 hover:border-pp sm:gap-3">
         <span className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-pp text-[8px]">▶</span>
         <span className="truncate font-semibold sm:shrink-0">{s.topbar_title}</span>
         <span className="hidden truncate opacity-70 md:block">{s.topbar_text}</span>
         <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full bg-pp px-2.5 py-[3px] text-[10px] font-bold text-white">
           <span className="blink inline-block h-[6px] w-[6px] rounded-full bg-white" />
-          {t ? <><span className="hidden sm:inline">{t.label} </span>{`${t.c.d}D ${pad(t.c.h)}:${pad(t.c.m)}:${pad(t.c.s)}`}</> : "LIVE"}
+          {t ? <><span className="hidden sm:inline">{t.label} </span>{`${t.c.d}D ${pad(t.c.h)}:${pad(t.c.m)}:${pad(t.c.s)}`}</> : tr("top.live")}
         </span>
       </Link>
       <div className="flex items-center gap-3">
-        <IconBtn label="Search" onClick={() => set({ searchOpen: true })} d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4.3-4.3" />
-        <Link href="/account/" aria-label="Account" className="grid h-6 w-6 place-items-center hover:text-pp-glow">
+        <LangSwitch />
+        <IconBtn label={tr("top.search")} onClick={() => set({ searchOpen: true })} d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4.3-4.3" />
+        <Link href={href("/account/")} aria-label={tr("top.account")} className="grid h-6 w-6 place-items-center hover:text-pp-glow">
           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] fill-none stroke-current" strokeWidth="1.8"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" /></svg>
         </Link>
-        <button aria-label="Cart" onClick={() => set({ cartOpen: true })} className="relative grid h-6 w-6 place-items-center hover:text-pp-glow">
+        <button aria-label={tr("top.cart")} onClick={() => set({ cartOpen: true })} className="relative grid h-6 w-6 place-items-center hover:text-pp-glow">
           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] fill-none stroke-current" strokeWidth="1.8"><path d="M5 8h14l-1.2 12H6.2L5 8Zm3 0a4 4 0 0 1 8 0" /></svg>
           {count > 0 && <span className="absolute -right-1.5 -top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-pp px-1 text-[9px] font-bold text-white">{count}</span>}
         </button>
       </div>
+    </div>
+  );
+}
+
+/* ───────── TH | EN switch: same page in the other language ───────── */
+function LangSwitch() {
+  const { lang, t } = useI18n();
+  const path = usePathname();
+  // Keep filters (?band=…) when switching; read on the client to stay static-render friendly.
+  const [q, setQ] = useState("");
+  useEffect(() => setQ(window.location.search.slice(1)), [path]);
+  return (
+    <div role="group" aria-label={t("nav.language")} className="flex items-center overflow-hidden rounded-full border border-[var(--line)] text-[10px] font-bold">
+      {locales.map((l) => (
+        <Link key={l} href={`${switchLocale(path, l)}${q ? `?${q}` : ""}`} hrefLang={l} lang={l} aria-current={l === lang ? "true" : undefined} scroll={false}
+          className={`px-2 py-[3px] uppercase transition ${l === lang ? "bg-pp text-white" : "text-white/60 hover:text-white"}`}>{l}</Link>
+      ))}
     </div>
   );
 }
@@ -141,6 +164,7 @@ function CartDrawer({ site }: { site: Site }) {
   const { lines, cartOpen, set, qty } = useStore();
   const [going, setGoing] = useState(false);
   const router = useRouter();
+  const { t, href } = useI18n();
   useEffect(() => { if (!cartOpen) setGoing(false); }, [cartOpen]);
   const freeShip = Number(site.settings.free_ship) || 0;
   const sub = lines.reduce((a, x) => a + x.price * x.qty, 0);
@@ -160,20 +184,20 @@ function CartDrawer({ site }: { site: Site }) {
           <motion.aside className="fixed inset-y-0 right-0 z-[61] flex w-full max-w-[420px] flex-col border-l border-white/10 bg-coal"
             initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "tween", duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}>
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-              <p className="label text-[15px]">CART ({lines.reduce((a, x) => a + x.qty, 0)})</p>
-              <button onClick={() => set({ cartOpen: false })} className="label text-[12px] underline hover:text-pp-glow">CLOSE</button>
+              <p className="label text-[15px]">{t("cart.title", { n: lines.reduce((a, x) => a + x.qty, 0) })}</p>
+              <button onClick={() => set({ cartOpen: false })} className="label text-[12px] underline hover:text-pp-glow">{t("nav.close")}</button>
             </div>
             {freeShip > 0 && (
               <div className="border-b border-white/10 px-5 py-3">
-                <p className="micro">{left ? <>YOU&apos;RE <b className="text-pp-glow">{thb(left)}</b> AWAY FROM FREE SHIPPING</> : <span className="text-pp-glow">YOU&apos;VE UNLOCKED FREE SHIPPING</span>}</p>
+                <p className="micro">{left ? t("cart.awayFromFree", { amount: thb(left) }) : <span className="text-pp-glow">{t("cart.freeUnlocked")}</span>}</p>
                 <div className="mt-2 h-[3px] bg-white/10"><div className="h-full bg-pp transition-all duration-500" style={{ width: `${Math.min(100, (sub / freeShip) * 100)}%` }} /></div>
               </div>
             )}
             <ul className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
-              {!lines.length && <li className="label pt-16 text-center text-[15px] opacity-40">YOUR CART IS EMPTY</li>}
+              {!lines.length && <li className="label pt-16 text-center text-[15px] opacity-40">{t("cart.empty")}</li>}
               {lines.map((l) => (
                 <li key={l.slug + l.size} className="flex gap-3">
-                  <Link href={`/products/${l.slug}/`} onClick={() => set({ cartOpen: false })} className="h-[100px] w-[100px] shrink-0 overflow-hidden bg-card">
+                  <Link href={href(`/products/${l.slug}/`)} onClick={() => set({ cartOpen: false })} className="h-[100px] w-[100px] shrink-0 overflow-hidden bg-card">
                     <img src={l.image} alt={l.name} className="h-full w-full object-cover" />
                   </Link>
                   <div className="flex flex-1 flex-col">
@@ -192,12 +216,12 @@ function CartDrawer({ site }: { site: Site }) {
               ))}
             </ul>
             <div className="border-t border-white/10 p-5">
-              <div className="label mb-3 flex justify-between text-[15px]"><span>SUBTOTAL</span><span>{thb(sub)}</span></div>
+              <div className="label mb-3 flex justify-between text-[15px]"><span>{t("cart.subtotal")}</span><span>{thb(sub)}</span></div>
               <button onClick={checkout} disabled={!canCheckout || going} className="label w-full rounded-full bg-pp py-3.5 text-[13px] text-white transition hover:bg-white hover:text-black disabled:opacity-30">
-                {going ? "GOING TO CHECKOUT…" : "CHECKOUT"}
+                {going ? t("cart.going") : t("cart.checkout")}
               </button>
               <p className="micro mt-2 text-center opacity-50">
-                {site.checkoutUrl ? "Secure checkout · PromptPay / card by Omise" : "Checkout opens once the Commerce API is connected"}
+                {site.checkoutUrl ? t("cart.secure") : t("cart.offline")}
               </p>
             </div>
           </motion.aside>
@@ -210,6 +234,7 @@ function CartDrawer({ site }: { site: Site }) {
 /* ───────── Search, subscribe popup, mobile menu ───────── */
 function Overlays(props: Data) {
   const { searchOpen, subscribeOpen, menuOpen, set } = useStore();
+  const { t, href } = useI18n();
   const [q, setQ] = useState("");
   const [done, setDone] = useState(false);
   const hits = q.length > 1 ? props.products.filter((p) => `${p.name} ${p.bandName ?? ""}`.toLowerCase().includes(q.toLowerCase())) : [];
@@ -227,12 +252,12 @@ function Overlays(props: Data) {
           <motion.div className="fixed inset-0 z-[70] bg-black/95 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="mx-auto max-w-4xl px-6 pt-24">
               <div className="flex items-center gap-3 border-b-2 border-pp pb-2">
-                <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="SEARCH" className="label w-full bg-transparent text-4xl outline-none placeholder:text-white/25" />
-                <button onClick={() => { set({ searchOpen: false }); setQ(""); }} className="label underline hover:text-pp-glow">CLOSE</button>
+                <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search.placeholder")} className="label w-full bg-transparent text-4xl outline-none placeholder:text-white/25" />
+                <button onClick={() => { set({ searchOpen: false }); setQ(""); }} className="label underline hover:text-pp-glow">{t("nav.close")}</button>
               </div>
               <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
                 {hits.map((p) => (
-                  <Link key={p.slug} href={`/products/${p.slug}/`} onClick={() => { set({ searchOpen: false }); setQ(""); }} className="group">
+                  <Link key={p.slug} href={href(`/products/${p.slug}/`)} onClick={() => { set({ searchOpen: false }); setQ(""); }} className="group">
                     <div className="aspect-square overflow-hidden bg-card"><img src={p.image} alt={p.name} className="h-full w-full object-cover transition group-hover:scale-105" /></div>
                     <p className="label mt-2 text-[12px]">{p.name}</p>
                   </Link>
@@ -247,14 +272,14 @@ function Overlays(props: Data) {
         {subscribeOpen && (
           <motion.div className="fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => set({ subscribeOpen: false })}>
             <motion.div initial={{ scale: 0.96, y: 10 }} animate={{ scale: 1, y: 0 }} onClick={(e) => e.stopPropagation()} className="relative grid w-full max-w-[760px] overflow-hidden border border-white/10 bg-coal md:grid-cols-2">
-              <button onClick={() => set({ subscribeOpen: false })} aria-label="Close" className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full border border-white/30 bg-black hover:border-pp">✕</button>
+              <button onClick={() => set({ subscribeOpen: false })} aria-label={t("sub.close")} className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full border border-white/30 bg-black hover:border-pp">✕</button>
               <div className="flex flex-col justify-center p-8 md:p-10">
-                <p className="text-[28px] font-bold leading-[1.05] tracking-tight">Subscribe to email for <span className="text-pp-glow">10% off</span></p>
-                <p className="micro mt-3 opacity-60">Sign up for 10% off your first pre-order, plus updates on new drops from PrintPro.</p>
-                {done ? <p className="label mt-6 text-pp-glow">YOU&apos;RE IN. CHECK YOUR INBOX.</p> : (
+                <p className="text-[28px] font-bold leading-[1.05] tracking-tight">{t("sub.title", { off: "§" }).split("§")[0]}<span className="text-pp-glow">{t("sub.off")}</span>{t("sub.title", { off: "§" }).split("§")[1]}</p>
+                <p className="micro mt-3 opacity-60">{t("sub.text")}</p>
+                {done ? <p className="label mt-6 text-pp-glow">{t("sub.done")}</p> : (
                   <form onSubmit={(e) => { e.preventDefault(); setDone(true); }} className="mt-6 space-y-2">
-                    <input type="email" required placeholder="Email" className="w-full rounded-md border border-white/20 bg-black px-3 py-2.5 outline-none focus:border-pp" />
-                    <button className="w-full rounded-md bg-pp py-2.5 font-semibold hover:brightness-110">Continue</button>
+                    <input type="email" required placeholder={t("sub.email")} className="w-full rounded-md border border-white/20 bg-black px-3 py-2.5 outline-none focus:border-pp" />
+                    <button className="w-full rounded-md bg-pp py-2.5 font-semibold hover:brightness-110">{t("sub.continue")}</button>
                   </form>
                 )}
               </div>
@@ -271,7 +296,7 @@ function Overlays(props: Data) {
           <motion.aside className="fixed inset-0 z-[65] overflow-y-auto bg-black p-5 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="mb-6 flex items-center justify-between">
               <Logo className="h-12" />
-              <button onClick={() => set({ menuOpen: false })} className="label underline">CLOSE</button>
+              <button onClick={() => set({ menuOpen: false })} className="label underline">{t("nav.close")}</button>
             </div>
             <SideContent {...props} onNav={() => set({ menuOpen: false })} />
           </motion.aside>
@@ -284,15 +309,16 @@ function Overlays(props: Data) {
 /* ───────── Frame: fixed left sidebar + content ───────── */
 export default function Shell({ children, ...data }: Data & { children: React.ReactNode }) {
   const set = useStore((s) => s.set);
+  const { t, href } = useI18n();
   return (
     <>
       <aside className="no-scrollbar fixed inset-y-0 left-0 z-40 hidden w-[var(--side)] overflow-y-auto bg-black px-5 pb-20 pt-3 lg:block">
-        <Link href="/" className="mb-4 block"><Logo className="w-[150px]" /></Link>
+        <Link href={href("/")} className="mb-4 block"><Logo className="w-[150px]" /></Link>
         <SideContent {...data} />
       </aside>
       <header className="sticky top-0 z-40 flex items-center justify-between bg-black px-4 py-2 lg:hidden">
-        <Link href="/"><Logo className="h-11" /></Link>
-        <button onClick={() => set({ menuOpen: true })} aria-label="Menu" className="grid h-7 w-7 place-items-center">
+        <Link href={href("/")}><Logo className="h-11" /></Link>
+        <button onClick={() => set({ menuOpen: true })} aria-label={t("nav.menu")} className="grid h-7 w-7 place-items-center">
           <svg viewBox="0 0 24 24" className="h-5 w-5 stroke-current" strokeWidth="1.8"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
       </header>
@@ -301,7 +327,7 @@ export default function Shell({ children, ...data }: Data & { children: React.Re
         <main className="px-4 pb-24 lg:px-5">{children}</main>
       </div>
       <button onClick={() => set({ subscribeOpen: true })} className="fixed bottom-4 left-4 z-50 rounded-md bg-pp px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_6px_30px_rgba(123,47,255,.45)] hover:brightness-110">
-        Limited time 10%
+        {t("sub.floating")}
       </button>
       <CartDrawer site={data.site} />
       <Overlays {...data} />

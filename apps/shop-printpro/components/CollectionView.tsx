@@ -4,11 +4,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Collection, Product, SiteSettings } from "@/lib/types";
 import ProductCard from "./ProductCard";
+import { useI18n } from "./I18n";
+import type { MessageKey } from "@/content/i18n";
 
-const SORTS = [["featured", "FEATURED"], ["new", "NEWEST"], ["low", "PRICE, LOW TO HIGH"], ["high", "PRICE, HIGH TO LOW"]] as const;
+const SORTS = [["featured", "col.sort.featured"], ["new", "col.sort.new"], ["low", "col.sort.low"], ["high", "col.sort.high"]] as const satisfies readonly (readonly [string, MessageKey])[];
 
 /* Collection banner — the collection's own artwork (WooCommerce › Products › Categories › thumbnail) */
 function Banner({ c }: { c: Collection }) {
+  const { t } = useI18n();
   return (
     <div className="relative mt-1 overflow-hidden bg-ra">
       {c.image ? (
@@ -19,7 +22,7 @@ function Banner({ c }: { c: Collection }) {
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(0,0,0,.85))]" />
       <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 p-4 md:p-6">
         <div>
-          <p className="micro font-bold text-white/70">COLLECTION</p>
+          <p className="micro font-bold text-white/70">{t("col.collection")}</p>
           <h1 className="label text-[26px] leading-none md:text-[34px]">{c.name.toUpperCase()}</h1>
         </div>
         {c.description && <p className="micro max-w-[480px] font-bold md:text-right">{c.description}</p>}
@@ -29,6 +32,7 @@ function Banner({ c }: { c: Collection }) {
 }
 
 export default function CollectionView({ collection, products }: { collection: Collection; products: Product[]; settings?: SiteSettings }) {
+  const { t } = useI18n();
   const params = useSearchParams();
   const router = useRouter();
   const path = usePathname();
@@ -92,7 +96,7 @@ export default function CollectionView({ collection, products }: { collection: C
       <div className="relative z-10 my-4 flex items-center justify-between">
         <div ref={filterRef} className="relative flex items-center gap-3">
           <button onClick={() => setFilterOpen(!filterOpen)} className="micro flex items-center gap-1.5 font-bold hover:text-pp-glow">
-            <svg viewBox="0 0 16 16" className="h-3 w-3 stroke-current" strokeWidth="1.5"><path d="M2 4h12M4 8h8M6 12h4" /></svg> FILTER
+            <svg viewBox="0 0 16 16" className="h-3 w-3 stroke-current" strokeWidth="1.5"><path d="M2 4h12M4 8h8M6 12h4" /></svg> {t("col.filter")}
           </button>
           {chips.map(([label, remove]) => (
             <button key={label} onClick={remove} className="micro rounded-full border border-pp px-2 py-[1px] font-bold uppercase text-pp-glow hover:bg-pp/20">
@@ -100,18 +104,18 @@ export default function CollectionView({ collection, products }: { collection: C
             </button>
           ))}
           {chips.length > 1 && (
-            <button onClick={() => router.replace(path, { scroll: false })} className="micro font-bold text-white/60 underline hover:text-pp-glow">CLEAR ALL</button>
+            <button onClick={() => router.replace(path, { scroll: false })} className="micro font-bold text-white/60 underline hover:text-pp-glow">{t("col.clearAll")}</button>
           )}
           <AnimatePresence>
             {filterOpen && (
               <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute left-0 top-6 z-20 w-60 border border-white/15 bg-coal p-4 shadow-2xl">
-                <button onClick={() => setFilterOpen(false)} aria-label="Close filter" className="absolute right-2 top-2 grid h-7 w-7 place-items-center text-white/70 hover:text-pp-glow">
+                <button onClick={() => setFilterOpen(false)} aria-label={t("col.closeFilter")} className="absolute right-2 top-2 grid h-7 w-7 place-items-center text-white/70 hover:text-pp-glow">
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 stroke-current" strokeWidth="1.6"><path d="M3 3l10 10M13 3 3 13" /></svg>
                 </button>
                 {artists.length > 1 && (
                   <>
-                    <p className="micro mb-1 font-bold text-pp-glow">ARTIST</p>
-                    {([[null, "ALL"], ...artists.map(([k, v]) => [k, v.toUpperCase()])] as [string | null, string][]).map(([v, l]) => (
+                    <p className="micro mb-1 font-bold text-pp-glow">{t("col.artist")}</p>
+                    {([[null, t("col.all")], ...artists.map(([k, v]) => [k, v.toUpperCase()])] as [string | null, string][]).map(([v, l]) => (
                       <label key={l} className="micro flex cursor-pointer items-center gap-2 py-0.5 font-bold">
                         <input type="checkbox" checked={v ? bands.includes(v) : !bands.length} onChange={() => go({ band: v ? toggle(bands, v) : [] })} className="accent-[#7b2fff]" /> {l}
                       </label>
@@ -120,8 +124,8 @@ export default function CollectionView({ collection, products }: { collection: C
                 )}
                 {fits.length > 1 && (
                   <>
-                    <p className="micro mb-1 mt-3 font-bold text-pp-glow">FIT</p>
-                    {([[null, "ALL"], ...fits.map((f) => [f, f.toUpperCase()])] as [string | null, string][]).map(([v, l]) => (
+                    <p className="micro mb-1 mt-3 font-bold text-pp-glow">{t("col.fit")}</p>
+                    {([[null, t("col.all")], ...fits.map((f) => [f, f.toUpperCase()])] as [string | null, string][]).map(([v, l]) => (
                       <label key={l} className="micro flex cursor-pointer items-center gap-2 py-0.5 font-bold">
                         <input type="checkbox" checked={v ? fitsSel.includes(v) : !fitsSel.length} onChange={() => go({ fit: v ? toggle(fitsSel, v) : [] })} className="accent-[#7b2fff]" /> {l}
                       </label>
@@ -133,12 +137,12 @@ export default function CollectionView({ collection, products }: { collection: C
           </AnimatePresence>
         </div>
         <div ref={sortRef} className="relative">
-          <button onClick={() => setSortOpen(!sortOpen)} className="micro font-bold hover:text-pp-glow">SORT BY: {SORTS.find((s) => s[0] === sort)?.[1]} {sortOpen ? "−" : "+"}</button>
+          <button onClick={() => setSortOpen(!sortOpen)} className="micro font-bold hover:text-pp-glow">{t("col.sortBy", { sort: t(SORTS.find((s) => s[0] === sort)?.[1] ?? "col.sort.featured") })} {sortOpen ? "−" : "+"}</button>
           <AnimatePresence>
             {sortOpen && (
               <motion.ul initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute right-0 top-6 z-20 w-52 border border-white/15 bg-coal p-2 shadow-2xl">
                 {SORTS.map(([v, l]) => (
-                  <li key={v}><button onClick={() => { setSort(v); setSortOpen(false); }} className={`micro w-full px-2 py-1.5 text-left font-bold hover:bg-pp/20 ${sort === v ? "text-pp-glow" : ""}`}>{l}</button></li>
+                  <li key={v}><button onClick={() => { setSort(v); setSortOpen(false); }} className={`micro w-full px-2 py-1.5 text-left font-bold hover:bg-pp/20 ${sort === v ? "text-pp-glow" : ""}`}>{t(l)}</button></li>
                 ))}
               </motion.ul>
             )}
@@ -150,7 +154,7 @@ export default function CollectionView({ collection, products }: { collection: C
           <motion.div layout key={p.slug} initial={{ opacity: 0 }} animate={{ opacity: 1 }}><ProductCard p={p} /></motion.div>
         ))}
       </motion.div>
-      {!list.length && <p className="label py-20 text-center text-[15px] opacity-40">NO PRODUCTS FOUND</p>}
+      {!list.length && <p className="label py-20 text-center text-[15px] opacity-40">{t("col.none")}</p>}
     </div>
   );
 }

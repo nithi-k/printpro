@@ -6,7 +6,10 @@ body.pp-body { min-height: 100vh; display: flex; flex-direction: column; font: 1
 a { color: var(--pp-glow); text-decoration: none; }
 a:hover { color: #fff; }
 
-.pp-top { padding: 18px 24px; border-bottom: 1px solid var(--line); }
+.pp-top { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+.pp-lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; font-size: 11px; font-weight: 700; }
+.pp-lang a { padding: 4px 10px; color: var(--muted); }
+.pp-lang a.is-on { background: var(--pp); color: #fff; }
 .pp-top a { display: inline-block; }
 .pp-logo { height: 52px; width: auto; display: block; }
 

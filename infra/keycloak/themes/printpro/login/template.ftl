@@ -37,7 +37,16 @@
 </head>
 <body class="pp-body ${bodyClass}" data-page-id="login-${pageId}">
 <header class="pp-top">
-    <a href="${properties.shopUrl!'/'}" aria-label="PrintPro shop"><img src="${url.resourcesPath}/img/logo.png" alt="PrintPro" class="pp-logo" /></a>
+    <#assign ppLang = (locale.currentLanguageTag)!'en'>
+    <#assign shop = (properties.shopUrl!'') + "/" + (ppLang?starts_with("th")?then("th", "en"))>
+    <a href="${shop}/" aria-label="${msg('ppShop')}"><img src="${url.resourcesPath}/img/logo.png" alt="PrintPro" class="pp-logo" /></a>
+    <#if realm.internationalizationEnabled && locale.supported?size gt 1>
+        <nav class="pp-lang" aria-label="Language">
+            <#list locale.supported as l>
+                <a href="${l.url}" class="<#if l.languageTag == ppLang>is-on</#if>" lang="${l.languageTag}">${l.languageTag?upper_case}</a>
+            </#list>
+        </nav>
+    </#if>
 </header>
 
 <main class="pp-main">
@@ -84,9 +93,9 @@
 
 <footer class="pp-foot">
     <nav>
-        <a href="${properties.shopUrl!''}/pages/terms-conditions/">Terms &amp; Conditions</a>
+        <a href="${shop}/pages/terms-conditions/">${msg("ppTerms")}</a>
         <span aria-hidden="true">|</span>
-        <a href="${properties.shopUrl!''}/pages/privacy-policy/">Privacy Policy</a>
+        <a href="${shop}/pages/privacy-policy/">${msg("ppPrivacy")}</a>
     </nav>
     <p>© PrintPro by Chaiyaboon Brothers Group</p>
 </footer>
