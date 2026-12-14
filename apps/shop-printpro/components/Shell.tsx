@@ -7,9 +7,12 @@ import type { Collection, Product, Site } from "@/lib/types";
 import { thb } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
+// Bump v= when the logo file changes, so browsers load the new one.
+export const LOGO = "/images/printpro-logo.png?v=3";
+
 /* ───────── PrintPro logo ───────── */
 export function Logo({ className = "" }: { className?: string }) {
-  return <img src="/images/printpro-logo.png" alt="PrintPro" className={className} />;
+  return <img src={LOGO} alt="PrintPro" className={className} />;
 }
 
 const asDate = (s: string) => (/[zZ]|[+-]\d\d:?\d\d$/.test(s) ? s : `${s}${s.length <= 16 ? ":00" : ""}+07:00`);

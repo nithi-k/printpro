@@ -5,7 +5,7 @@ import { getCollections, getProducts, getSite } from "@/lib/commerce";
 
 export const metadata: Metadata = {
   title: "PrintPro Shop — Rock Alarm 2027 Merch",
-  icons: { icon: "/images/printpro-logo.png" },
+  icons: { icon: "/images/printpro-logo.png?v=3" },
   description: "Rock Alarm 2027 official tees and merch production — PrintPro by Chaiyaboon Brothers Group",
 };
 
