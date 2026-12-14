@@ -9,13 +9,13 @@ export const CONTACT = {
  * e.g. image: "/images/techniques/dtg.jpg" (4:5, at least 800×1000). Empty = gray placeholder.
  */
 export const techniques: { t: string; d: string; best: string; image?: string }[] = [
-  { t: "SILK SCREEN", d: "Classic screen printing with inks made in-house by CBG. Vivid, opaque and wash-fast, with the lowest cost per piece on larger runs.", best: "Large runs · Special colours" },
-  { t: "DTG", d: "Direct-to-garment printing on Kornit and Brother GTX machines. Photo-quality detail, unlimited colours, no screens needed.", best: "Fine detail · Small runs · Live printing", image: "/images/techniques/dtg.jpg" },
-  { t: "DTF", d: "Printed on film, then heat-pressed onto the product. Works on many fabrics and materials DTG can't print on, with vivid colour and fine detail.", best: "Mixed fabrics · Caps · Bags" },
-  { t: "SUBLIMATION", d: "Dye sublimates into polyester fibres on our in-house DGI printers — full-coverage prints that never crack or peel and stay soft to wear.", best: "Sportswear · All-over print", image: "/images/techniques/sublimation.jpg" },
-  { t: "HEAT TRANSFER — WATER-BASED", d: "Water-based ink transfers, heat-pressed onto garments. Thin, soft and breathable, with a hand-feel close to screen printing.", best: "Logos · Neck labels · Repeat runs" },
-  { t: "HEAT TRANSFER — SILICONE 3D", d: "Raised 3D silicone transfers. Flexible, durable and premium-looking for logos.", best: "Raised logos · Sportswear · Jackets" },
-  { t: "EMBROIDERY", d: "Stitched designs — the most premium and durable finish for logos and brand pieces.", best: "Caps · Polos · Jackets · Hoodies" },
+  { t: "SILK SCREEN", d: "Perfect for mass production. Bold, solid colours that last, at the lowest cost per piece on large runs.", best: "Mass production" },
+  { t: "DTG", d: "Prints straight onto the garment. Great for on-demand orders and detailed, photo-realistic artwork with unlimited colours.", best: "On-demand · Photo-realistic detail", image: "/images/techniques/dtg.jpg" },
+  { t: "DTF", d: "The design is printed on film, then heat-pressed onto the garment. Ideal for synthetic fabrics.", best: "Synthetic fabrics" },
+  { t: "SUBLIMATION", d: "Fabric is printed by the roll, then cut and sewn. Best for sportswear and all-over patterns.", best: "Sportswear · All-over patterns", image: "/images/techniques/sublimation.jpg" },
+  { t: "HEAT TRANSFER — WATER-BASED", d: "Thin, soft transfers for neck labels, care labels and tags.", best: "Neck labels · Labels · Tags" },
+  { t: "HEAT TRANSFER — SILICONE 3D", d: "Raised silicone transfers for logos with a 3D, embossed look.", best: "Raised logos" },
+  { t: "EMBROIDERY", d: "Stitched logos and designs for a premium, textured finish.", best: "Embroidered logos" },
 ];
 
 /** What we make. Photos: public/images/merch/<slug>.jpg (900×900, light studio background). */
