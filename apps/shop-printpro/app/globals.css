@@ -59,3 +59,14 @@ body { font-family: var(--font-sans); font-size: 13px; -webkit-font-smoothing: a
 .size-guide p { margin: 0 0 6px; }
 .wp-content blockquote { border-left: 3px solid #7b2fff; padding-left: 1em; color: #fff; }
 .wp-content em { color: rgba(255,255,255,.5); }
+
+/* Info / policy pages (Insomniac-style: plain, left-aligned, readable) */
+.policy { font-size: 14px; line-height: 1.75; color: rgba(255,255,255,.86); }
+.policy h2 { font-size: 15px; margin: 2em 0 .6em; }
+.policy p, .policy ul, .policy table { margin: 0 0 1.1em; }
+.policy ul { padding-left: 1.2em; list-style: disc; }
+.policy li + li { margin-top: .35em; }
+.policy strong { color: #fff; }
+.policy a { color: #b98cff; text-decoration: underline; }
+.policy table { font-size: 13px; }
+.policy td { vertical-align: top; }

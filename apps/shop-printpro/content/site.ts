@@ -111,14 +111,48 @@ export const pages: ContentPage[] = [
     slug: "shipping-policy",
     title: "Shipping Policy",
     html: `
-      <p>Shipping is ฿50 for the first item and ฿10 for each additional item (e.g. 3 tees = ฿70).</p>
-      <p>Free shipping nationwide on orders of ฿1,500 or more.</p>
-      <p>Pre-order items ship in rounds. [TODO: shipping rounds and carrier]</p>`,
+<h2>Shipping Rates</h2>
+<p>Shipping within Thailand is ฿50 for the first item and ฿10 for each additional item (for example, 3 tees = ฿70). Orders of ฿1,500 or more ship free.</p>
+<h2>Order Processing</h2>
+<p>In-stock orders ship within 1–2 business days. This is the time it takes us to dispatch your order.</p>
+<h2>Pre-Orders and Mixed Orders</h2>
+<p>Pre-order items ship according to the estimated window shown in your order confirmation.</p>
+<p>For domestic orders that include both in-stock and pre-order items, we’ll aim to ship available items first. International orders ship together once all items are ready.</p>
+<h2>Delivery Estimates</h2>
+<p>Delivery dates for standard and international shipping are estimates provided by the carrier. Your package may occasionally arrive after the estimated delivery window.</p>
+<h2>International Duties and Taxes</h2>
+<p>Your local customs authority may apply import duties or taxes to international orders. Visit your local customs website for details about applicable charges and duty-free thresholds.</p>`,
   },
   {
-    slug: "returns-exchanges",
-    title: "Returns & Exchanges",
-    html: `<p>[TODO: return/exchange terms — e.g. how many days to exchange a size, item condition, who pays return shipping]</p>`,
+    slug: "refund-policy",
+    title: "Refund Policy",
+    html: `
+<h2>When a Refund Is Available</h2>
+<ul>
+<li><strong>If we can’t fulfill your order</strong>, we’ll refund the full amount you paid.</li>
+<li><strong>If you cancel before your order ships</strong>, we’ll deduct a 4.5% payment processing fee from your refund.</li>
+<li><strong>Once your order has shipped</strong>, it’s no longer eligible for a refund.</li>
+</ul>
+<h2>How Long Refunds Take</h2>
+<p>We issue refunds only to the account of the original purchaser.</p>
+<table>
+<thead>
+<tr>
+<th>Payment method</th>
+<th>Estimated refund time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Credit card</td>
+<td>15–20 business days, depending on your card issuer’s billing cycle</td>
+</tr>
+<tr>
+<td>Internet banking</td>
+<td>About 7 business days</td>
+</tr>
+</tbody>
+</table>`,
   },
   {
     slug: "terms-conditions",
@@ -128,6 +162,164 @@ export const pages: ContentPage[] = [
   {
     slug: "privacy-policy",
     title: "Privacy Policy",
-    html: `<p>[TODO: PDPA privacy policy — data collected (name, email, phone, address), purpose, retention period, how to request deletion — have legal review]</p>`,
+    html: `
+<p><strong>Business name:</strong> PrintPro by Chaiyaboon Brothers Group<br />
+<strong>Last updated:</strong> 14 December 2026</p>
+<p>This Privacy Policy explains how we collect, use, share, and retain personal information when you use a website or app that displays this policy, place an order, attend an event we support, or contact us online or offline.</p>
+<h2>1. Information we collect</h2>
+<p>The information we collect depends on how you interact with us.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contact and account details</td>
+<td>Name, email address, phone number, billing or shipping address, and account identifiers</td>
+</tr>
+<tr>
+<td>Purchases and payments</td>
+<td>Products or tickets ordered, ticket transfers, transaction history, and billing or payment information submitted at checkout</td>
+</tr>
+<tr>
+<td>Communications and public posts</td>
+<td>Customer support messages, survey responses, reviews, and comments you post on our services or social media</td>
+</tr>
+<tr>
+<td>Preferences and demographic information</td>
+<td>Product and event interests, age range, and other demographic details you choose to share in surveys</td>
+</tr>
+<tr>
+<td>Accessibility information</td>
+<td>Details you provide when requesting accommodations for an event, which may include health-related information</td>
+</tr>
+<tr>
+<td>Device and browsing information</td>
+<td>IP address, browser and device details, referring and exit pages, interactions with our services, and location information where available through your device or app settings</td>
+</tr>
+</tbody>
+</table>
+<p>We receive information directly from you when you shop, register, enter a promotion, or contact us. Our websites and apps may also collect information through cookies, web beacons, and similar technologies. We may receive information from social media platforms, analytics providers, event partners, advertising partners, data brokers, and other service providers when they support a feature or service you use or otherwise provide information to us.</p>
+<h2>2. How we use information</h2>
+<p>We use personal information to:</p>
+<ul>
+<li>Process payments and orders, deliver products or tickets, and provide customer support.</li>
+<li>Send order confirmations, account notices, and updates about our terms or privacy practices.</li>
+<li>Manage events, registrations, promotions, and requests for accessibility support.</li>
+<li>Provide features you request, such as referrals or gift cards. If you provide someone else's information for one of these features, we use it to fulfill that request.</li>
+<li>Understand how people use our services, improve the shopping experience, and personalize content.</li>
+<li>Send offers, product announcements, newsletters, or app notifications according to your preferences and applicable law. If you enable location access in an app, we may use it to notify you about nearby events.</li>
+<li>Investigate suspected fraud or unlawful activity, protect our customers and systems, enforce our agreements, and meet our legal obligations.</li>
+</ul>
+<p>We may combine information from different sources for these purposes. We limit our use and disclosure of sensitive personal information to providing the goods or services you request and other limited purposes permitted by applicable law.</p>
+<h2>3. When we share information</h2>
+<table>
+<thead>
+<tr>
+<th>Recipient</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Affiliated companies</td>
+<td>Support the operation of our stores, services, or events</td>
+</tr>
+<tr>
+<td>Service providers</td>
+<td>Process payments, fulfill orders, host our services, provide technical support, or analyze how our services are used</td>
+</tr>
+<tr>
+<td>Event and commercial partners</td>
+<td>Support an event or a related service, such as merchandise or ticket insurance, where applicable</td>
+</tr>
+<tr>
+<td>Buyers and sellers</td>
+<td>Complete an order when you use a ticket resale feature, where available</td>
+</tr>
+<tr>
+<td>Advertising and data partners</td>
+<td>Measure campaigns, personalize advertising, or support marketing, subject to applicable law and your choices</td>
+</tr>
+<tr>
+<td>Authorities and other parties</td>
+<td>Respond to lawful requests, investigate suspected fraud, or protect legal rights and safety</td>
+</tr>
+<tr>
+<td>A prospective or actual business successor</td>
+<td>Support a sale or transfer of all or part of the business</td>
+</tr>
+</tbody>
+</table>
+<p>Partners that use information for their own services may handle it under their own privacy policies. We provide advance notice if we plan to share information for a purpose outside this policy.</p>
+<h2>4. Your settings and privacy rights</h2>
+<p><strong>Marketing emails.</strong> Use the unsubscribe link in a promotional email or update your account preferences where available. We may still send messages about orders, accounts, or services you use.</p>
+<p><strong>Cookies and mobile settings.</strong> You can manage cookies through your browser and through any privacy controls available on our site. You can manage location permissions and push notifications in your device settings. Our services do not respond to browser “Do Not Track” signals.</p>
+<p><strong>Requests about your personal information.</strong> Depending on where you live, you may have the right to:</p>
+<ul>
+<li>Ask what personal information we collect, disclose, sell, or share.</li>
+<li>Request access to your personal information or ask us to correct or delete it.</li>
+<li>Opt out of the sale or sharing of personal information, targeted advertising, or certain types of profiling.</li>
+<li>Appeal a decision about your request where applicable.</li>
+<li>Exercise your privacy rights without discrimination.</li>
+</ul>
+<p>Use the contact section below to submit a request or appeal. To verify a request, we may compare the name and email address you provide with our records or ask you to confirm your request by email. We may require additional information depending on the type of request. If an authorized agent submits a request for you, we may ask for proof of authorization and verify your identity directly. We respond within the timeframe required by applicable law.</p>
+<h2>5. Additional U.S. state disclosures</h2>
+<p>Where applicable, California residents can request to opt out of the sale or sharing of personal information under the California Consumer Privacy Act. California residents with an established business relationship may also be able to request information about disclosures for third parties’ direct marketing under California’s “Shine the Light” law. Oregon residents may be entitled to additional information about third parties who receive their personal information. Use the contact section below to make a request.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Examples of business-purpose disclosures</th>
+<th>Examples of information that may be sold or shared under applicable state law</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identifiers</td>
+<td>Contact details, IP addresses, and identifiers disclosed to technical providers or business partners</td>
+<td>Contact or online identifiers provided to business partners, advertising partners, or data brokers</td>
+</tr>
+<tr>
+<td>Commercial information</td>
+<td>Customer support interactions, purchases, and preferences disclosed to service providers or business partners</td>
+<td>Transaction information and preferences provided to business or advertising partners</td>
+</tr>
+<tr>
+<td>Internet or electronic activity</td>
+<td>Cookie, web beacon, and device information disclosed to technical or analytics providers</td>
+<td>Cookie and device information provided to advertising or data partners</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Retention and security</h2>
+<p>We retain personal information for as long as needed to provide our services, keep our systems secure, maintain required records, resolve disputes, enforce agreements, and comply with our obligations. Some purchase records may remain on file for accounting or tax purposes after an account is deleted. We securely delete information when the applicable retention period ends.</p>
+<p>We use safeguards appropriate to the type of information we handle. If you suspect someone has created an account in your name or accessed your account without permission, use the contact section below to let us know.</p>
+<h2>7. International transfers and third-party services</h2>
+<p>We or our service providers may store or process personal information in the United States and other countries. Privacy laws may differ between the country where information is processed and the country where you live.</p>
+<p>Our services may contain links to, or content from, third-party websites and services. Those third parties may use their own cookies or similar technologies. Their privacy policies explain how they handle information.</p>
+<h2>8. Children’s privacy</h2>
+<p>Our websites and apps are intended for adults. We do not knowingly collect personal information from children under 16. Parents or legal guardians who believe a child under 16 has provided personal information can contact us using the details below.</p>
+<h2>9. Contact us</h2>
+<p>For privacy questions, requests, or appeals, use the details below. Keep payment card numbers and other sensitive information out of your message.</p>
+<table>
+<thead>
+<tr>
+<th>Contact</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email</td>
+<td><a href="mailto:printpro@chaiyaboon.com">printpro@chaiyaboon.com</a></td>
+</tr>
+</tbody>
+</table>
+<h2>10. Changes to this policy</h2>
+<p>We may revise this policy as our practices change. We will post the current version on our website and provide notice of material changes when required by applicable law.</p>`,
   },
 ];

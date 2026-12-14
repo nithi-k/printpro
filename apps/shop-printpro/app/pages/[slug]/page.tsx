@@ -18,10 +18,9 @@ export default async function ContentPage({ params }: { params: Promise<{ slug: 
   const page = await getPage((await params).slug);
   if (!page) notFound();
   return (
-    <article className="mx-auto max-w-[760px] py-10 md:py-16">
-      <p className="micro mb-2 font-bold text-pp-glow">PRINTPRO</p>
-      <h1 className="label mb-8 text-[36px] leading-none md:text-[56px]">{page.title}</h1>
-      <div className="wp-content" dangerouslySetInnerHTML={{ __html: page.content }} />
+    <article className="max-w-[980px] py-6 md:py-8">
+      <h1 className="label mb-5 text-[22px] leading-none md:text-[26px]">{page.title}</h1>
+      <div className="wp-content policy" dangerouslySetInnerHTML={{ __html: page.content }} />
     </article>
   );
 }

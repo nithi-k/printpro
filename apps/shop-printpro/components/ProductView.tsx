@@ -139,7 +139,7 @@ export default function ProductView({ product: p, next, related, logo, freeShip 
               <div className="size-guide" dangerouslySetInnerHTML={{ __html: sizeGuide }} />
             </Accordion>
             <Accordion title="SHIPPING & RETURNS">
-              <p><Link href="/pages/shipping-policy/">Shipping</Link> · <Link href="/pages/returns-exchanges/">Returns & exchanges</Link></p>
+              <p><Link href="/pages/shipping-policy/">Shipping</Link> · <Link href="/pages/refund-policy/">Refund policy</Link></p>
             </Accordion>
           </div>
         </div>

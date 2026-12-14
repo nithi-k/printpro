@@ -19,7 +19,10 @@ export default {
   transpilePackages: ["@cbg/commerce-sdk"],
   outputFileTracingRoot: root,
   async redirects() {
-    return [{ source: "/merch-production/", destination: "/merch-partner/", permanent: true }];
+    return [
+      { source: "/merch-production/", destination: "/merch-partner/", permanent: true },
+      { source: "/pages/returns-exchanges/", destination: "/pages/refund-policy/", permanent: true },
+    ];
   },
   // Runs as a Node server (npm run build && npm start) so content edits show up without a rebuild.
 };
