@@ -57,6 +57,21 @@ export const tiles: Card[] = [
   { id: 8, title: "Underoath", image: shot("underoath-tee-v11"), link: band("underoath"), wordmark: false },
 ];
 
+/* ── Size guide: shown on every product page (SIZE GUIDE section) ── */
+export const sizeGuide = `
+      <p>[TODO: check these measurements against the actual 2027 tees before launch]</p>
+      <table>
+        <thead><tr><th>Size</th><th>Chest (in)</th><th>Length (in)</th></tr></thead>
+        <tbody>
+          <tr><td>S</td><td>36</td><td>27</td></tr>
+          <tr><td>M</td><td>38</td><td>28</td></tr>
+          <tr><td>L</td><td>40</td><td>29</td></tr>
+          <tr><td>XL</td><td>42</td><td>30</td></tr>
+          <tr><td>2XL</td><td>44</td><td>31</td></tr>
+          <tr><td>3XL</td><td>46</td><td>32</td></tr>
+        </tbody>
+      </table>`;
+
 /* ── Info pages: /pages/<slug>/ (listed in the left menu, in this order) ── */
 // html: plain HTML. Headings <h2>, paragraphs <p>, lists <ul><li>, tables <table>.
 export type ContentPage = { slug: string; title: string; html: string };
@@ -104,23 +119,6 @@ export const pages: ContentPage[] = [
     slug: "returns-exchanges",
     title: "Returns & Exchanges",
     html: `<p>[TODO: return/exchange terms — e.g. how many days to exchange a size, item condition, who pays return shipping]</p>`,
-  },
-  {
-    slug: "size-guide",
-    title: "Size Guide",
-    html: `
-      <p>[TODO: check these measurements against the actual 2027 tees before launch]</p>
-      <table>
-        <thead><tr><th>Size</th><th>Chest (in)</th><th>Length (in)</th></tr></thead>
-        <tbody>
-          <tr><td>S</td><td>36</td><td>27</td></tr>
-          <tr><td>M</td><td>38</td><td>28</td></tr>
-          <tr><td>L</td><td>40</td><td>29</td></tr>
-          <tr><td>XL</td><td>42</td><td>30</td></tr>
-          <tr><td>2XL</td><td>44</td><td>31</td></tr>
-          <tr><td>3XL</td><td>46</td><td>32</td></tr>
-        </tbody>
-      </table>`,
   },
   {
     slug: "terms-conditions",

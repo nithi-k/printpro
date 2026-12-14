@@ -6,6 +6,7 @@ import type { Product } from "@/lib/types";
 import { thb } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import ProductCard from "./ProductCard";
+import { sizeGuide } from "@/content/site";
 
 function Accordion({ title, children }: { title: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -93,7 +94,7 @@ export default function ProductView({ product: p, next, related, logo }: { produ
               <div dangerouslySetInnerHTML={{ __html: p.description || p.details }} />
             </Accordion>
             <Accordion title="SIZE GUIDE">
-              <p><Link href="/pages/size-guide/">Size guide →</Link></p>
+              <div className="size-guide" dangerouslySetInnerHTML={{ __html: sizeGuide }} />
             </Accordion>
             <Accordion title="SHIPPING & RETURNS">
               <p><Link href="/pages/shipping-policy/">Shipping</Link> · <Link href="/pages/returns-exchanges/">Returns & exchanges</Link></p>

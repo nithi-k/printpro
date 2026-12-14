@@ -54,5 +54,8 @@ body { font-family: var(--font-sans); font-size: 13px; -webkit-font-smoothing: a
 .wp-content table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .wp-content th, .wp-content td { border-bottom: 1px solid rgba(255,255,255,.15); padding: 8px 6px; text-align: left; }
 .wp-content th { color: #b98cff; text-transform: uppercase; font-size: 11px; }
+.size-guide table { font-size: 12px; }
+.size-guide th, .size-guide td { padding: 5px 6px; }
+.size-guide p { margin: 0 0 6px; }
 .wp-content blockquote { border-left: 3px solid #7b2fff; padding-left: 1em; color: #fff; }
 .wp-content em { color: rgba(255,255,255,.5); }
