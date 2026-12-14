@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Collection, Product, SiteSettings } from "@/lib/types";
@@ -38,6 +38,22 @@ export default function CollectionView({ collection, products }: { collection: C
   const [sort, setSort] = useState<string>(params.get("sort") || "featured");
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
+  const filterRef = useRef<HTMLDivElement>(null);
+  const sortRef = useRef<HTMLDivElement>(null);
+
+  /* Close the filter/sort menus on a click outside them or on Escape */
+  useEffect(() => {
+    if (!filterOpen && !sortOpen) return;
+    const down = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!filterRef.current?.contains(t)) setFilterOpen(false);
+      if (!sortRef.current?.contains(t)) setSortOpen(false);
+    };
+    const key = (e: KeyboardEvent) => e.key === "Escape" && (setFilterOpen(false), setSortOpen(false));
+    document.addEventListener("pointerdown", down);
+    document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("pointerdown", down); document.removeEventListener("keydown", key); };
+  }, [filterOpen, sortOpen]);
 
   const artists = useMemo(() => {
     const m = new Map<string, string>();
@@ -65,7 +81,7 @@ export default function CollectionView({ collection, products }: { collection: C
     <div className="relative">
       <Banner c={collection} />
       <div className="relative z-10 my-4 flex items-center justify-between">
-        <div className="relative flex items-center gap-3">
+        <div ref={filterRef} className="relative flex items-center gap-3">
           <button onClick={() => setFilterOpen(!filterOpen)} className="micro flex items-center gap-1.5 font-bold hover:text-pp-glow">
             <svg viewBox="0 0 16 16" className="h-3 w-3 stroke-current" strokeWidth="1.5"><path d="M2 4h12M4 8h8M6 12h4" /></svg> FILTER
           </button>
@@ -77,6 +93,9 @@ export default function CollectionView({ collection, products }: { collection: C
           <AnimatePresence>
             {filterOpen && (
               <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute left-0 top-6 z-20 w-60 border border-white/15 bg-coal p-4 shadow-2xl">
+                <button onClick={() => setFilterOpen(false)} aria-label="Close filter" className="absolute right-2 top-2 grid h-7 w-7 place-items-center text-white/70 hover:text-pp-glow">
+                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 stroke-current" strokeWidth="1.6"><path d="M3 3l10 10M13 3 3 13" /></svg>
+                </button>
                 {artists.length > 1 && (
                   <>
                     <p className="micro mb-1 font-bold text-pp-glow">ARTIST</p>
@@ -101,7 +120,7 @@ export default function CollectionView({ collection, products }: { collection: C
             )}
           </AnimatePresence>
         </div>
-        <div className="relative">
+        <div ref={sortRef} className="relative">
           <button onClick={() => setSortOpen(!sortOpen)} className="micro font-bold hover:text-pp-glow">SORT BY: {SORTS.find((s) => s[0] === sort)?.[1]} {sortOpen ? "−" : "+"}</button>
           <AnimatePresence>
             {sortOpen && (
