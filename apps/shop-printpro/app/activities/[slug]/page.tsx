@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { dateRange, published } from "@/content/activities";
+import { meta, published } from "@/content/activities";
 import Photo from "@/components/Photo";
 
 export function generateStaticParams() {
@@ -20,12 +20,18 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
   return (
     <article className="mx-auto max-w-[1100px] py-8 md:py-14">
       <Link href="/activities/" className="micro font-bold text-white/50 hover:text-pp-glow">← ALL ACTIVITIES</Link>
-      <p className="micro mt-6 font-bold text-pp-glow">{dateRange(a)} · {a.location}</p>
+      <p className="micro mt-6 font-bold text-pp-glow">{meta(a)}</p>
       <h1 className="label mt-2 text-[40px] leading-[.92] md:text-[68px]">{a.title}</h1>
-      <p className="micro mt-2 text-white/55">{a.role}</p>
+      {a.role && <p className="micro mt-2 text-white/55">{a.role}</p>}
       {a.draft && <p className="micro mt-2 text-amber-300">DRAFT — not shown on the live site</p>}
 
       <Photo src={a.cover} alt={a.title} className="mt-8 aspect-[16/9] w-full" />
+
+      {a.video && (
+        <div className="mt-6 flex justify-center bg-card">
+          <video src={a.video.src} poster={a.video.poster} controls playsInline muted autoPlay loop preload="metadata" className="max-h-[80vh] w-auto max-w-full" />
+        </div>
+      )}
 
       <div className="mt-10 grid gap-10 md:grid-cols-[1fr_260px]">
         <div className="space-y-4 text-[15px] leading-relaxed text-white/75">

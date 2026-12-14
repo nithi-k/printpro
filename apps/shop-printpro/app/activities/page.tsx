@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { dateRange, published } from "@/content/activities";
+import { meta, published } from "@/content/activities";
 import Photo from "@/components/Photo";
 
 export const metadata = { title: "Activities — PrintPro", description: "Events and festivals PrintPro has taken part in — live printing, booths and official merch." };
@@ -22,9 +22,9 @@ export default function Activities() {
               <div className="overflow-hidden">
                 <Photo src={a.cover} alt={a.title} className="aspect-[16/10] w-full transition duration-700 group-hover:scale-[1.03]" />
               </div>
-              <p className="micro mt-4 font-bold text-pp-glow">{dateRange(a)} · {a.location}</p>
+              <p className="micro mt-4 font-bold text-pp-glow">{meta(a)}</p>
               <p className="label mt-1 text-[22px] leading-tight group-hover:text-pp-glow">{a.title}</p>
-              <p className="micro mt-1 text-white/50">{a.role}</p>
+              {a.role && <p className="micro mt-1 text-white/50">{a.role}</p>}
               <p className="mt-2 text-[14px] leading-relaxed text-white/65">{a.summary}</p>
               {a.draft && <p className="micro mt-2 text-amber-300">DRAFT — not shown on the live site</p>}
             </Link>
