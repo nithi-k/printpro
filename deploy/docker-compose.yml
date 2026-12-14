@@ -59,7 +59,7 @@ services:
     mem_limit: 512m
 
   wordpress:
-    image: wordpress:6.7-php8.2-apache
+    image: wordpress:php8.3-apache
     restart: unless-stopped
     depends_on: { db: { condition: service_healthy } }
     environment:
@@ -89,7 +89,7 @@ services:
     mem_limit: 512m
 
   wpcli:
-    image: wordpress:cli-php8.2
+    image: wordpress:cli-php8.3
     profiles: ["tools"]
     user: "33:33"
     env_file: ../../.env
