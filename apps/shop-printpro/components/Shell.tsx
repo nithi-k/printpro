@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Collection, Product, Site } from "@/lib/types";
 import { thb } from "@/lib/format";
@@ -40,23 +40,17 @@ function NavGroup({ title, items, open: initial = false, onNav }: { title: strin
   );
 }
 
-function SideContent({ site, products, collections, onNav }: Data & { onNav?: () => void }) {
+function SideContent({ site, collections, onNav }: Data & { onNav?: () => void }) {
   const set = useStore((s) => s.set);
   const first = collections[0] ? `/collections/${collections[0].slug}/` : "/";
-  // Shop menu: the current collection only (Rock Alarm 2027), filtered by artist and fit.
+  // Shop menu: the current collection only (Rock Alarm 2027); artist/fit filtering lives in the collection's FILTER.
   const collection = collections[0];
-  const shopItems = useMemo(() => {
-    const m = new Map<string, string>();
-    products.forEach((p) => p.band && p.bandName && m.set(p.band, p.bandName));
-    const bands = [...m].map(([slug, name]) => [slug === "rock-alarm" ? "FESTIVAL TEES" : name.toUpperCase(), `${first}?band=${slug}`]);
-    return [["SHOP ALL", first], ...bands, ["OVERSIZE FIT", `${first}?fit=Oversize`]];
-  }, [products, first]);
   const s = site.settings;
   const socials = [["facebook", s.facebook], ["instagram", s.instagram], ["tiktok", s.tiktok]].filter(([, u]) => u);
   return (
     <div className="flex h-full flex-col">
       <Link href={first} onClick={onNav} className="label block text-[15px] leading-[1.15] text-pp-glow hover:text-white">PRE-ORDER NOW</Link>
-      <NavGroup title={(collection?.name ?? "SHOP").toUpperCase()} items={shopItems} open onNav={onNav} />
+      <Link href={first} onClick={onNav} className="label block text-[15px] leading-[1.15] hover:text-pp-glow">{(collection?.name ?? "SHOP").toUpperCase()}</Link>
       <div className="mt-4 border-t border-white/10 pt-3">
         <p className="micro mb-1 font-bold text-white/40">FOR BRANDS & EVENTS</p>
         <NavGroup title="MERCH PARTNER" open onNav={onNav} items={[
