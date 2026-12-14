@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Collection, Product, SiteSettings } from "@/lib/types";
@@ -38,6 +38,14 @@ export default function CollectionView({ collection, products }: { collection: C
   const [sort, setSort] = useState<string>(params.get("sort") || "featured");
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  /* Picking an artist (sidebar menu or filter) scrolls past the banner to the products */
+  useEffect(() => {
+    if (!band || !gridRef.current) return;
+    const id = requestAnimationFrame(() => gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    return () => cancelAnimationFrame(id);
+  }, [band]);
 
   const artists = useMemo(() => {
     const m = new Map<string, string>();
@@ -64,7 +72,7 @@ export default function CollectionView({ collection, products }: { collection: C
   return (
     <div className="relative">
       <Banner c={collection} />
-      <div className="relative z-10 my-4 flex items-center justify-between">
+      <div ref={gridRef} className="relative z-10 my-4 flex scroll-mt-[124px] items-center justify-between lg:scroll-mt-[64px]">
         <div className="relative flex items-center gap-3">
           <button onClick={() => setFilterOpen(!filterOpen)} className="micro flex items-center gap-1.5 font-bold hover:text-pp-glow">
             <svg viewBox="0 0 16 16" className="h-3 w-3 stroke-current" strokeWidth="1.5"><path d="M2 4h12M4 8h8M6 12h4" /></svg> FILTER
