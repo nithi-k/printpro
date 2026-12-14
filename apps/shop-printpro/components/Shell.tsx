@@ -40,20 +40,20 @@ function NavGroup({ title, items, open: initial = false, onNav }: { title: strin
 function SideContent({ site, products, collections, onNav }: Data & { onNav?: () => void }) {
   const set = useStore((s) => s.set);
   const first = collections[0] ? `/collections/${collections[0].slug}/` : "/";
-  const artists = useMemo(() => {
+  // Shop menu: the current collection only (Rock Alarm 2027), filtered by artist and fit.
+  const collection = collections[0];
+  const shopItems = useMemo(() => {
     const m = new Map<string, string>();
-    products.forEach((p) => p.band && p.bandName && p.band !== "rock-alarm" && m.set(p.band, p.bandName));
-    return [...m].map(([slug, name]) => [name.toUpperCase(), `${first}?band=${slug}`]);
+    products.forEach((p) => p.band && p.bandName && m.set(p.band, p.bandName));
+    const bands = [...m].map(([slug, name]) => [slug === "rock-alarm" ? "FESTIVAL TEES" : name.toUpperCase(), `${first}?band=${slug}`]);
+    return [["SHOP ALL", first], ...bands, ["OVERSIZE FIT", `${first}?fit=Oversize`]];
   }, [products, first]);
   const s = site.settings;
   const socials = [["facebook", s.facebook], ["instagram", s.instagram], ["tiktok", s.tiktok]].filter(([, u]) => u);
   return (
     <div className="flex h-full flex-col">
       <Link href={first} onClick={onNav} className="label block text-[15px] leading-[1.15] text-pp-glow hover:text-white">PRE-ORDER NOW</Link>
-      <Link href={`${first}?sort=new`} onClick={onNav} className="label block text-[15px] leading-[1.15] hover:text-pp-glow">NEW ARRIVALS</Link>
-      <NavGroup title="COLLECTIONS" items={[...collections.map((c) => [c.name.toUpperCase(), `/collections/${c.slug}/`]), ["OVERSIZE FIT", `${first}?fit=Oversize`]]} open onNav={onNav} />
-      <NavGroup title="SHOPS" items={artists} onNav={onNav} />
-      <NavGroup title="BACK CATALOGUE" items={[["฿900 & UNDER", `${first}?max=900`], ["฿1,100 & UNDER", `${first}?max=1100`]]} onNav={onNav} />
+      <NavGroup title={(collection?.name ?? "SHOP").toUpperCase()} items={shopItems} open onNav={onNav} />
       <div className="mt-4 border-t border-white/10 pt-3">
         <p className="micro mb-1 font-bold text-white/40">FOR BRANDS & EVENTS</p>
         <NavGroup title="MERCH PARTNER" open onNav={onNav} items={[
