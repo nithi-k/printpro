@@ -48,9 +48,9 @@ export const th: Messages = {
 
   // Search / subscribe
   "search.placeholder": "ค้นหา",
-  "sub.title": "รับ{off} พรีออเดอร์แรก",
+  "sub.title": "รับ{off} ทั้งออเดอร์",
   "sub.off": "ส่วนลด 10%",
-  "sub.text": "ทัก DM มาที่ Instagram @printprotshirt แล้วเราจะส่งโค้ดส่วนลดให้ กดติดตามไว้ด้วย โค้ดใหม่และสินค้าใหม่จะลงใน Story ก่อนใคร",
+  "sub.text": "ทัก DM มาที่ Instagram @printprotshirt รับโค้ดลด 10% ทั้งออเดอร์ (ใช้ได้ 1 ครั้ง) · โค้ดกิจกรรมพิเศษอย่าง 12.12 แจกทาง DM Instagram เท่านั้น",
   "sub.done": "สมัครเรียบร้อย เช็กอีเมลของคุณได้เลย",
   "sub.email": "อีเมล",
   "sub.continue": "สมัคร",

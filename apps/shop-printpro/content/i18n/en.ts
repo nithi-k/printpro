@@ -46,9 +46,9 @@ export const en = {
 
   // Search / subscribe
   "search.placeholder": "SEARCH",
-  "sub.title": "Get {off} your first pre-order",
+  "sub.title": "Get {off} your whole order",
   "sub.off": "10% off",
-  "sub.text": "Send us a DM on Instagram @printprotshirt and we'll reply with your discount code. Follow us too — new codes and drops land in our Stories first.",
+  "sub.text": "DM us on Instagram @printprotshirt for a 10% off code on your whole order (one use) · Special event codes like 12.12 are given out by Instagram DM only",
   "sub.done": "YOU'RE IN. CHECK YOUR INBOX.",
   "sub.email": "Email",
   "sub.continue": "Continue",
