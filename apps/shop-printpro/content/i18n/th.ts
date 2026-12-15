@@ -314,4 +314,8 @@ export const th: Messages = {
   "follow.text": "รู้ก่อนใครเมื่อมีคอลเลกชันใหม่ เปิดพรีออเดอร์ และเบื้องหลังงานพิมพ์",
   "follow.on": "ติดตามบน {name}",
   "follow.later": "ไว้ทีหลัง",
+  "auth.continuing": "กำลังเข้าสู่ระบบ…",
+  "auth.failed": "เข้าสู่ระบบไม่สำเร็จ",
+  "auth.retry": "ลองอีกครั้ง",
+  "auth.home": "กลับไปหน้าร้าน",
 };

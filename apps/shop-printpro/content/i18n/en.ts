@@ -312,6 +312,10 @@ export const en = {
   "follow.text": "Be first to see new collections, pre-order drops and behind-the-scenes from the print room.",
   "follow.on": "FOLLOW ON {name}",
   "follow.later": "MAYBE LATER",
+  "auth.continuing": "SIGNING YOU IN…",
+  "auth.failed": "We couldn't finish signing you in.",
+  "auth.retry": "TRY AGAIN",
+  "auth.home": "BACK TO SHOP",
 } as const;
 
 export type MessageKey = keyof typeof en;
