@@ -321,6 +321,12 @@ export const en = {
   "login.other": "USE ANOTHER ACCOUNT",
   "login.create": "CREATE AN ACCOUNT",
   "login.forget": "Not you? Remove {email} from this device",
+  "pp.errRequired": "Required",
+  "pp.errPhone": "Enter a valid phone number, e.g. 081-234-5678 or +66 81 234 5678",
+  "pp.errShort": "Please write a little more (at least 10 characters)",
+  "pp.errAgree": "Please tick to confirm you've read the terms",
+  "pp.errSummary": "Please complete these before submitting:",
+  "pp.agreeShort": "Terms confirmation",
 } as const;
 
 export type MessageKey = keyof typeof en;

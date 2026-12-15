@@ -46,6 +46,11 @@ export const partners = {
     if (!user.email) throw new HttpError(400, "email_required", "Please verify your email first");
     const artistName = clip(a.artistName, 120);
     if (!artistName) throw new HttpError(400, "bad_request", "Artist / brand name is required");
+    const phone = clip(a.phone, 40), digits = phone.replace(/[\s\-().]/g, "");
+    if (!(/^0\d{8,9}$/.test(digits) || /^\+66\d{8,9}$/.test(digits) || /^\+(?!66)[1-9]\d{7,14}$/.test(digits)))
+      throw new HttpError(400, "bad_phone", "Please enter a valid phone number");
+    if (!clip(a.links, 1000)) throw new HttpError(400, "bad_request", "Links are required");
+    if (clip(a.message, 2000).length < 10) throw new HttpError(400, "bad_request", "Please tell us a little more about your art");
     const existing = this.forUser(storeId, user.sub);
     if (existing && existing.status !== "rejected") throw new HttpError(409, "already_applied", "You have already applied");
     const t = now();

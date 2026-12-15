@@ -6,7 +6,7 @@ import { useCustomer } from "@/lib/useCustomer";
 import { useI18n } from "@/components/I18n";
 import type { PartnerMe } from "@/lib/types";
 
-const input = "w-full border border-white/20 bg-transparent px-3 py-2.5 text-[15px] outline-none focus:border-pp";
+const input = "w-full border bg-transparent px-3 py-2.5 text-[15px] outline-none focus:border-pp";
 
 // Join flow on /partner-program/: log in → apply → pending → approved (dashboard link).
 export default function JoinPartner() {
@@ -17,6 +17,8 @@ export default function JoinPartner() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [f, setF] = useState({ artistName: "", phone: "", links: "", message: "", agree: false });
+  const [tried, setTried] = useState(false);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (c?.user) fetch("/api/me/partner/", { cache: "no-store" }).then((r) => (r.ok ? r.json() : { status: "none" })).then(setMe);
@@ -45,8 +47,26 @@ export default function JoinPartner() {
   );
   if (me?.status === "suspended") return <p className="text-white/75">{t("pp.suspendedText")}</p>;
 
+  type K = "artistName" | "phone" | "links" | "message" | "agree";
+  const errors: Partial<Record<K, string>> = {};
+  if (!f.artistName.trim()) errors.artistName = t("pp.errRequired");
+  if (!f.phone.trim()) errors.phone = t("pp.errRequired");
+  else if (!validPhone(f.phone)) errors.phone = t("pp.errPhone");
+  if (!f.links.trim()) errors.links = t("pp.errRequired");
+  if (f.message.trim().length < 10) errors.message = f.message.trim() ? t("pp.errShort") : t("pp.errRequired");
+  if (!f.agree) errors.agree = t("pp.errAgree");
+  const order: K[] = ["artistName", "phone", "links", "message", "agree"];
+  const missing = order.filter((k) => errors[k]);
+  const show = (k: K) => (tried || touched[k]) && errors[k];
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (missing.length) {
+      // Button looks disabled until complete, but a click still explains what's missing.
+      setTried(true);
+      document.getElementById(`pp-${missing[0]}`)?.focus();
+      return;
+    }
     setBusy(true); setErr("");
     const r = await fetch("/api/me/partner/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(f) }).catch(() => null);
     setBusy(false);
@@ -54,18 +74,38 @@ export default function JoinPartner() {
     else setErr((await r?.json().catch(() => null))?.message ?? t("pp.error"));
   };
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
+  const blur = (k: K) => () => setTouched({ ...touched, [k]: true });
+  const cls = (k: K) => `${input} ${show(k) ? "border-red-400" : "border-white/20"}`;
+  const Err = ({ k }: { k: K }) => (show(k) ? <span id={`pp-${k}-err`} className="text-[12px] text-red-400">{errors[k]}</span> : null);
+  const aria = (k: K) => ({ id: `pp-${k}`, "aria-invalid": Boolean(show(k)), "aria-describedby": show(k) ? `pp-${k}-err` : undefined, onBlur: blur(k) });
+  const labels: Record<K, string> = { artistName: t("pp.artistName"), phone: t("pp.phone"), links: t("pp.links"), message: t("pp.message"), agree: t("pp.agreeShort") };
 
   return (
-    <form onSubmit={submit} className="grid max-w-[640px] gap-4">
+    <form onSubmit={submit} noValidate className="grid max-w-[640px] gap-4">
       {me?.status === "rejected" && <p className="border border-white/20 p-4 text-white/75">{t("pp.rejectedText")}</p>}
       <p className="text-[14px] text-white/60">{c.user.name} · {c.user.email}</p>
-      <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.artistName")} *</span><input required maxLength={120} value={f.artistName} onChange={set("artistName")} className={input} /></label>
-      <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.phone")}</span><input type="tel" maxLength={40} value={f.phone} onChange={set("phone")} className={input} /></label>
-      <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.links")}</span><textarea rows={2} maxLength={1000} value={f.links} onChange={set("links")} className={input} /></label>
-      <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.message")}</span><textarea rows={4} maxLength={2000} value={f.message} onChange={set("message")} className={input} /></label>
-      <label className="flex items-start gap-3 text-[14px] text-white/75"><input type="checkbox" required checked={f.agree} onChange={(e) => setF({ ...f, agree: e.target.checked })} className="mt-1 accent-[#7b2fff]" />{t("pp.agree")}</label>
+      <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.artistName")} *</span><input {...aria("artistName")} maxLength={120} value={f.artistName} onChange={set("artistName")} className={cls("artistName")} /><Err k="artistName" /></label>
+      <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.phone")} *</span><input {...aria("phone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="08X-XXX-XXXX" maxLength={20} value={f.phone} onChange={set("phone")} className={cls("phone")} /><Err k="phone" /></label>
+      <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.links")} *</span><textarea {...aria("links")} rows={2} maxLength={1000} value={f.links} onChange={set("links")} className={cls("links")} /><Err k="links" /></label>
+      <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.message")} *</span><textarea {...aria("message")} rows={4} maxLength={2000} value={f.message} onChange={set("message")} className={cls("message")} /><Err k="message" /></label>
+      <div className="grid gap-1.5">
+        <label className="flex items-start gap-3 text-[14px] text-white/75"><input {...aria("agree")} type="checkbox" checked={f.agree} onChange={(e) => setF({ ...f, agree: e.target.checked })} className="mt-1 accent-[#7b2fff]" />{t("pp.agree")}</label>
+        <Err k="agree" />
+      </div>
+      {tried && missing.length > 0 && (
+        <div role="alert" className="border border-red-400/60 p-4 text-[14px] text-red-300">
+          <p className="font-bold">{t("pp.errSummary")}</p>
+          <ul className="mt-1 list-disc pl-5">{missing.map((k) => <li key={k}><button type="button" onClick={() => document.getElementById(`pp-${k}`)?.focus()} className="underline">{labels[k]}</button> — {errors[k]}</li>)}</ul>
+        </div>
+      )}
       {err && <p className="text-[14px] text-red-400">{err}</p>}
-      <button disabled={busy} className="label justify-self-start rounded-full bg-pp px-6 py-3 text-[13px] hover:brightness-110 disabled:opacity-50">{busy ? t("pp.sending") : t("pp.submit")}</button>
+      <button disabled={busy} aria-disabled={missing.length > 0} className={`label justify-self-start rounded-full px-6 py-3 text-[13px] transition ${missing.length ? "cursor-not-allowed bg-white/15 text-white/50" : "bg-pp hover:brightness-110"} disabled:opacity-50`}>{busy ? t("pp.sending") : t("pp.submit")}</button>
     </form>
   );
+}
+
+/** Thai numbers (0X… 9–10 digits, or +66…) or any international number in +country format. Spaces, dashes and brackets are fine. */
+export function validPhone(v: string) {
+  const d = v.replace(/[\s\-().]/g, "");
+  return /^0\d{8,9}$/.test(d) || /^\+66\d{8,9}$/.test(d) || /^\+(?!66)[1-9]\d{7,14}$/.test(d);
 }
