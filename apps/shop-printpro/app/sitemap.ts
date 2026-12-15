@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = (process.env.NEXTAUTH_URL || "https://printpromerch.com").replace(/\/$/, "");
   const [collections, products] = await Promise.all([getCollections(), getProducts()]);
   const paths = [
-    "/", "/merch-partner/", "/activities/",
+    "/", "/merch-partner/", "/partner-program/", "/activities/",
     ...collections.map((c) => `/collections/${c.slug}/`),
     ...products.map((p) => `/products/${p.slug}/`),
     ...published().map((a) => `/activities/${a.slug}/`),

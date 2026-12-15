@@ -42,6 +42,12 @@ const migrations: string[] = [
    ALTER TABLE stores ADD COLUMN shipping_additional REAL NOT NULL DEFAULT 0;
    ALTER TABLE stores ADD COLUMN free_shipping_over REAL NOT NULL DEFAULT 0;
    ALTER TABLE orders ADD COLUMN shipping_fee REAL NOT NULL DEFAULT 0;`,
+  // 4: collection partners (artists) — see their own collections' sales
+  `CREATE TABLE partners (
+     id TEXT PRIMARY KEY, store_id TEXT NOT NULL REFERENCES stores(id), sub TEXT NOT NULL, email TEXT NOT NULL, name TEXT NOT NULL DEFAULT '',
+     artist_name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', links TEXT NOT NULL DEFAULT '', message TEXT NOT NULL DEFAULT '',
+     status TEXT NOT NULL DEFAULT 'pending', collections TEXT NOT NULL DEFAULT '[]', royalty_pct REAL NOT NULL DEFAULT 0,
+     admin_note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(store_id, sub));`,
 ];
 
 db.exec("CREATE TABLE IF NOT EXISTS _migrations (version INTEGER PRIMARY KEY)");
