@@ -47,26 +47,25 @@ function SideContent({ site, collections, onNav }: Data & { onNav?: () => void }
   const set = useStore((s) => s.set);
   const { t, href } = useI18n();
   const first = href(collections[0] ? `/collections/${collections[0].slug}/` : "/");
-  // Shop menu: the current collection only (Rock Alarm 2027); artist/fit filtering lives in the collection's FILTER.
-  const collection = collections[0];
+  // Shop menu: every collection (newest first, from WooCommerce category order); artist/fit filtering lives in each collection's FILTER.
   const s = site.settings;
   const socials = [["facebook", s.facebook], ["instagram", s.instagram], ["tiktok", s.tiktok]].filter(([, u]) => u);
   return (
     <div className="flex h-full flex-col">
       <Link href={first} onClick={onNav} className="label block text-[15px] leading-[1.15] text-pp-glow hover:text-white">{t("nav.preorderNow")}</Link>
-      <Link href={first} onClick={onNav} className="label block text-[15px] leading-[1.15] hover:text-pp-glow">{(collection?.name ?? t("nav.shop")).toUpperCase()}</Link>
+      <NavGroup title={t("nav.collections")} open onNav={onNav} items={collections.map((c) => [c.name.toUpperCase(), `/collections/${c.slug}/`])} />
       <div className="mt-4 border-t border-white/10 pt-3">
+        <p className="micro mb-1 font-bold text-white/40">{t("nav.forArtists")}</p>
+        <Link href={href("/partner-program/")} onClick={onNav} className="label block text-[15px] leading-[1.15] hover:text-pp-glow">{t("nav.collectionPartner")}</Link>
+        <Link href={href("/partner-program/#join")} onClick={onNav} className="label mt-2 inline-block rounded-full border border-pp px-3 py-1.5 text-[12px] hover:bg-pp">{t("nav.joinPartner")}</Link>
+      </div>
+      <div className="mt-6">
         <p className="micro mb-1 font-bold text-white/40">{t("nav.forBrands")}</p>
         <NavGroup title={t("nav.merchPartner")} open onNav={onNav} items={[
           [t("nav.whatWeMake"), "/merch-partner/#products"], [t("nav.techniques"), "/merch-partner/#techniques"],
           [t("nav.sustainability"), "/merch-partner/#sustainability"], [t("nav.activities"), "/activities/"], [t("nav.getQuote"), "/merch-partner/#quote"],
         ]} />
         <Link href={href("/merch-partner/#quote")} onClick={onNav} className="label mt-2 inline-block rounded-full bg-pp px-3 py-1.5 text-[12px] hover:brightness-110">{t("nav.getQuoteArrow")}</Link>
-      </div>
-      <div className="mt-6">
-        <p className="micro mb-1 font-bold text-white/40">{t("nav.forArtists")}</p>
-        <Link href={href("/partner-program/")} onClick={onNav} className="label block text-[15px] leading-[1.15] hover:text-pp-glow">{t("nav.collectionPartner")}</Link>
-        <Link href={href("/partner-program/#join")} onClick={onNav} className="label mt-2 inline-block rounded-full border border-pp px-3 py-1.5 text-[12px] hover:bg-pp">{t("nav.joinPartner")}</Link>
       </div>
       {socials.length > 0 && (
         <div className="mt-5 flex gap-3">

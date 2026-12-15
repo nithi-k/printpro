@@ -304,6 +304,9 @@ export const en = {
   "pd.note": "Paid orders only, excluding shipping. Figures are live estimates; your monthly statement is final. Customer details are never shared.",
   "pd.csv": "DOWNLOAD CSV",
   "pd.unitsShort": "{n} pcs",
+  "nav.collections": "COLLECTIONS",
+  "col.comingSoon": "ARTWORK COMING SOON",
+  "col.comingSoonText": "Stay tuned — the artwork for this collection drops soon.",
 } as const;
 
 export type MessageKey = keyof typeof en;

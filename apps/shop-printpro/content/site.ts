@@ -12,6 +12,7 @@ import type { Card, SiteSettings } from "@cbg/commerce-sdk";
 import type { L, Locale } from "@/lib/i18n";
 
 const COLLECTION = "/collections/rock-alarm-2027/";
+const ARCHIVE = "/collections/rock-alarm-2026/"; // last year's tees (sold out)
 const product = (slug: string) => `/products/${slug}/`;
 const shot = (file: string) => `/images/products/${file}.jpg`;
 
@@ -58,7 +59,7 @@ export const slides: Card[] = [
 ];
 
 /* ── Home: square tiles grid ────────────────────────────────────────────── */
-const band = (slug: string) => `${COLLECTION}?band=${slug}`;
+const band = (slug: string) => `${ARCHIVE}?band=${slug}`;
 export const tiles: Card[] = [
   { id: 1, title: "Rock Alarm 2027", image: "/images/ra27-keyvisual-square.jpg", link: COLLECTION, wordmark: false },
   { id: 2, title: "Fade Tee V2", image: shot("ra-fade-tee-v2"), link: product("rock-alarm-fade-tee-v2"), wordmark: true },

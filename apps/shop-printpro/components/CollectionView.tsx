@@ -93,6 +93,12 @@ export default function CollectionView({ collection, products }: { collection: C
   return (
     <div className="relative">
       <Banner c={collection} />
+      {!products.length ? (
+        <div className="border-b border-white/15 py-24 text-center md:py-32">
+          <p className="label text-[34px] leading-[.95] md:text-[64px]">{t("col.comingSoon")}</p>
+          <p className="mx-auto mt-4 max-w-[480px] text-[15px] text-white/60">{t("col.comingSoonText")}</p>
+        </div>
+      ) : (<>
       <div className="relative z-10 my-4 flex items-center justify-between">
         <div ref={filterRef} className="relative flex items-center gap-3">
           <button onClick={() => setFilterOpen(!filterOpen)} className="micro flex items-center gap-1.5 font-bold hover:text-pp-glow">
@@ -155,6 +161,7 @@ export default function CollectionView({ collection, products }: { collection: C
         ))}
       </motion.div>
       {!list.length && <p className="label py-20 text-center text-[15px] opacity-40">{t("col.none")}</p>}
+      </>)}
     </div>
   );
 }

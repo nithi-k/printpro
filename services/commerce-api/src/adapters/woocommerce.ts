@@ -23,7 +23,7 @@ type V3Product = {
   variations: number[]; stock_status: "instock" | "outofstock" | "onbackorder"; menu_order: number;
 };
 type V3Variation = { id: number; attributes: { id: number; name: string; slug?: string; option: string }[]; stock_status: string; purchasable: boolean; status: string };
-type V3Category = { id: number; slug: string; name: string; description: string; image: { src: string } | null; parent: number; count: number };
+type V3Category = { id: number; slug: string; name: string; description: string; image: { src: string } | null; parent: number; count: number; menu_order?: number };
 
 const isAttr = (a: { name: string; slug?: string }, key: string) => a.slug === `pa_${key}` || a.name.toLowerCase() === key;
 
@@ -131,9 +131,11 @@ export function wooBackend(opts: { url: string; user: string; password: string; 
     },
 
     async collections(): Promise<Collection[]> {
-      const cats = await get<V3Category[]>("/products/categories?per_page=100&hide_empty=true");
+      // Empty collections are listed too ("artwork coming soon"). Order: WooCommerce drag order, then newest slug first.
+      const cats = await get<V3Category[]>("/products/categories?per_page=100&hide_empty=false");
       return cats
         .filter((c) => c.slug !== "uncategorized" && c.parent === 0)
+        .sort((a, b) => (a.menu_order ?? 0) - (b.menu_order ?? 0) || b.slug.localeCompare(a.slug))
         .map((c) => ({ slug: c.slug, name: decode(c.name), description: decode(c.description.replace(/<[^>]+>/g, "")), image: c.image ? media(c.image.src) : undefined }));
     },
 
