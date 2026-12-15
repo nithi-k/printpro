@@ -18,6 +18,13 @@ else
   echo "[auth] email: skipped (set SMTP_PASSWORD in /opt/printpro/.env)"
 fi
 
+# --- Shop client: allow "log out" to return to the shop (same URLs as its sign-in redirects) ---
+CID=$($KC get clients -r cbg -q clientId=cbg-shop --fields id --format csv --noquotes)
+if [ -n "$CID" ]; then
+  $KC update "clients/$CID" -r cbg -s 'attributes."post.logout.redirect.uris"=+'
+  echo "[auth] shop logout redirect: on"
+fi
+
 # --- Social logins ---
 idp() { # idp <alias> <kcadm -s args...>: create or update
   a=$1; shift

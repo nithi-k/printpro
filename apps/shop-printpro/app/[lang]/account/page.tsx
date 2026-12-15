@@ -9,6 +9,13 @@ import { useI18n } from "@/components/I18n";
 import { dateLocale } from "@/lib/i18n";
 
 // Customer account (Keycloak login): order history across this store.
+// Log out of the shop AND Keycloak, so the next login can pick a different account.
+async function logout(to: string) {
+  const r = await fetch(`/api/logout/?to=${encodeURIComponent(to)}`, { cache: "no-store" }).then((x) => x.json()).catch(() => null);
+  await signOut({ redirect: false });
+  location.href = r?.url ?? to;
+}
+
 export default function Account() {
   const c = useCustomer();
   const { t, href, lang } = useI18n();
@@ -32,7 +39,7 @@ export default function Account() {
           <>
             <div className="mb-6 flex items-center justify-between border border-white/15 px-4 py-3">
               <span>{c.user.name} · <span className="opacity-60">{c.user.email}</span></span>
-              <button onClick={() => signOut({ callbackUrl: href("/") })} className="label text-[12px] underline hover:text-pp-glow">{t("acc.logout")}</button>
+              <button onClick={() => logout(href("/"))} className="label text-[12px] underline hover:text-pp-glow">{t("acc.logout")}</button>
             </div>
             {partner?.status === "approved" && (
               <Link href={href("/partner/")} className="mb-8 flex items-center justify-between border border-pp/60 px-4 py-3 hover:bg-pp/10">

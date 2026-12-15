@@ -10,7 +10,7 @@ const issuer = process.env.KEYCLOAK_ISSUER;
 const clientId = process.env.KEYCLOAK_SHOP_CLIENT_ID;
 export const authEnabled = Boolean(issuer && clientId && process.env.NEXTAUTH_SECRET);
 
-type Tok = { accessToken?: string; refreshToken?: string; expiresAt?: number; error?: string };
+type Tok = { accessToken?: string; refreshToken?: string; expiresAt?: number; idToken?: string; error?: string };
 
 async function refresh(t: Tok): Promise<Tok> {
   try {
@@ -41,7 +41,7 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async jwt({ token, account }) {
       const t = token as typeof token & Tok;
-      if (account) return { ...t, accessToken: account.access_token, refreshToken: account.refresh_token, expiresAt: account.expires_at };
+      if (account) return { ...t, accessToken: account.access_token, refreshToken: account.refresh_token, expiresAt: account.expires_at, idToken: account.id_token };
       if (t.expiresAt && Date.now() / 1000 > t.expiresAt - 30 && t.refreshToken) return { ...t, ...(await refresh(t)) };
       return t;
     },
