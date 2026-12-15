@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { signIn, signOut } from "next-auth/react";
+import { signOut } from "next-auth/react";
+import { useLogin } from "@/lib/login";
 import type { OrderView, PartnerMe } from "@/lib/types";
 import { useCustomer } from "@/lib/useCustomer";
 import { thb } from "@/lib/format";
@@ -19,6 +20,7 @@ async function logout(to: string) {
 export default function Account() {
   const c = useCustomer();
   const { t, href, lang } = useI18n();
+  const login = useLogin((s) => s.login);
   const [orders, setOrders] = useState<OrderView[] | null>(null);
   const [partner, setPartner] = useState<PartnerMe | null>(null);
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function Account() {
       {!c ? <p className="opacity-50">{t("o.loading")}</p>
         : !c.enabled ? <p className="opacity-70">{t("acc.closed")}</p>
         : !c.user ? (
-          <button onClick={() => signIn("keycloak", undefined, { ui_locales: lang })} className="label rounded-full bg-pp px-6 py-3 text-[13px]">{t("acc.login")}</button>
+          <button onClick={() => login(lang)} className="label rounded-full bg-pp px-6 py-3 text-[13px]">{t("acc.login")}</button>
         ) : (
           <>
             <div className="mb-6 flex items-center justify-between border border-white/15 px-4 py-3">

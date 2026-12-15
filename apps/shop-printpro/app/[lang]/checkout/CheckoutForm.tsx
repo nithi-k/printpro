@@ -3,7 +3,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { signIn } from "next-auth/react";
+import { useLogin } from "@/lib/login";
 import type { OrderView, PaymentMethod, StoreConfig } from "@/lib/types";
 import { useStore } from "@/lib/store";
 import { useCustomer } from "@/lib/useCustomer";
@@ -31,6 +31,7 @@ const field = "w-full border border-white/20 bg-black px-3 py-2.5 text-[14px] ou
 export default function CheckoutForm({ config }: { config: StoreConfig }) {
   const router = useRouter();
   const { t, href, lang } = useI18n();
+  const login = useLogin((x) => x.login);
   const { lines, clear } = useStore();
   const customer = useCustomer();
   const [mounted, setMounted] = useState(false);
@@ -108,7 +109,7 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
         {customer?.enabled && (
           <div className="flex items-center justify-between border border-white/15 px-4 py-3 text-[14px]">
             {customer.user ? <span>{t("co.loggedInAs", { email: customer.user.email })}</span> : <span className="opacity-70">{t("co.haveAccount")}</span>}
-            {!customer.user && <button type="button" onClick={() => signIn("keycloak", undefined, { ui_locales: lang })} className="label text-[12px] underline hover:text-pp-glow">{t("co.logIn")}</button>}
+            {!customer.user && <button type="button" onClick={() => login(lang)} className="label text-[12px] underline hover:text-pp-glow">{t("co.logIn")}</button>}
           </div>
         )}
         <fieldset className="grid gap-3 md:grid-cols-2">

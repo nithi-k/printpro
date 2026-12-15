@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { signIn } from "next-auth/react";
+import { useLogin } from "@/lib/login";
 import { useCustomer } from "@/lib/useCustomer";
 import { useI18n } from "@/components/I18n";
 import type { PartnerMe } from "@/lib/types";
@@ -12,6 +12,7 @@ const input = "w-full border border-white/20 bg-transparent px-3 py-2.5 text-[15
 export default function JoinPartner() {
   const c = useCustomer();
   const { t, href, lang } = useI18n();
+  const login = useLogin((s) => s.login);
   const [me, setMe] = useState<PartnerMe | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -26,7 +27,7 @@ export default function JoinPartner() {
   if (!c.user) return (
     <div className="max-w-[560px]">
       <p className="mb-5 text-[15px] text-white/75">{t("pp.loginFirst")}</p>
-      <button onClick={() => signIn("keycloak", { callbackUrl: href("/partner-program/#join") }, { ui_locales: lang })} className="label rounded-full bg-pp px-6 py-3 text-[13px] hover:brightness-110">{t("pp.login")}</button>
+      <button onClick={() => login(lang, href("/partner-program/#join"))} className="label rounded-full bg-pp px-6 py-3 text-[13px] hover:brightness-110">{t("pp.login")}</button>
     </div>
   );
   if (me?.status === "approved") return (

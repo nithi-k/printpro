@@ -318,4 +318,9 @@ export const th: Messages = {
   "auth.failed": "เข้าสู่ระบบไม่สำเร็จ",
   "auth.retry": "ลองอีกครั้ง",
   "auth.home": "กลับไปหน้าร้าน",
+  "login.title": "เข้าสู่ระบบ",
+  "login.continueAs": "ดำเนินการต่อในชื่อ {name}",
+  "login.other": "ใช้บัญชีอื่น",
+  "login.create": "สร้างบัญชีใหม่",
+  "login.forget": "ไม่ใช่คุณ? ลบ {email} ออกจากเครื่องนี้",
 };
