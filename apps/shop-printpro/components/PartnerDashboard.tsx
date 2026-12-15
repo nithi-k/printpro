@@ -127,6 +127,7 @@ export default function PartnerDashboard() {
           </div>
         </>
       )}
+      <Payouts data={data} lang={lang} />
       <p className="mt-12 border-t border-white/15 pt-4 text-[13px] text-white/50">{t("pd.note")}</p>
     </div>,
   );
@@ -190,5 +191,49 @@ function SizeBars({ sizes }: { sizes: PartnerSales["bySize"] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/* Monthly royalty, paid / not yet paid, with proof of payment. All-time, independent of the date filter. */
+function Payouts({ data, lang }: { data: PartnerSales; lang: string }) {
+  const { t } = useI18n();
+  const sum = data.payoutSummary;
+  if (!sum) return null;
+  const monthFmt = new Intl.DateTimeFormat(dateLocale(lang as "th" | "en"), { month: "long", year: "numeric" });
+  const dateFmt = new Intl.DateTimeFormat(dateLocale(lang as "th" | "en"), { day: "numeric", month: "short", year: "numeric" });
+  const m = (ym: string) => monthFmt.format(new Date(ym + "-01T00:00:00"));
+  const d = (iso: string) => dateFmt.format(new Date(iso + "T00:00:00"));
+  const pill = (st: string) => st === "paid" ? "border-emerald-400/60 text-emerald-300" : st === "unpaid" ? "border-amber-300/60 text-amber-200" : "border-white/25 text-white/60";
+  return (
+    <section className="mt-14">
+      <h2 className="label mb-4 text-[15px]">{t("pd.payouts")}</h2>
+      <div className="grid grid-cols-1 gap-px border border-white/15 bg-white/15 sm:grid-cols-3">
+        <Stat label={t("pd.paidTotal")} value={thb(sum.paid)} />
+        <Stat label={t("pd.unpaidTotal")} value={thb(sum.unpaid)} accent />
+        <Stat label={t("pd.nextPayout")} value={d(sum.nextPayoutDate)} />
+      </div>
+      <p className="mt-3 text-[13px] text-white/55">{t("pd.payoutRule", { day: sum.payoutDay, min: sum.minPayout.toLocaleString() })}</p>
+      <table className="mt-5 w-full text-[14px]">
+        <thead><tr className="micro text-left text-white/50"><th className="pb-2 font-bold">{t("pd.month")}</th><th className="pb-2 text-right font-bold">{t("pd.units")}</th><th className="hidden pb-2 text-right font-bold sm:table-cell">{t("pd.sales")}</th><th className="pb-2 text-right font-bold">{t("pd.royaltyCol")}</th><th className="pb-2 pl-4 font-bold">{t("pd.status")}</th></tr></thead>
+        <tbody>
+          {data.statement.map((row) => (
+            <tr key={row.month} className="border-t border-white/10">
+              <td className="py-2.5">{m(row.month)}</td>
+              <td className="py-2.5 text-right tabular-nums">{row.units.toLocaleString()}</td>
+              <td className="hidden py-2.5 text-right tabular-nums sm:table-cell">{thb(row.sales)}</td>
+              <td className="py-2.5 text-right font-bold tabular-nums">{thb(row.royalty)}</td>
+              <td className="py-2.5 pl-4">
+                <span className={`label inline-block rounded-full border px-2.5 py-0.5 text-[11px] ${pill(row.status)}`}>{t(row.status === "paid" ? "pd.stPaid" : row.status === "unpaid" ? "pd.stUnpaid" : "pd.stOpen")}</span>
+                {row.status === "paid" && row.paidAt && <span className="ml-2 text-[12px] text-white/50">{t("pd.paidOn", { date: d(row.paidAt) })}</span>}
+                {row.status === "paid" && row.payoutId && data.payouts.find((x) => x.id === row.payoutId)?.hasProof && (
+                  <a href={`/api/me/partner/payouts/${row.payoutId}/proof`} target="_blank" rel="noopener" className="ml-2 text-[12px] text-pp-glow underline">{t("pd.viewProof")}</a>
+                )}
+              </td>
+            </tr>
+          ))}
+          {!data.statement.length && <tr><td colSpan={5} className="py-6 text-white/50">{t("pd.noStatement")}</td></tr>}
+        </tbody>
+      </table>
+    </section>
   );
 }

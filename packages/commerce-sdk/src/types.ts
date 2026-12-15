@@ -106,7 +106,7 @@ export type ApiError = { error: string; message: string };
 /* ---------- collection partners (artists) ---------- */
 export type PartnerStatus = "none" | "pending" | "approved" | "rejected" | "suspended";
 export type PartnerMe = { status: PartnerStatus; artistName?: string; collections?: string[]; royaltyPct?: number; appliedAt?: string };
-export type PartnerApplication = { artistName: string; phone?: string; links?: string; message?: string };
+export type PartnerApplication = { artistName: string; phone?: string; links?: string; message?: string; requestedPct?: number };
 export type PartnerSales = {
   artistName: string; royaltyPct: number; collections: { slug: string; name: string }[];
   from: string; to: string;
@@ -114,4 +114,7 @@ export type PartnerSales = {
   byProduct: { productId: number; name: string; image: string; collection: string; units: number; sales: number }[];
   bySize: { size: string; units: number }[];
   byDay: { date: string; units: number; sales: number }[];
+  statement: { month: string; units: number; sales: number; royalty: number; status: "paid" | "unpaid" | "open"; payoutId?: string; paidAt?: string }[];
+  payouts: { id: string; from: string; to: string; amount: number; paidAt: string; reference: string; hasProof: boolean }[];
+  payoutSummary: { paid: number; unpaid: number; minPayout: number; payoutDay: number; nextPayoutDate: string };
 };

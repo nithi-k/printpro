@@ -6,7 +6,7 @@ import { safeEqual } from "../core/crypto.ts";
 import { storeContext } from "./stores.ts";
 import { checkout, getOrder, listOrders, ordersForCustomer, orderByPaymentRef, refreshOrder } from "./orders.ts";
 import { mockMarkPaid } from "../payments/mock.ts";
-import { partners, partnerView, partnerSales, type PartnerApplication } from "./partners.ts";
+import { partners, partnerView, partnerSales, partnerProof, type PartnerApplication } from "./partners.ts";
 import type { CheckoutRequest, StoreConfig } from "../../../../packages/commerce-sdk/src/types.ts";
 
 /** Public API used by every storefront: /v1/stores/:store/… */
@@ -81,6 +81,12 @@ export function registerPublicRoutes() {
   route("GET", "/v1/stores/:store/me/partner/sales", async (req, res) => {
     const user = await requireCustomer(req);
     json(res, 200, await partnerSales(req.params.store, user, req.query.get("from"), req.query.get("to")));
+  });
+  route("GET", "/v1/stores/:store/me/partner/payouts/:id/proof", async (req, res) => {
+    const user = await requireCustomer(req);
+    const f = partnerProof(req.params.store, user, req.params.id);
+    res.writeHead(200, { "content-type": f.type, "content-disposition": `inline; filename="${f.name}"`, "cache-control": "private, no-store" });
+    res.end(f.body);
   });
 
   // Back office edited → drop the API's short catalog cache (storefront then refetches).

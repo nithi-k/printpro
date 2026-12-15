@@ -58,8 +58,8 @@ export async function readJson<T>(req: Req): Promise<T> {
   }
 }
 
-export async function readForm(req: Req): Promise<Record<string, string>> {
-  const form = new URLSearchParams(await readBody(req));
+export async function readForm(req: Req, limit?: number): Promise<Record<string, string>> {
+  const form = new URLSearchParams(await readBody(req, limit));
   const out: Record<string, string> = {};
   for (const [k, v] of form) out[k] = k in out ? `${out[k]},${v}` : v;
   return out;

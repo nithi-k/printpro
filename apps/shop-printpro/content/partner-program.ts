@@ -19,7 +19,7 @@ export const program = {
     { title: { en: "Apply", th: "สมัคร" }, text: { en: "Tell us about you, your art and your audience. We review every application.", th: "เล่าให้เราฟังเกี่ยวกับตัวคุณ ผลงาน และกลุ่มแฟน ทีมงานพิจารณาทุกใบสมัคร" } },
     { title: { en: "Co-create", th: "ร่วมพัฒนา" }, text: { en: "We develop the collection together — concept, artwork placement, garments, print technique and samples.", th: "พัฒนาคอลเลกชันร่วมกัน ตั้งแต่คอนเซปต์ การวางลาย เลือกเสื้อ เทคนิคการพิมพ์ ไปจนถึงทำตัวอย่าง" } },
     { title: { en: "Launch", th: "เปิดขาย" }, text: { en: "Your collection goes live on the PrintPro shop. We produce, pack and ship; you share it with your fans.", th: "คอลเลกชันขึ้นขายบน PrintPro shop เราผลิต แพ็ก และจัดส่ง คุณช่วยโปรโมตให้แฟน ๆ" } },
-    { title: { en: "Track & get paid", th: "ติดตามยอดและรับส่วนแบ่ง" }, text: { en: "Log in to see units sold, sales and your royalty for your collection — updated as orders are paid.", th: "ล็อกอินดูจำนวนชิ้นที่ขายได้ ยอดขาย และส่วนแบ่งของคอลเลกชันคุณ อัปเดตทันทีเมื่อมีออเดอร์ชำระเงิน" } },
+    { title: { en: "Track & get paid", th: "ติดตามยอดและรับส่วนแบ่ง" }, text: { en: "Log in to see units sold, sales and your royalty — updated as orders are paid — and every payout with its proof of transfer.", th: "ล็อกอินดูจำนวนชิ้น ยอดขาย และส่วนแบ่งของคอลเลกชันคุณ อัปเดตทันทีเมื่อมีออเดอร์ชำระเงิน พร้อมดูการจ่ายเงินทุกรอบและหลักฐานการโอน" } },
   ] as Item[],
 
   splitTitle: { en: "WHO DOES WHAT", th: "ใครทำอะไร" },
@@ -40,8 +40,8 @@ export const program = {
 
   dashTitle: { en: "YOUR PARTNER DASHBOARD", th: "แดชบอร์ดพาร์ทเนอร์" },
   dash: {
-    en: ["Units sold and sales by product, size and day", "Your estimated royalty for any date range", "Only your own collection — never other partners' numbers", "No customer names, emails or addresses — we keep buyers' data private"],
-    th: ["จำนวนชิ้นและยอดขาย แยกตามสินค้า ไซซ์ และวัน", "ประมาณการส่วนแบ่งของคุณ เลือกช่วงวันที่ได้", "เห็นเฉพาะคอลเลกชันของคุณเท่านั้น ไม่เห็นยอดของพาร์ทเนอร์อื่น", "ไม่แสดงชื่อ อีเมล หรือที่อยู่ลูกค้า เพื่อปกป้องข้อมูลผู้ซื้อ"],
+    en: ["Units sold and sales by product, size and day", "Your estimated royalty for any date range", "Each month's royalty: paid or not yet paid, with proof of transfer", "Only your own collection — never other partners' numbers", "No customer names, emails or addresses — we keep buyers' data private"],
+    th: ["จำนวนชิ้นและยอดขาย แยกตามสินค้า ไซซ์ และวัน", "ประมาณการส่วนแบ่งของคุณ เลือกช่วงวันที่ได้", "ส่วนแบ่งรายเดือน จ่ายแล้วหรือยัง พร้อมหลักฐานการโอน", "เห็นเฉพาะคอลเลกชันของคุณเท่านั้น ไม่เห็นยอดของพาร์ทเนอร์อื่น", "ไม่แสดงชื่อ อีเมล หรือที่อยู่ลูกค้า เพื่อปกป้องข้อมูลผู้ซื้อ"],
   } as L<string[]>,
 
   termsTitle: { en: "PROGRAM TERMS (SUMMARY)", th: "เงื่อนไขโปรแกรม (สรุป)" },
@@ -50,13 +50,13 @@ export const program = {
     th: "สรุปโดยย่อเท่านั้น แต่ละคอลเลกชันจะมีสัญญาพาร์ทเนอร์เป็นลายลักษณ์อักษร ซึ่งมีผลเหนือกว่าข้อความในหน้านี้",
   },
   terms: [
-    { title: { en: "Royalty", th: "ส่วนแบ่ง" }, text: { en: "[TODO: xx]% of item sales (price × quantity) on paid orders of your collection, excluding shipping. The rate is set per collection in your agreement.", th: "[TODO: xx]% ของยอดขายสินค้า (ราคา × จำนวน) จากออเดอร์ที่ชำระเงินแล้วในคอลเลกชันของคุณ ไม่รวมค่าจัดส่ง อัตราจริงกำหนดในสัญญาของแต่ละคอลเลกชัน" } },
+    { title: { en: "Royalty", th: "ส่วนแบ่ง" }, text: { en: "You tell us the royalty you'd like when you apply. The agreed rate — a % of item sales (price × quantity) on paid orders of your collection, excluding shipping — is set per collection in your agreement.", th: "คุณเสนออัตราส่วนแบ่งที่ต้องการได้ตอนสมัคร อัตราที่ตกลงกันจะคิดเป็น % ของยอดขายสินค้า (ราคา × จำนวน) จากออเดอร์ที่ชำระเงินแล้วในคอลเลกชันของคุณ ไม่รวมค่าจัดส่ง และระบุไว้ในสัญญาของแต่ละคอลเลกชัน" } },
     { title: { en: "What counts", th: "ยอดที่นับ" }, text: { en: "Only paid orders. Cancelled, refunded or returned items are deducted in the statement.", th: "นับเฉพาะออเดอร์ที่ชำระเงินแล้ว รายการที่ยกเลิก คืนเงิน หรือคืนสินค้า จะถูกหักในรายงานสรุปยอด" } },
-    { title: { en: "Payout", th: "การจ่ายเงิน" }, text: { en: "[TODO: monthly] statement; payment by bank transfer by the [TODO: 15th] of the following month. Minimum payout [TODO: ฿500] — smaller amounts roll over.", th: "สรุปยอด[TODO: รายเดือน] โอนเข้าบัญชีภายในวันที่ [TODO: 15] ของเดือนถัดไป ยอดขั้นต่ำ [TODO: ฿500] หากไม่ถึงจะยกไปรวมรอบถัดไป" } },
-    { title: { en: "Tax", th: "ภาษี" }, text: { en: "Withholding tax is deducted as required by Thai law [TODO: confirm rate with accounting]; we issue a withholding certificate.", th: "หักภาษี ณ ที่จ่ายตามกฎหมายไทย [TODO: ยืนยันอัตรากับฝ่ายบัญชี] และออกหนังสือรับรองการหักภาษีให้" } },
-    { title: { en: "Your artwork", th: "ลิขสิทธิ์งานอาร์ต" }, text: { en: "You keep the copyright. You grant PrintPro a licence to produce and sell the agreed collection for the term in your agreement [TODO: term / exclusivity].", th: "ลิขสิทธิ์ยังเป็นของคุณ คุณอนุญาตให้ PrintPro ผลิตและจำหน่ายคอลเลกชันที่ตกลงกันตามระยะเวลาในสัญญา [TODO: ระยะเวลา / ความเป็น exclusive]" } },
-    { title: { en: "Cost to join", th: "ค่าใช้จ่าย" }, text: { en: "[TODO: No upfront fee — production cost is covered by PrintPro.]", th: "[TODO: ไม่มีค่าใช้จ่ายล่วงหน้า PrintPro ออกค่าผลิต]" } },
-    { title: { en: "Dashboard figures", th: "ตัวเลขในแดชบอร์ด" }, text: { en: "Dashboard numbers are live estimates. The monthly statement is the final figure for payment.", th: "ตัวเลขในแดชบอร์ดเป็นยอดประมาณการแบบเรียลไทม์ ยอดที่ใช้จ่ายจริงยึดตามรายงานสรุปประจำเดือน" } },
+    { title: { en: "Payout", th: "การจ่ายเงิน" }, text: { en: "Paid by bank transfer on the 28th of every month for sales of the previous month(s). Minimum payout ฿1,000 — smaller amounts roll over to the next payout.", th: "โอนเข้าบัญชีทุกวันที่ 28 ของเดือน สำหรับยอดขายของเดือนก่อนหน้า ยอดขั้นต่ำ ฿1,000 หากไม่ถึงจะยกไปรวมรอบถัดไป" } },
+    { title: { en: "Tax", th: "ภาษี" }, text: { en: "Withholding tax is deducted as required by Thai law, and we issue a withholding tax certificate for every payment.", th: "หักภาษี ณ ที่จ่ายตามที่กฎหมายไทยกำหนด และออกหนังสือรับรองการหักภาษี ณ ที่จ่ายให้ทุกครั้งที่จ่าย" } },
+    { title: { en: "Your artwork", th: "ลิขสิทธิ์งานอาร์ต" }, text: { en: "You keep the copyright. Each collection can be exclusive to PrintPro or non-exclusive — agreed in your agreement. PrintPro is responsible only for the products it produces and sells.", th: "ลิขสิทธิ์ยังเป็นของคุณ แต่ละคอลเลกชันเลือกได้ว่าจะเป็น exclusive กับ PrintPro หรือไม่ ตามที่ตกลงในสัญญา PrintPro รับผิดชอบเฉพาะสินค้าที่ PrintPro ผลิตและจำหน่ายเท่านั้น" } },
+    { title: { en: "Cost to join", th: "ค่าใช้จ่าย" }, text: { en: "Free. There is no fee to join the program.", th: "ฟรี ไม่มีค่าใช้จ่ายในการเข้าร่วมโปรแกรม" } },
+    { title: { en: "Dashboard figures", th: "ตัวเลขในแดชบอร์ด" }, text: { en: "Dashboard numbers are live estimates; the monthly statement is the final figure for payment. Each month shows whether your royalty has been paid, with the proof of transfer to view.", th: "ตัวเลขในแดชบอร์ดเป็นยอดประมาณการแบบเรียลไทม์ ยอดที่ใช้จ่ายจริงยึดตามรายงานประจำเดือน ทุกเดือนแสดงสถานะว่าจ่ายส่วนแบ่งแล้วหรือยัง พร้อมดูหลักฐานการโอนได้" } },
   ] as Item[],
 
   faqTitle: { en: "FAQ", th: "คำถามที่พบบ่อย" },

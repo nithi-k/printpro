@@ -335,6 +335,23 @@ export const en = {
   "nav.ppFaq": "FAQ",
   "nav.viewSales": "VIEW MY SALES →",
   "nav.applicationStatus": "APPLICATION STATUS →",
+  "pp.requestedPct": "Royalty you'd like",
+  "pp.requestedPctHint": "Tell us what you have in mind — the final rate is agreed in your partner agreement.",
+  "pp.errPct": "Enter a number from 1 to 100",
+  "pd.payouts": "ROYALTY PAYOUTS",
+  "pd.paidTotal": "Paid to you",
+  "pd.unpaidTotal": "Not yet paid",
+  "pd.nextPayout": "Next payout",
+  "pd.payoutRule": "Paid on the {day}th for previous months. Minimum ฿{min} — smaller balances roll over.",
+  "pd.month": "Month",
+  "pd.royaltyCol": "Royalty",
+  "pd.status": "Status",
+  "pd.stPaid": "PAID",
+  "pd.stUnpaid": "NOT PAID YET",
+  "pd.stOpen": "THIS MONTH",
+  "pd.viewProof": "View proof",
+  "pd.paidOn": "Paid {date}",
+  "pd.noStatement": "No royalty yet.",
 } as const;
 
 export type MessageKey = keyof typeof en;

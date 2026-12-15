@@ -6,7 +6,7 @@ import { adminExchangeCode, adminLoginUrl } from "../core/auth.ts";
 import { companies, type Company } from "../modules/companies.ts";
 import { stores, storeContext, type Store } from "../modules/stores.ts";
 import { listOrders, refreshOrder } from "../modules/orders.ts";
-import { partners, type PartnerStatus } from "../modules/partners.ts";
+import { partners, payouts, statement, MIN_PAYOUT, PAYOUT_DAY, type PartnerStatus } from "../modules/partners.ts";
 import { mockMarkPaid } from "../payments/mock.ts";
 import type { PaymentMethod } from "../../../../packages/commerce-sdk/src/types.ts";
 
@@ -36,10 +36,10 @@ function guard(req: Req, res: Res): Session | null {
   if (!s) { redirect(res, "/admin/login"); return null; }
   return s;
 }
-async function guardPost(req: Req, res: Res): Promise<{ s: Session; f: Record<string, string> } | null> {
+async function guardPost(req: Req, res: Res, limit?: number): Promise<{ s: Session; f: Record<string, string> } | null> {
   const s = guard(req, res);
   if (!s) return null;
-  const f = await readForm(req);
+  const f = await readForm(req, limit);
   if (!safeEqual(f._csrf ?? "", s.csrf)) throw new HttpError(403, "csrf", "Form expired — reload the page and try again");
   return { s, f };
 }
@@ -299,6 +299,7 @@ export function registerAdmin() {
       <div class="card"><h2>Application</h2><table>
         <tr><th style="width:180px">Account</th><td>${e(p.name)} · ${e(p.email)}</td></tr>
         <tr><th>Phone</th><td>${e(p.phone) || "—"}</td></tr>
+        <tr><th>Royalty requested</th><td>${p.requestedPct ? `<b>${p.requestedPct}%</b>` : "—"}</td></tr>
         <tr><th>Links / portfolio</th><td style="white-space:pre-wrap">${e(p.links) || "—"}</td></tr>
         <tr><th>Message</th><td style="white-space:pre-wrap">${e(p.message) || "—"}</td></tr>
         <tr><th>Applied</th><td>${new Date(p.createdAt).toLocaleString("th-TH")}</td></tr></table></div>
@@ -306,13 +307,67 @@ export function registerAdmin() {
       <div class="card"><h2>Partner settings</h2><div class="grid">
         ${field("artistName", "Artist / brand name (shown on dashboard)", p.artistName, { required: true })}
         <div><label for="status">Status</label><select id="status" name="status">${st("pending", "Pending review")}${st("approved", "Approved — can see sales")}${st("rejected", "Rejected (can re-apply)")}${st("suspended", "Suspended — no access")}</select></div>
-        ${field("royaltyPct", "Royalty % of item sales", String(p.royaltyPct), { type: "number", hint: "Of item price × qty on paid orders, excluding shipping. Shown to the partner as an estimate." })}
+        ${field("royaltyPct", "Royalty % of item sales (agreed)", String(p.royaltyPct), { type: "number", hint: `Artist asked for ${p.requestedPct || "—"}%. Of item price × qty on paid orders, excluding shipping.` })}
       </div>
       <div style="margin-top:16px"><label>Collections this partner can see</label><div class="checks" style="flex-wrap:wrap">
         ${all.map((c) => `<label><input type="checkbox" name="col_${e(c.slug)}" ${p.collections.includes(c.slug) ? "checked" : ""}> ${e(c.name)} <code>${e(c.slug)}</code></label>`).join("") || `<span class="muted">No collections found in WooCommerce.</span>`}
       </div><div class="hint">Collections = WooCommerce product categories. Only paid orders of products in these collections are counted.</div></div>
       <div style="margin-top:16px"><label for="adminNote">Internal note (not shown to partner)</label><textarea id="adminNote" name="adminNote" rows="3">${e(p.adminNote)}</textarea></div>
-      </div><button class="btn">Save</button></form>`, s, "partners"));
+      </div><button class="btn">Save</button></form>
+      ${p.status === "approved" ? await payoutsCard(p, s) : ""}`, s, "partners"));
+  });
+
+  async function payoutsCard(p: NonNullable<ReturnType<typeof partners.get>>, s: Session) {
+    const st = await statement(p, p.storeId);
+    const unpaid = st.statement.filter((m) => m.status === "unpaid");
+    const from = unpaid.length ? unpaid[unpaid.length - 1].month : "", to = unpaid.length ? unpaid[0].month : "";
+    const pill = (x: string) => `<span class="pill ${x === "paid" ? "paid" : x === "unpaid" ? "pending" : ""}">${x === "open" ? "this month" : x}</span>`;
+    return `<div class="card"><h2>Royalty payouts</h2>
+      <p class="sub">Paid on the ${PAYOUT_DAY}th for the previous month(s). Minimum ${thb(MIN_PAYOUT)} — smaller balances roll over. Unpaid now: <b>${thb(st.payoutSummary.unpaid)}</b> · paid so far: ${thb(st.payoutSummary.paid)}</p>
+      <table><tr><th>Month</th><th>Units</th><th>Item sales</th><th>Royalty (${p.royaltyPct}%)</th><th>Status</th></tr>
+      ${st.statement.map((m) => `<tr><td>${m.month}</td><td>${m.units}</td><td>${thb(m.sales)}</td><td><b>${thb(m.royalty)}</b></td><td>${pill(m.status)}${m.paidAt ? ` <span class="muted">${e(m.paidAt)}</span>` : ""}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">No paid orders yet.</td></tr>`}</table>
+      <h2 style="margin-top:24px">Record a payment</h2>
+      <form method="post" action="/admin/partners/${e(p.id)}/payouts" id="payout-form">${csrf(s)}
+        <div class="grid">
+          ${field("from", "From month", from, { type: "month", required: true })}
+          ${field("to", "To month", to, { type: "month", required: true })}
+          ${field("amount", "Amount paid (THB)", String(st.payoutSummary.unpaid || ""), { type: "number", required: true, hint: "Prefilled with all unpaid months. Net of withholding tax if you deducted it." })}
+          ${field("paidAt", "Payment date", new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), { type: "date", required: true })}
+          ${field("reference", "Bank reference / note", "", {})}
+          <div><label for="proof-file">Proof of payment (JPG, PNG, PDF · max 8 MB)</label><input id="proof-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><input type="hidden" name="proof" id="proof"></div>
+        </div><button class="btn">Save payment</button></form>
+      <script>
+        document.getElementById("proof-file").addEventListener("change", (ev) => {
+          const f = ev.target.files[0]; if (!f) return;
+          if (f.size > 8e6) { alert("File is too large (max 8 MB)"); ev.target.value = ""; return; }
+          const r = new FileReader(); r.onload = () => { document.getElementById("proof").value = r.result; }; r.readAsDataURL(f);
+        });
+      </script>
+      ${st.payouts.length ? `<h2 style="margin-top:24px">Payments made</h2><table><tr><th>Paid</th><th>Covers</th><th>Amount</th><th>Reference</th><th>Proof</th><th></th></tr>
+        ${st.payouts.map((x) => `<tr><td>${e(x.paidAt)}</td><td>${e(x.from)}${x.to !== x.from ? " → " + e(x.to) : ""}</td><td><b>${thb(x.amount)}</b></td><td>${e(x.reference) || "—"}</td>
+          <td>${x.hasProof ? `<a href="/admin/partners/${e(p.id)}/payouts/${e(x.id)}/proof" target="_blank">View</a>` : "—"}</td>
+          <td><form method="post" action="/admin/partners/${e(p.id)}/payouts/${e(x.id)}/delete" onsubmit="return confirm('Delete this payment record?')">${csrf(s)}<button class="btn" style="background:transparent;border:1px solid var(--line);padding:4px 10px">Delete</button></form></td></tr>`).join("")}</table>` : ""}
+    </div>`;
+  }
+  route("POST", "/admin/partners/:id/payouts", async (req, res) => {
+    const g = await guardPost(req, res, 12_000_000); if (!g) return;
+    const to = `/admin/partners/${encodeURIComponent(req.params.id)}`;
+    try {
+      if (!partners.get(req.params.id)) throw new Error("No such partner");
+      payouts.create(req.params.id, { from: g.f.from ?? "", to: g.f.to ?? "", amount: Number(g.f.amount), paidAt: g.f.paidAt ?? "", reference: g.f.reference ?? "", proof: g.f.proof || undefined });
+    } catch (err) { return redirect(res, `${to}?err=${encodeURIComponent((err as Error).message)}`); }
+    redirect(res, `${to}?ok=Payment+recorded`);
+  });
+  route("POST", "/admin/partners/:id/payouts/:pid/delete", async (req, res) => {
+    const g = await guardPost(req, res); if (!g) return;
+    payouts.remove(req.params.id, req.params.pid);
+    redirect(res, `/admin/partners/${encodeURIComponent(req.params.id)}?ok=Payment+deleted`);
+  });
+  route("GET", "/admin/partners/:id/payouts/:pid/proof", (req, res) => {
+    const s = guard(req, res); if (!s) return;
+    const f = payouts.proof(req.params.id, req.params.pid);
+    res.writeHead(200, { "content-type": f.type, "content-disposition": `inline; filename="${f.name}"`, "cache-control": "private, no-store" });
+    res.end(f.body);
   });
   route("POST", "/admin/partners/:id", async (req, res) => {
     const g = await guardPost(req, res); if (!g) return;

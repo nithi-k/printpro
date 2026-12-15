@@ -48,6 +48,13 @@ const migrations: string[] = [
      artist_name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', links TEXT NOT NULL DEFAULT '', message TEXT NOT NULL DEFAULT '',
      status TEXT NOT NULL DEFAULT 'pending', collections TEXT NOT NULL DEFAULT '[]', royalty_pct REAL NOT NULL DEFAULT 0,
      admin_note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(store_id, sub));`,
+  // 5: royalty the artist asked for; royalty payouts with proof of payment
+  `ALTER TABLE partners ADD COLUMN requested_pct REAL NOT NULL DEFAULT 0;
+   CREATE TABLE partner_payouts (
+     id TEXT PRIMARY KEY, partner_id TEXT NOT NULL REFERENCES partners(id), period_from TEXT NOT NULL, period_to TEXT NOT NULL,
+     amount REAL NOT NULL, paid_at TEXT NOT NULL, reference TEXT NOT NULL DEFAULT '', proof_file TEXT NOT NULL DEFAULT '',
+     proof_type TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
+   CREATE INDEX partner_payouts_partner ON partner_payouts(partner_id);`,
 ];
 
 db.exec("CREATE TABLE IF NOT EXISTS _migrations (version INTEGER PRIMARY KEY)");

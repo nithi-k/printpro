@@ -17,7 +17,7 @@ export default function JoinPartner() {
   const [me, setMe] = useState<PartnerMe | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [f, setF] = useState({ artistName: "", phone: "", links: "", message: "", agree: false });
+  const [f, setF] = useState({ artistName: "", phone: "", links: "", requestedPct: "", message: "", agree: false });
   const [tried, setTried] = useState(false);
   const [relogin, setRelogin] = useState(false);
   useEffect(() => { // restore a draft saved before a forced re-login
@@ -52,15 +52,18 @@ export default function JoinPartner() {
   );
   if (me?.status === "suspended") return <p className="text-white/75">{t("pp.suspendedText")}</p>;
 
-  type K = "artistName" | "phone" | "links" | "message" | "agree";
+  type K = "artistName" | "phone" | "links" | "requestedPct" | "message" | "agree";
   const errors: Partial<Record<K, string>> = {};
   if (!f.artistName.trim()) errors.artistName = t("pp.errRequired");
   if (!f.phone.trim()) errors.phone = t("pp.errRequired");
   else if (!validPhone(f.phone)) errors.phone = t("pp.errPhone");
   if (!f.links.trim()) errors.links = t("pp.errRequired");
+  const pct = Number(f.requestedPct);
+  if (!f.requestedPct.trim()) errors.requestedPct = t("pp.errRequired");
+  else if (!(pct >= 1 && pct <= 100)) errors.requestedPct = t("pp.errPct");
   if (f.message.trim().length < 10) errors.message = f.message.trim() ? t("pp.errShort") : t("pp.errRequired");
   if (!f.agree) errors.agree = t("pp.errAgree");
-  const order: K[] = ["artistName", "phone", "links", "message", "agree"];
+  const order: K[] = ["artistName", "phone", "links", "requestedPct", "message", "agree"];
   const missing = order.filter((k) => errors[k]);
   const show = (k: K) => (tried || touched[k]) && errors[k];
 
@@ -87,7 +90,7 @@ export default function JoinPartner() {
   const cls = (k: K) => `${input} ${show(k) ? "border-red-400" : "border-white/20"}`;
   const Err = ({ k }: { k: K }) => (show(k) ? <span id={`pp-${k}-err`} className="text-[12px] text-red-400">{errors[k]}</span> : null);
   const aria = (k: K) => ({ id: `pp-${k}`, "aria-invalid": Boolean(show(k)), "aria-describedby": show(k) ? `pp-${k}-err` : undefined, onBlur: blur(k) });
-  const labels: Record<K, string> = { artistName: t("pp.artistName"), phone: t("pp.phone"), links: t("pp.links"), message: t("pp.message"), agree: t("pp.agreeShort") };
+  const labels: Record<K, string> = { artistName: t("pp.artistName"), phone: t("pp.phone"), links: t("pp.links"), requestedPct: t("pp.requestedPct"), message: t("pp.message"), agree: t("pp.agreeShort") };
 
   return (
     <form onSubmit={submit} noValidate className="grid max-w-[640px] gap-4">
@@ -96,6 +99,9 @@ export default function JoinPartner() {
       <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.artistName")} *</span><input {...aria("artistName")} maxLength={120} value={f.artistName} onChange={set("artistName")} className={cls("artistName")} /><Err k="artistName" /></label>
       <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.phone")} *</span><input {...aria("phone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="08X-XXX-XXXX" maxLength={20} value={f.phone} onChange={set("phone")} className={cls("phone")} /><Err k="phone" /></label>
       <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.links")} *</span><textarea {...aria("links")} rows={2} maxLength={1000} value={f.links} onChange={set("links")} className={cls("links")} /><Err k="links" /></label>
+      <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.requestedPct")} *</span>
+        <span className="flex items-center gap-2"><input {...aria("requestedPct")} type="number" inputMode="decimal" min={1} max={100} step="0.5" value={f.requestedPct} onChange={set("requestedPct")} className={`${cls("requestedPct")} max-w-[140px]`} /><span className="text-white/60">%</span></span>
+        <span className="text-[12px] text-white/50">{t("pp.requestedPctHint")}</span><Err k="requestedPct" /></label>
       <label className="grid gap-1.5"><span className="micro font-bold text-white/60">{t("pp.message")} *</span><textarea {...aria("message")} rows={4} maxLength={2000} value={f.message} onChange={set("message")} className={cls("message")} /><Err k="message" /></label>
       <div className="grid gap-1.5">
         <label className="flex items-start gap-3 text-[14px] text-white/75"><input {...aria("agree")} type="checkbox" checked={f.agree} onChange={(e) => setF({ ...f, agree: e.target.checked })} className="mt-1 accent-[#7b2fff]" />{t("pp.agree")}</label>

@@ -17,6 +17,6 @@ export async function POST(req: NextRequest) {
   if (!token) return login();
   try {
     const b = (await req.json()) as PartnerApplication;
-    return NextResponse.json(await client(token).applyPartner({ artistName: b.artistName, phone: b.phone, links: b.links, message: b.message }), { status: 201 });
+    return NextResponse.json(await client(token).applyPartner({ artistName: b.artistName, phone: b.phone, links: b.links, message: b.message, requestedPct: Number(b.requestedPct) }), { status: 201 });
   } catch (e) { return fail(e); }
 }
