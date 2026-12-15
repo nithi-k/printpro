@@ -55,8 +55,23 @@ const want = {
   KEYCLOAK_ADMIN_CLIENT_ID: "platform-admin",
   KEYCLOAK_ADMIN_CLIENT_SECRET: rnd(40),
 };
+// Filled in by hand later (left empty until then). Applied to Keycloak by up.sh → keycloak-auth.sh.
+const optional = {
+  // Outgoing mail for Keycloak (verify email, reset password). cPanel mailbox, SSL port 465.
+  SMTP_HOST: "server319.web-hosting.com",
+  SMTP_PORT: "465",
+  SMTP_USER: "noreply@" + DOMAIN,
+  SMTP_PASSWORD: "",
+  SMTP_FROM: "noreply@" + DOMAIN,
+  // Social login — Google Cloud console (OAuth client, Web) and LINE Developers (LINE Login channel)
+  GOOGLE_CLIENT_ID: "",
+  GOOGLE_CLIENT_SECRET: "",
+  LINE_CHANNEL_ID: "",
+  LINE_CHANNEL_SECRET: "",
+};
 let added = 0;
 for (const [k, v] of Object.entries(want)) if (!(k in have) || have[k] === "") { lines.push(`${k}=${v}`); have[k] = v; added++; }
+for (const [k, v] of Object.entries(optional)) if (!(k in have)) { lines.push(`${k}=${v}`); have[k] = v; added++; }
 fs.mkdirSync(path.dirname(file), { recursive: true });
 fs.writeFileSync(file, lines.filter((l, i) => l !== "" || i === lines.length - 1).join("\n").replace(/\n*$/, "\n"), { mode: 0o600 });
 console.log(`[env] ${file}: ${added} value(s) added`);

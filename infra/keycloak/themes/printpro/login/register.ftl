@@ -1,4 +1,5 @@
 <#import "template.ftl" as layout>
+<#import "social.ftl" as social_>
 <@layout.registrationLayout displayMessage=messagesPerField.exists('global') displayInfo=true; section>
     <#if section = "header">
         ${msg("ppRegisterTitle")}
@@ -55,6 +56,8 @@
             <button class="pp-btn pp-btn-primary" type="submit">${msg("ppCreateAccountButton")}</button>
         </form>
         <script type="module" src="${url.resourcesPath}/js/passwordVisibility.js"></script>
+    <#elseif section = "socialProviders">
+        <@social_.buttons/>
     <#elseif section = "info">
         <p class="pp-note pp-note-top">${msg("ppHaveAccount")}</p>
         <a href="${url.loginUrl}" class="pp-btn pp-btn-outline">${msg("ppSignIn")}</a>

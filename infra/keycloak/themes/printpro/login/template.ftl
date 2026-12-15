@@ -71,6 +71,8 @@
                 </div>
             </#if>
 
+            <#nested "socialProviders">
+
             <#nested "form">
 
             <#if auth?has_content && auth.showTryAnotherWayLink()>
@@ -79,8 +81,6 @@
                     <a href="#" id="try-another-way" onclick="document.forms['kc-select-try-another-way-form'].requestSubmit();return false;">${msg("doTryAnotherWay")}</a>
                 </form>
             </#if>
-
-            <#nested "socialProviders">
         </section>
 
         <#if displayInfo>

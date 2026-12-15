@@ -1,4 +1,5 @@
 "use client";
+import FollowPrompt from "@/components/FollowPrompt";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -335,6 +336,7 @@ export default function Shell({ children, ...data }: Data & { children: React.Re
       </button>
       <CartDrawer site={data.site} />
       <Overlays {...data} />
+      <FollowPrompt instagram={data.site.settings.instagram} tiktok={data.site.settings.tiktok} />
     </>
   );
 }

@@ -1,4 +1,5 @@
 <#import "template.ftl" as layout>
+<#import "social.ftl" as social_>
 <@layout.registrationLayout displayMessage=!messagesPerField.existsError('username','password') displayInfo=realm.password && realm.registrationAllowed && !registrationDisabled??; section>
     <#if section = "header">
         ${msg("ppSignIn")}
@@ -43,6 +44,8 @@
             </form>
         </#if>
         <script type="module" src="${url.resourcesPath}/js/passwordVisibility.js"></script>
+    <#elseif section = "socialProviders">
+        <#if realm.password><@social_.buttons/></#if>
     <#elseif section = "info">
         <#if realm.password && realm.registrationAllowed && !registrationDisabled??>
             <a tabindex="6" href="${url.registrationUrl}" class="pp-btn pp-btn-outline">${msg("ppCreateAccount")}</a>

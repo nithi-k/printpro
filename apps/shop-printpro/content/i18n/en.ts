@@ -307,6 +307,11 @@ export const en = {
   "nav.collections": "COLLECTIONS",
   "col.comingSoon": "ARTWORK COMING SOON",
   "col.comingSoonText": "Stay tuned — the artwork for this collection drops soon.",
+  "follow.eyebrow": "WELCOME, {name}",
+  "follow.title": "FOLLOW PRINTPRO",
+  "follow.text": "Be first to see new collections, pre-order drops and behind-the-scenes from the print room.",
+  "follow.on": "FOLLOW ON {name}",
+  "follow.later": "MAYBE LATER",
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -309,4 +309,9 @@ export const th: Messages = {
   "nav.collections": "คอลเลกชัน",
   "col.comingSoon": "ARTWORK COMING SOON",
   "col.comingSoonText": "อาร์ตเวิร์กของคอลเลกชันนี้กำลังจะมา ติดตามได้เร็ว ๆ นี้",
+  "follow.eyebrow": "ยินดีต้อนรับ {name}",
+  "follow.title": "ติดตาม PRINTPRO",
+  "follow.text": "รู้ก่อนใครเมื่อมีคอลเลกชันใหม่ เปิดพรีออเดอร์ และเบื้องหลังงานพิมพ์",
+  "follow.on": "ติดตามบน {name}",
+  "follow.later": "ไว้ทีหลัง",
 };

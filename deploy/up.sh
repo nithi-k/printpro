@@ -30,5 +30,11 @@ for i in $(seq 1 40); do
   dc exec -T keycloak sh -c '/opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:8080 --realm master --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" >/dev/null 2>&1 && /opt/keycloak/bin/kcadm.sh update realms/cbg -s loginTheme=printpro' && { echo "[up] login theme: printpro"; break; }
   sleep 5
 done
+# 6. Email (SMTP) + social logins (Google, LINE) from .env — each is skipped until its values are filled in
+envval() { grep -m1 "^$1=" "$BASE/.env" | cut -d= -f2- || true; }
+for v in SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_FROM GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET LINE_CHANNEL_ID LINE_CHANNEL_SECRET; do export "$v=$(envval "$v")"; done
+dc exec -T -e SMTP_HOST -e SMTP_PORT -e SMTP_USER -e SMTP_PASSWORD -e SMTP_FROM -e GOOGLE_CLIENT_ID -e GOOGLE_CLIENT_SECRET -e LINE_CHANNEL_ID -e LINE_CHANNEL_SECRET \
+  keycloak sh -s < keycloak-auth.sh || echo "[up] WARNING: Keycloak email/social setup failed (see above)"
+
 dc ps
 echo "[up] done — shop builds for ~2 min on first start: docker compose logs -f shop"
