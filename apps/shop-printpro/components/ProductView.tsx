@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { pushRecent } from "@/lib/recent";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Product } from "@/lib/types";
 import { thb } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import ProductCard from "./ProductCard";
+import ProductCard, { RecentlyViewed } from "./ProductCard";
 import { useI18n } from "./I18n";
 
 function Accordion({ title, children, id, open: forced, onToggle }: { title: string; children: React.ReactNode; id?: string; open?: boolean; onToggle?: (o: boolean) => void }) {
@@ -50,6 +51,7 @@ export default function ProductView({ product: p, next, related, logo, freeShip 
   const [qty, setQty] = useState(1);
   const [sizingOpen, setSizingOpen] = useState(false);
   const add = useStore((s) => s.add);
+  useEffect(() => pushRecent(p), [p]);
   const needsSize = p.sizes.length > 0;
   const tryAdd = () => (!p.inStock ? null : !needsSize || size ? add(p, size || "-", qty) : setNudge((n) => n + 1));
   const openSizing = () => { setSizingOpen(true); setTimeout(() => document.getElementById("size-guide")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); };
@@ -149,9 +151,10 @@ export default function ProductView({ product: p, next, related, logo, freeShip 
       {related.length > 0 && (
         <section className="mt-20">
           <h2 className="label mb-4 text-[15px]">{t("p.related")}</h2>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{related.map((r) => <ProductCard key={r.slug} p={r} />)}</div>
+          <div className="grid grid-cols-2 gap-x-2 gap-y-6 md:grid-cols-4 md:gap-3">{related.map((r) => <ProductCard key={r.slug} p={r} />)}</div>
         </section>
       )}
+      <RecentlyViewed exclude={p.slug} />
     </div>
   );
 }

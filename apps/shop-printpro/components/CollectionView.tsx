@@ -43,6 +43,7 @@ export default function CollectionView({ collection, products }: { collection: C
   const [sort, setSort] = useState<string>(params.get("sort") || "featured");
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
   const sortRef = useRef<HTMLDivElement>(null);
 
@@ -99,7 +100,14 @@ export default function CollectionView({ collection, products }: { collection: C
           <p className="mx-auto mt-4 max-w-[480px] text-[15px] text-white/60">{t("col.comingSoonText")}</p>
         </div>
       ) : (<>
-      <div className="relative z-10 my-4 flex items-center justify-between">
+      {chips.length > 0 && (
+        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto lg:hidden">
+          {chips.map(([label, remove]) => (
+            <button key={label} onClick={remove} className="micro shrink-0 rounded-full border border-pp px-3 py-1.5 font-bold uppercase text-pp-glow">{label} ✕</button>
+          ))}
+        </div>
+      )}
+      <div className="relative z-10 my-4 hidden items-center justify-between lg:flex">
         <div ref={filterRef} className="relative flex items-center gap-3">
           <button onClick={() => setFilterOpen(!filterOpen)} className="micro flex items-center gap-1.5 font-bold hover:text-pp-glow">
             <svg viewBox="0 0 16 16" className="h-3 w-3 stroke-current" strokeWidth="1.5"><path d="M2 4h12M4 8h8M6 12h4" /></svg> {t("col.filter")}
@@ -155,12 +163,65 @@ export default function CollectionView({ collection, products }: { collection: C
           </AnimatePresence>
         </div>
       </div>
-      <motion.div layout className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3">
+      <p className="micro mb-3 mt-3 font-bold text-white/50 lg:hidden">{list.length} / {products.length}</p>
+      <motion.div layout className="grid grid-cols-2 gap-x-2 gap-y-6 md:grid-cols-3 md:gap-x-3 md:gap-y-8">
         {list.map((p) => (
           <motion.div layout key={p.slug} initial={{ opacity: 0 }} animate={{ opacity: 1 }}><ProductCard p={p} /></motion.div>
         ))}
       </motion.div>
       {!list.length && <p className="label py-20 text-center text-[15px] opacity-40">{t("col.none")}</p>}
+
+      {/* Mobile: one sticky button → bottom sheet with filters + sort */}
+      <button onClick={() => setSheet(true)} className="label fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white px-5 py-3 text-[12px] text-black shadow-[0_8px_30px_rgba(0,0,0,.6)] lg:hidden">
+        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 stroke-current" strokeWidth="1.6"><path d="M2 4h12M4 8h8M6 12h4" /></svg>
+        {t("col.filterSort")}{chips.length ? ` (${chips.length})` : ""}
+      </button>
+      <AnimatePresence>
+        {sheet && (
+          <>
+            <motion.div className="fixed inset-0 z-[66] bg-black/70 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSheet(false)} />
+            <motion.div role="dialog" aria-modal="true" aria-label={t("col.filterSort")} className="fixed inset-x-0 bottom-0 z-[67] flex max-h-[85vh] flex-col rounded-t-2xl border-t border-white/10 bg-coal lg:hidden"
+              initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ type: "tween", duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
+              <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
+                <p className="label text-[15px]">{t("col.filterSort")}</p>
+                <button onClick={() => setSheet(false)} aria-label={t("col.closeFilter")} className="grid h-9 w-9 place-items-center rounded-full border border-white/25">✕</button>
+              </div>
+              <div className="flex-1 overflow-y-auto px-5 py-4">
+                <p className="micro mb-2 font-bold text-pp-glow">{t("col.sort")}</p>
+                <div className="flex flex-wrap gap-2">
+                  {SORTS.map(([v, l]) => (
+                    <button key={v} onClick={() => setSort(v)} className={`rounded-full border px-3.5 py-2 text-[13px] font-semibold ${sort === v ? "border-pp bg-pp text-white" : "border-white/30"}`}>{t(l)}</button>
+                  ))}
+                </div>
+                {artists.length > 1 && (
+                  <>
+                    <p className="micro mb-2 mt-5 font-bold text-pp-glow">{t("col.artist")}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {artists.map(([k, v]) => (
+                        <button key={k} onClick={() => go({ band: toggle(bands, k) })} className={`rounded-full border px-3.5 py-2 text-[13px] font-semibold uppercase ${bands.includes(k) ? "border-pp bg-pp text-white" : "border-white/30"}`}>{v}</button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {fits.length > 1 && (
+                  <>
+                    <p className="micro mb-2 mt-5 font-bold text-pp-glow">{t("col.fit")}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {fits.map((f) => (
+                        <button key={f} onClick={() => go({ fit: toggle(fitsSel, f) })} className={`rounded-full border px-3.5 py-2 text-[13px] font-semibold uppercase ${fitsSel.includes(f) ? "border-pp bg-pp text-white" : "border-white/30"}`}>{f}</button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+              <div className="flex gap-3 border-t border-white/10 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+                <button onClick={() => { router.replace(path, { scroll: false }); setSort("featured"); }} className="label h-12 rounded-full border border-white/30 px-5 text-[12px]">{t("col.clear")}</button>
+                <button onClick={() => setSheet(false)} className="label h-12 flex-1 rounded-full bg-pp text-[12px]">{t("col.showN", { n: list.length })}</button>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
       </>)}
     </div>
   );

@@ -9,7 +9,9 @@ type State = {
   menuOpen: boolean;
   subscribeOpen: boolean;
   searchOpen: boolean;
-  set: (s: Partial<Pick<State, "cartOpen" | "menuOpen" | "subscribeOpen" | "searchOpen">>) => void;
+  /** Product shown in the quick-view sheet */
+  quick: Product | null;
+  set: (s: Partial<Pick<State, "cartOpen" | "menuOpen" | "subscribeOpen" | "searchOpen" | "quick">>) => void;
   add: (p: Product, size: string, qty?: number) => void;
   qty: (slug: string, size: string, qty: number) => void;
   clear: () => void;
@@ -23,6 +25,7 @@ export const useStore = create<State>()(
       menuOpen: false,
       subscribeOpen: false,
       searchOpen: false,
+      quick: null,
       set: (s) => set(s),
       add: (p, size, n = 1) =>
         set((s) => {

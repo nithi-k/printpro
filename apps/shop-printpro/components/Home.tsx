@@ -106,3 +106,28 @@ export function B2BBanner() {
     </Link>
   );
 }
+
+/* ───────── Follow us (in place of the newsletter; IG/TikTok content embeds come later) ───────── */
+export function FollowBlock({ instagram, tiktok }: { instagram?: string; tiktok?: string }) {
+  const { t } = useI18n();
+  const handle = instagram ? `@${instagram.replace(/\/+$/, "").split("/").pop()}` : "";
+  const links = [
+    instagram && { href: instagram, label: t("fb.ig"), d: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Zm5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm5.5-1.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" },
+    tiktok && { href: tiktok, label: t("fb.tiktok"), d: "M15 3c.4 2.4 1.9 4 4.5 4.2v3.4c-1.7 0-3.2-.5-4.5-1.4V16a5.5 5.5 0 1 1-5.5-5.5c.3 0 .6 0 .9.1v3.5a2.2 2.2 0 1 0 1.6 2.1V3H15Z" },
+  ].filter(Boolean) as { href: string; label: string; d: string }[];
+  if (!links.length) return null;
+  return (
+    <section className="mt-2.5 border border-white/10 bg-coal p-6 text-center md:p-12">
+      <p className="micro font-bold text-pp-glow">{t("fb.eyebrow")}</p>
+      <p className="label mt-2 text-[34px] leading-[.9] md:text-[64px]">{handle.toUpperCase()}</p>
+      <p className="mx-auto mt-3 max-w-[440px] text-[14px] text-white/70">{t("fb.title")}</p>
+      <div className="mt-6 flex flex-col justify-center gap-2.5 sm:flex-row">
+        {links.map((l) => (
+          <a key={l.label} href={l.href} target="_blank" rel="noopener" className="label flex h-12 items-center justify-center gap-2 rounded-full bg-pp px-7 text-[13px] hover:brightness-110">
+            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current"><path d={l.d} /></svg>{l.label}
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}

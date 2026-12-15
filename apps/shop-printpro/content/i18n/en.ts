@@ -368,6 +368,21 @@ export const en = {
   "co.cp.coupon_not_applicable": "This code doesn't apply to the items in your cart",
   "co.cp.coupon_invalid": "This discount code can't be used for this order",
   "o.discount": "Discount",
+  "m.artistsCard": "Sell your art as merch — we print, ship and pay you royalties",
+  "m.brandsCard": "Merch for your brand or event — quote in 24h",
+  "m.open": "OPEN",
+  "col.filterSort": "FILTER & SORT",
+  "col.sort": "SORT",
+  "col.showN": "SHOW {n} ITEMS",
+  "col.clear": "Clear",
+  "qv.open": "Quick view",
+  "qv.details": "FULL DETAILS →",
+  "recent.title": "RECENTLY VIEWED",
+  "fb.eyebrow": "FOLLOW PRINTPRO",
+  "fb.title": "New drops, behind-the-scenes and discount codes — first on our socials",
+  "fb.ig": "INSTAGRAM",
+  "fb.tiktok": "TIKTOK",
+  "cart.more": "ADD ONE MORE?",
 } as const;
 
 export type MessageKey = keyof typeof en;
