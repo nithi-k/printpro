@@ -10,9 +10,9 @@ const issuer = process.env.KEYCLOAK_ISSUER;
 const clientId = process.env.KEYCLOAK_SHOP_CLIENT_ID;
 export const authEnabled = Boolean(issuer && clientId && process.env.NEXTAUTH_SECRET);
 
-type Tok = { accessToken?: string; refreshToken?: string; expiresAt?: number; idToken?: string; error?: string };
+export type Tok = { accessToken?: string; refreshToken?: string; expiresAt?: number; idToken?: string; error?: string };
 
-async function refresh(t: Tok): Promise<Tok> {
+export async function refresh(t: Tok): Promise<Tok> {
   try {
     const res = await fetch(`${issuer}/protocol/openid-connect/token`, {
       method: "POST",

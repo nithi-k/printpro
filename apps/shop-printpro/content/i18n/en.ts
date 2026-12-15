@@ -327,6 +327,7 @@ export const en = {
   "pp.errAgree": "Please tick to confirm you've read the terms",
   "pp.errSummary": "Please complete these before submitting:",
   "pp.agreeShort": "Terms confirmation",
+  "pp.relogin": "Your sign-in has expired. Please sign in again, then submit.",
 } as const;
 
 export type MessageKey = keyof typeof en;

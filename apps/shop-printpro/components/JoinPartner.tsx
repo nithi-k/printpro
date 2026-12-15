@@ -6,6 +6,7 @@ import { useCustomer } from "@/lib/useCustomer";
 import { useI18n } from "@/components/I18n";
 import type { PartnerMe } from "@/lib/types";
 
+const DRAFT = "pp-apply-draft";
 const input = "w-full border bg-transparent px-3 py-2.5 text-[15px] outline-none focus:border-pp";
 
 // Join flow on /partner-program/: log in → apply → pending → approved (dashboard link).
@@ -18,6 +19,10 @@ export default function JoinPartner() {
   const [err, setErr] = useState("");
   const [f, setF] = useState({ artistName: "", phone: "", links: "", message: "", agree: false });
   const [tried, setTried] = useState(false);
+  const [relogin, setRelogin] = useState(false);
+  useEffect(() => { // restore a draft saved before a forced re-login
+    try { const d = sessionStorage.getItem(DRAFT); if (d) { setF(JSON.parse(d)); sessionStorage.removeItem(DRAFT); } } catch {}
+  }, []);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -67,10 +72,14 @@ export default function JoinPartner() {
       document.getElementById(`pp-${missing[0]}`)?.focus();
       return;
     }
-    setBusy(true); setErr("");
+    setBusy(true); setErr(""); setRelogin(false);
     const r = await fetch("/api/me/partner/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(f) }).catch(() => null);
     setBusy(false);
     if (r?.ok) setMe(await r.json());
+    else if (r?.status === 401) { // Keycloak session ended: keep the draft, ask to sign in again
+      try { sessionStorage.setItem(DRAFT, JSON.stringify(f)); } catch {}
+      setRelogin(true);
+    }
     else setErr((await r?.json().catch(() => null))?.message ?? t("pp.error"));
   };
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
@@ -99,6 +108,12 @@ export default function JoinPartner() {
         </div>
       )}
       {err && <p className="text-[14px] text-red-400">{err}</p>}
+      {relogin && (
+        <div role="alert" className="border border-red-400/60 p-4 text-[14px] text-red-300">
+          <p>{t("pp.relogin")}</p>
+          <button type="button" onClick={() => login(lang, href("/partner-program/#join"))} className="label mt-3 rounded-full bg-pp px-5 py-2 text-[12px] text-white hover:brightness-110">{t("acc.login")}</button>
+        </div>
+      )}
       <button disabled={busy} aria-disabled={missing.length > 0} className={`label justify-self-start rounded-full px-6 py-3 text-[13px] transition ${missing.length ? "cursor-not-allowed bg-white/15 text-white/50" : "bg-pp hover:brightness-110"} disabled:opacity-50`}>{busy ? t("pp.sending") : t("pp.submit")}</button>
     </form>
   );

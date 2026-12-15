@@ -1,13 +1,22 @@
 import "server-only";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
-import { authEnabled } from "./auth";
+import { authEnabled, refresh, type Tok } from "./auth";
 
-/** Keycloak access token of the logged-in customer (server only), or undefined for guests. */
+/**
+ * Keycloak access token of the logged-in customer (server only), or undefined for guests.
+ * Access tokens are short-lived (minutes); getToken() only decodes the cookie and never runs the
+ * NextAuth refresh, so an expired token is refreshed here with the refresh token.
+ */
 export async function customerToken(req: NextRequest): Promise<string | undefined> {
   if (!authEnabled) return undefined;
-  const t = (await getToken({ req, secret: process.env.NEXTAUTH_SECRET })) as { accessToken?: string } | null;
-  return t?.accessToken;
+  const t = (await getToken({ req, secret: process.env.NEXTAUTH_SECRET })) as Tok | null;
+  if (!t?.accessToken) return undefined;
+  if (t.expiresAt && Date.now() / 1000 > t.expiresAt - 30 && t.refreshToken) {
+    const r = await refresh(t);
+    return r.accessToken; // undefined when the Keycloak session has ended → "please log in"
+  }
+  return t.accessToken;
 }
 
 /**
