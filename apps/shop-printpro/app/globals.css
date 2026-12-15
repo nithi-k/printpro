@@ -23,7 +23,7 @@ body { font-family: var(--font-sans); font-size: 13px; -webkit-font-smoothing: a
 .micro { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0; line-height: 1.55; }
 
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.marquee { animation: marquee 40s linear infinite; }
+.marquee { animation: marquee 80s linear infinite; }
 .marquee.paused { animation-play-state: paused; }
 
 @keyframes blink { 50% { opacity: 0.25; } }
