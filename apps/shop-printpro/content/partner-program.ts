@@ -2,7 +2,7 @@ import type { L } from "@/lib/i18n";
 
 /**
  * Collection Partner Program — the explainer page (/partner-program/).
- * DRAFT terms: every "[TODO …]" must be confirmed by the team (and legal) before launch.
+ * Terms confirmed by the team; legal should still review before launch.
  */
 type Item = { title: L<string>; text: L<string> };
 
@@ -62,7 +62,7 @@ export const program = {
   faqTitle: { en: "FAQ", th: "คำถามที่พบบ่อย" },
   faq: [
     { title: { en: "Who can apply?", th: "ใครสมัครได้บ้าง" }, text: { en: "Bands, illustrators, designers, tattoo artists, creators — anyone with original art and an audience.", th: "วงดนตรี นักวาด ดีไซเนอร์ ช่างสัก ครีเอเตอร์ ใครก็ได้ที่มีผลงานต้นฉบับและมีกลุ่มแฟน" } },
-    { title: { en: "How long is the review?", th: "พิจารณานานแค่ไหน" }, text: { en: "Usually within [TODO: 7] working days. We'll contact you by email or phone.", th: "โดยปกติภายใน [TODO: 7] วันทำการ ทีมงานจะติดต่อกลับทางอีเมลหรือโทรศัพท์" } },
+    { title: { en: "How long is the review?", th: "พิจารณานานแค่ไหน" }, text: { en: "Usually within 5 working days. We'll contact you by email or phone.", th: "โดยปกติภายใน 5 วันทำการ ทีมงานจะติดต่อกลับทางอีเมลหรือโทรศัพท์" } },
     { title: { en: "Can I see who bought my collection?", th: "เห็นได้ไหมว่าใครซื้อ" }, text: { en: "No. To protect buyers' privacy, partners see totals only — never names or addresses.", th: "ไม่ได้ เพื่อปกป้องข้อมูลส่วนบุคคลของผู้ซื้อ พาร์ทเนอร์จะเห็นเฉพาะยอดรวม ไม่เห็นชื่อหรือที่อยู่" } },
     { title: { en: "I already have a PrintPro account.", th: "มีบัญชี PrintPro อยู่แล้ว" }, text: { en: "Great — apply with the same login. Once approved, your partner dashboard appears in your account.", th: "ใช้บัญชีเดิมสมัครได้เลย เมื่ออนุมัติแล้ว แดชบอร์ดพาร์ทเนอร์จะปรากฏในหน้าบัญชีของคุณ" } },
   ] as Item[],

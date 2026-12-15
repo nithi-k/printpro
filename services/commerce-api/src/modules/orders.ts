@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { notifyOrderPaid } from "./notify.ts";
 import { db, now } from "../core/db.ts";
 import { HttpError } from "../core/http.ts";
 import { safeEqual } from "../core/crypto.ts";
@@ -122,6 +123,7 @@ async function applyChargeStatus(ctx: StoreContext, id: string, status: OrderSta
     console.error(`[orders] store update failed for ${id}, will retry:`, (e as Error).message);
   }
   if (status === "paid") {
+    notifyOrderPaid(id).catch((e) => console.error(`[mail] order ${id}:`, (e as Error).message));
     const order: ErpOrder = {
       event: "order.paid", store: ctx.store.id, company: ctx.company.id, orderId: id, backendOrderId: String(r.backend_order_id),
       total: Number(r.total), currency: String(r.currency), paidAt: now(), paymentRef: ref || String(r.payment_ref),
