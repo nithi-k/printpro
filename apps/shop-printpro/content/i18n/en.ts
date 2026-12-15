@@ -316,6 +316,11 @@ export const en = {
   "auth.failed": "We couldn't finish signing you in.",
   "auth.retry": "TRY AGAIN",
   "auth.home": "BACK TO SHOP",
+  "login.title": "SIGN IN",
+  "login.continueAs": "CONTINUE AS {name}",
+  "login.other": "USE ANOTHER ACCOUNT",
+  "login.create": "CREATE AN ACCOUNT",
+  "login.forget": "Not you? Remove {email} from this device",
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { signIn, signOut } from "next-auth/react";
+import { signOut } from "next-auth/react";
+import { useLogin } from "@/lib/login";
 import type { OrderView, PartnerMe } from "@/lib/types";
 import { useCustomer } from "@/lib/useCustomer";
 import { thb } from "@/lib/format";
@@ -9,9 +10,17 @@ import { useI18n } from "@/components/I18n";
 import { dateLocale } from "@/lib/i18n";
 
 // Customer account (Keycloak login): order history across this store.
+// Log out of the shop AND Keycloak, so the next login can pick a different account.
+async function logout(to: string) {
+  const r = await fetch(`/api/logout/?to=${encodeURIComponent(to)}`, { cache: "no-store" }).then((x) => x.json()).catch(() => null);
+  await signOut({ redirect: false });
+  location.href = r?.url ?? to;
+}
+
 export default function Account() {
   const c = useCustomer();
   const { t, href, lang } = useI18n();
+  const login = useLogin((s) => s.login);
   const [orders, setOrders] = useState<OrderView[] | null>(null);
   const [partner, setPartner] = useState<PartnerMe | null>(null);
   useEffect(() => {
@@ -27,12 +36,12 @@ export default function Account() {
       {!c ? <p className="opacity-50">{t("o.loading")}</p>
         : !c.enabled ? <p className="opacity-70">{t("acc.closed")}</p>
         : !c.user ? (
-          <button onClick={() => signIn("keycloak", undefined, { ui_locales: lang })} className="label rounded-full bg-pp px-6 py-3 text-[13px]">{t("acc.login")}</button>
+          <button onClick={() => login(lang)} className="label rounded-full bg-pp px-6 py-3 text-[13px]">{t("acc.login")}</button>
         ) : (
           <>
             <div className="mb-6 flex items-center justify-between border border-white/15 px-4 py-3">
               <span>{c.user.name} · <span className="opacity-60">{c.user.email}</span></span>
-              <button onClick={() => signOut({ callbackUrl: href("/") })} className="label text-[12px] underline hover:text-pp-glow">{t("acc.logout")}</button>
+              <button onClick={() => logout(href("/"))} className="label text-[12px] underline hover:text-pp-glow">{t("acc.logout")}</button>
             </div>
             {partner?.status === "approved" && (
               <Link href={href("/partner/")} className="mb-8 flex items-center justify-between border border-pp/60 px-4 py-3 hover:bg-pp/10">

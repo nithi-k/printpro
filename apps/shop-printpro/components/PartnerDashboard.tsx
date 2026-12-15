@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { signIn } from "next-auth/react";
+import { useLogin } from "@/lib/login";
 import { useCustomer } from "@/lib/useCustomer";
 import { useI18n } from "@/components/I18n";
 import { dateLocale } from "@/lib/i18n";
@@ -17,6 +17,7 @@ type Range = { from: string; to: string };
 export default function PartnerDashboard() {
   const c = useCustomer();
   const { t, href, lang } = useI18n();
+  const login = useLogin((s) => s.login);
   const [range, setRange] = useState<Range>(() => ({ from: minus(today(), 29), to: today() }));
   const [data, setData] = useState<PartnerSales | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "denied" | "error">("loading");
@@ -50,7 +51,7 @@ export default function PartnerDashboard() {
 
   if (!c) return shell(<p className="opacity-50">…</p>);
   if (!c.user) return shell(
-    <button onClick={() => signIn("keycloak", { callbackUrl: href("/partner/") }, { ui_locales: lang })} className="label rounded-full bg-pp px-6 py-3 text-[13px]">{t("acc.login")}</button>,
+    <button onClick={() => login(lang, href("/partner/"))} className="label rounded-full bg-pp px-6 py-3 text-[13px]">{t("acc.login")}</button>,
   );
   if (state === "denied") return shell(
     <div><p className="text-white/75">{t("pd.notPartner")}</p>
