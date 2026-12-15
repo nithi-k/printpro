@@ -1,5 +1,5 @@
 import type {
-  CheckoutRequest, Collection, OrderView, Product, StoreConfig, PartnerApplication, PartnerMe, PartnerSales,
+  CheckoutRequest, Collection, OrderView, Product, StoreConfig, PartnerApplication, PartnerMe, PartnerSales, CouponCheck,
 } from "./types.ts";
 
 export class CommerceError extends Error {
@@ -45,6 +45,8 @@ export function createCommerceClient(opts: ClientOptions) {
     collections: () => call<Collection[]>("/collections"),
     checkout: (body: CheckoutRequest) => call<OrderView>("/checkout", { method: "POST", body: JSON.stringify(body) }, false),
     order: (id: string, key: string) => call<OrderView>(`/orders/${encodeURIComponent(id)}?key=${encodeURIComponent(key)}`, {}, false),
+    checkCoupon: (body: { code: string; items: { productId: number; size?: string; qty: number }[]; email?: string }) =>
+      call<CouponCheck>("/coupons/check", { method: "POST", body: JSON.stringify(body) }, false),
     myOrders: () => call<OrderView[]>("/me/orders", {}, false),
     myPartner: () => call<PartnerMe>("/me/partner", {}, false),
     applyPartner: (body: PartnerApplication) => call<PartnerMe>("/me/partner", { method: "POST", body: JSON.stringify(body) }, false),

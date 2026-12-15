@@ -19,7 +19,7 @@ export const en = {
   "nav.activities": "ACTIVITIES",
   "nav.getQuote": "GET A QUOTE",
   "nav.getQuoteArrow": "GET A QUOTE →",
-  "nav.subscribe": "SUBSCRIBE −10%",
+  "nav.subscribe": "GET 10% OFF CODE",
   "nav.copyright": "© {year} PRINTPRO BY CHAIYABOON BROTHERS GROUP",
   "nav.menu": "Menu",
   "nav.close": "CLOSE",
@@ -46,14 +46,14 @@ export const en = {
 
   // Search / subscribe
   "search.placeholder": "SEARCH",
-  "sub.title": "Subscribe to email for {off}",
+  "sub.title": "Get {off} your first pre-order",
   "sub.off": "10% off",
-  "sub.text": "Sign up for 10% off your first pre-order, plus updates on new drops from PrintPro.",
+  "sub.text": "Send us a DM on Instagram @printprotshirt and we'll reply with your discount code. Follow us too — new codes and drops land in our Stories first.",
   "sub.done": "YOU'RE IN. CHECK YOUR INBOX.",
   "sub.email": "Email",
   "sub.continue": "Continue",
   "sub.close": "Close",
-  "sub.floating": "Limited time 10%",
+  "sub.floating": "Get 10% off",
 
   // Home
   "home.prevSlide": "Previous slide",
@@ -352,6 +352,22 @@ export const en = {
   "pd.viewProof": "View proof",
   "pd.paidOn": "Paid {date}",
   "pd.noStatement": "No royalty yet.",
+  "sub.dm": "DM US ON INSTAGRAM →",
+  "sub.profile": "View @printprotshirt",
+  "co.cp.placeholder": "Discount code",
+  "co.cp.apply": "APPLY",
+  "co.cp.applied": "applied",
+  "co.cp.remove": "Remove",
+  "co.cp.discount": "Discount",
+  "co.cp.coupon_not_found": "This discount code doesn't exist",
+  "co.cp.coupon_expired": "This discount code has expired",
+  "co.cp.coupon_used_up": "This discount code has been fully used",
+  "co.cp.coupon_email": "This code isn't valid for your email",
+  "co.cp.coupon_min_spend": "Your order hasn't reached the minimum spend for this code",
+  "co.cp.coupon_max_spend": "Your order is over the maximum for this code",
+  "co.cp.coupon_not_applicable": "This code doesn't apply to the items in your cart",
+  "co.cp.coupon_invalid": "This discount code can't be used for this order",
+  "o.discount": "Discount",
 } as const;
 
 export type MessageKey = keyof typeof en;

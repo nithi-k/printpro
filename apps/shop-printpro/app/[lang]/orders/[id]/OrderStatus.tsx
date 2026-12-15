@@ -79,6 +79,7 @@ function Inner({ id, testMode, company }: { id: string; testMode: boolean; compa
             <span className="text-[14px]">{thb(i.price * i.qty)}</span>
           </div>
         ))}
+        {(o.discount ?? 0) > 0 && <div className="flex justify-between px-4 pt-4 text-[14px] text-pp-glow"><span>{t("o.discount")}{o.coupon ? ` (${o.coupon.toUpperCase()})` : ""}</span><span>−{thb(o.discount!)}</span></div>}
         <div className="flex justify-between px-4 pt-4 text-[14px]"><span className="opacity-70">{t("co.shipping")}</span><span>{o.shipping ? thb(o.shipping) : t("co.free")}</span></div>
         <div className="label flex justify-between p-4 text-[15px]"><span>{t("co.total")}</span><span>{thb(o.total)}</span></div>
       </div>

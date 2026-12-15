@@ -253,7 +253,6 @@ function Overlays(props: Data) {
   const { searchOpen, subscribeOpen, menuOpen, set } = useStore();
   const { t, href } = useI18n();
   const [q, setQ] = useState("");
-  const [done, setDone] = useState(false);
   const hits = q.length > 1 ? props.products.filter((p) => `${p.name} ${p.bandName ?? ""}`.toLowerCase().includes(q.toLowerCase())) : [];
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && set({ searchOpen: false, subscribeOpen: false, menuOpen: false, cartOpen: false });
@@ -293,12 +292,16 @@ function Overlays(props: Data) {
               <div className="flex flex-col justify-center p-8 md:p-10">
                 <p className="text-[28px] font-bold leading-[1.05] tracking-tight">{t("sub.title", { off: "§" }).split("§")[0]}<span className="text-pp-glow">{t("sub.off")}</span>{t("sub.title", { off: "§" }).split("§")[1]}</p>
                 <p className="micro mt-3 opacity-60">{t("sub.text")}</p>
-                {done ? <p className="label mt-6 text-pp-glow">{t("sub.done")}</p> : (
-                  <form onSubmit={(e) => { e.preventDefault(); setDone(true); }} className="mt-6 space-y-2">
-                    <input type="email" required placeholder={t("sub.email")} className="w-full rounded-md border border-white/20 bg-black px-3 py-2.5 outline-none focus:border-pp" />
-                    <button className="w-full rounded-md bg-pp py-2.5 font-semibold hover:brightness-110">{t("sub.continue")}</button>
-                  </form>
-                )}
+                {(() => {
+                  const ig = props.site.settings.instagram || "https://www.instagram.com/printprotshirt/";
+                  const user = ig.replace(/\/+$/, "").split("/").pop();
+                  return (
+                    <div className="mt-6 space-y-2">
+                      <a href={`https://ig.me/m/${user}`} target="_blank" rel="noopener" onClick={() => set({ subscribeOpen: false })} className="label block w-full rounded-md bg-pp py-2.5 text-center text-[13px] hover:brightness-110">{t("sub.dm")}</a>
+                      <a href={ig} target="_blank" rel="noopener" className="block w-full rounded-md border border-white/25 py-2.5 text-center text-[13px] hover:border-pp">{t("sub.profile")}</a>
+                    </div>
+                  );
+                })()}
               </div>
               <div className="grain hidden place-items-center bg-[radial-gradient(circle_at_50%_40%,#3b1680,#000_70%)] p-10 md:grid">
                 <Logo className="w-[78%]" />

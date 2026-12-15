@@ -1,7 +1,7 @@
 // Domain types come from the shared SDK (same contract for all 5 stores).
 export type {
   Product, Collection, Card, SiteSettings, Page, StoreConfig, OrderView, PaymentMethod, CheckoutRequest, Address,
-  PartnerMe, PartnerSales, PartnerApplication,
+  PartnerMe, PartnerSales, PartnerApplication, CouponCheck,
 } from "@cbg/commerce-sdk";
 import type { Card, SiteSettings } from "@cbg/commerce-sdk";
 

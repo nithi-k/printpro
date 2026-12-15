@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { evaluateCoupon } from "./coupons.ts";
 import { notifyOrderPaid } from "./notify.ts";
 import { db, now } from "../core/db.ts";
 import { HttpError } from "../core/http.ts";
@@ -19,7 +20,8 @@ type Row = Record<string, string | number>;
 
 const toView = (r: Row): OrderView => ({
   id: String(r.id), key: String(r.key), store: String(r.store_id), status: r.status as OrderStatus,
-  total: Number(r.total), shipping: Number(r.shipping_fee ?? 0), currency: String(r.currency), items: JSON.parse(String(r.items)),
+  total: Number(r.total), shipping: Number(r.shipping_fee ?? 0), discount: Number(r.discount ?? 0), coupon: String(r.coupon ?? "") || undefined,
+  currency: String(r.currency), items: JSON.parse(String(r.items)),
   customer: { name: String(r.customer_name), email: String(r.customer_email), phone: String(r.customer_phone) },
   payment: { method: r.payment_method as PaymentMethod, action: JSON.parse(String(r.payment_action)) as PaymentAction },
   createdAt: String(r.created_at),
@@ -69,7 +71,9 @@ export async function checkout(storeId: string, body: CheckoutRequest, user: Ide
 
   // Shipping is set per store (admin › Stores) and computed here, never by the browser.
   const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
-  const shipping = shippingFee(store.shipping, subtotal, items.reduce((s, i) => s + i.qty, 0));
+  // Discount code (WooCommerce coupon): checked here for a clear message, applied by WooCommerce below.
+  const coupon = body.coupon?.trim() ? await evaluateCoupon(ctx, body.coupon, items, body.customer.email) : null;
+  const shipping = coupon?.freeShipping ? 0 : shippingFee(store.shipping, subtotal, items.reduce((s, i) => s + i.qty, 0));
 
   // 2. Create the order in the store backend (Woo validates stock and computes the final total).
   const id = nextOrderId(store.id, store.orderPrefix);
@@ -79,17 +83,18 @@ export async function checkout(storeId: string, body: CheckoutRequest, user: Ide
     lines: items.map((i) => ({ productId: i.productId, variationId: i.variationId, qty: i.qty })),
     customer: { name: body.customer.name.trim(), email: body.customer.email.trim(), phone: body.customer.phone.trim() },
     shipping: body.shipping, note: body.note, paymentTitle: METHOD_LABEL[body.payment.method],
-    shippingFee: shipping,
+    shippingFee: shipping, coupon: coupon?.code,
   });
-  const total = created.total || subtotal + shipping;
+  const discount = coupon ? created.discount || coupon.discount : 0;
+  const total = created.total || subtotal - discount + shipping;
 
   // 3. Save, then charge with the company's gateway.
   const t = now();
   db.prepare(`INSERT INTO orders (id, store_id, key, backend_order_id, status, total, currency, items, customer_name, customer_email, customer_phone,
-      customer_sub, shipping, payment_method, payment_provider, shipping_fee, created_at, updated_at) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      customer_sub, shipping, payment_method, payment_provider, shipping_fee, coupon, discount, created_at, updated_at) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(id, store.id, key, created.backendOrderId, total, created.currency || store.currency, JSON.stringify(items),
       body.customer.name.trim(), body.customer.email.trim().toLowerCase(), body.customer.phone.trim(), user?.sub ?? "",
-      JSON.stringify(body.shipping), body.payment.method, provider.name, shipping, t, t);
+      JSON.stringify(body.shipping), body.payment.method, provider.name, shipping, coupon?.code ?? "", discount, t, t);
 
   const returnUrl = new URL(body.returnUrl);
   returnUrl.searchParams.set("order", id);

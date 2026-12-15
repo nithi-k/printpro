@@ -77,6 +77,7 @@ export type CheckoutRequest = {
   shipping: Address;
   note?: string;
   payment: { method: PaymentMethod; token?: string };
+  coupon?: string;     // discount code (WooCommerce coupon)
   returnUrl: string; // where the customer lands after a card 3-D Secure step (gets ?order=&key=)
 };
 
@@ -94,6 +95,8 @@ export type OrderView = {
   status: OrderStatus;
   total: number;       // incl. shipping
   shipping: number;    // shipping fee charged
+  discount?: number;   // coupon discount
+  coupon?: string;
   currency: string;
   items: { name: string; size?: string; qty: number; price: number; image?: string }[];
   customer: { name: string; email: string; phone: string };
@@ -118,3 +121,5 @@ export type PartnerSales = {
   payouts: { id: string; from: string; to: string; amount: number; paidAt: string; reference: string; hasProof: boolean }[];
   payoutSummary: { paid: number; unpaid: number; minPayout: number; payoutDay: number; nextPayoutDate: string };
 };
+
+export type CouponCheck = { code: string; discount: number; freeShipping: boolean; subtotal: number; shipping: number; total: number };

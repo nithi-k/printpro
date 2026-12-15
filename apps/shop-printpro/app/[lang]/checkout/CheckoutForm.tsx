@@ -4,7 +4,7 @@ import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLogin } from "@/lib/login";
-import type { OrderView, PaymentMethod, StoreConfig } from "@/lib/types";
+import type { CouponCheck, OrderView, PaymentMethod, StoreConfig } from "@/lib/types";
 import { useStore } from "@/lib/store";
 import { useCustomer } from "@/lib/useCustomer";
 import { thb } from "@/lib/format";
@@ -41,6 +41,11 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
   const [card, setCard] = useState({ name: "", number: "", exp: "", cvc: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Discount code (WooCommerce coupon)
+  const [code, setCode] = useState("");
+  const [coupon, setCoupon] = useState<CouponCheck | null>(null);
+  const [couponErr, setCouponErr] = useState("");
+  const [checking, setChecking] = useState(false);
   useEffect(() => setMounted(true), []);
   useEffect(() => {
     if (customer?.user) setF((x) => ({ ...x, name: x.name || customer.user!.name, email: x.email || customer.user!.email }));
@@ -48,7 +53,24 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   const sub = lines.reduce((a, l) => a + l.price * l.qty, 0);
-  const ship = shippingFee(config.shipping, sub, lines.reduce((a, l) => a + l.qty, 0));
+  const ship = coupon?.freeShipping ? 0 : shippingFee(config.shipping, sub, lines.reduce((a, l) => a + l.qty, 0));
+  const discount = coupon?.discount ?? 0;
+  const cartKey = lines.map((l) => `${l.id}:${l.size}:${l.qty}`).join("|");
+
+  async function applyCoupon(c = code) {
+    if (!c.trim()) return;
+    setChecking(true); setCouponErr("");
+    const r = await fetch("/api/coupon/", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code: c, email: f.email || undefined, items: lines.map((l) => ({ productId: l.id, size: l.size, qty: l.qty })) }) }).catch(() => null);
+    const d = await r?.json().catch(() => null);
+    setChecking(false);
+    if (r?.ok) { setCoupon(d as CouponCheck); setCode((d as CouponCheck).code); }
+    else { setCoupon(null); setCouponErr(couponMessage(d?.error, d?.message)); }
+  }
+  const couponMessage = (err?: string, msg?: string) =>
+    err && `co.cp.${err}` in COUPON_KEYS ? t(`co.cp.${err}` as never) : msg || t("co.cp.coupon_not_found");
+  // Cart changed → re-check the applied code (amount or eligibility may change)
+  useEffect(() => { if (coupon) applyCoupon(coupon.code); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [cartKey]);
   const freeLeft = config.shipping.freeOver > 0 ? Math.max(0, config.shipping.freeOver - sub) : 0;
   const demoItems = lines.some((l) => l.id <= 0);
   const realCard = method === "card" && Boolean(config.payments.omisePublicKey);
@@ -79,10 +101,14 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
           shipping: { name: f.name, phone: f.phone, line1: f.line1, line2: f.line2, district: f.district, city: f.city, province: f.province, postcode: f.postcode, country: "TH" },
           note: f.note,
           payment: { method, token },
+          coupon: coupon?.code,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || t("co.err.order"));
+      if (!res.ok) {
+        if (String(data.error).startsWith("coupon_")) { setCoupon(null); setCouponErr(couponMessage(data.error, data.message)); }
+        throw new Error(String(data.error).startsWith("coupon_") ? couponMessage(data.error, data.message) : data.message || t("co.err.order"));
+      }
       const order = data as OrderView;
       clear();
       if (order.payment.action.type === "redirect") window.location.href = order.payment.action.url;
@@ -164,12 +190,29 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
             </li>
           ))}
         </ul>
-        <div className="space-y-1.5 border-t border-white/10 pt-4 text-[14px]">
+        <div className="mb-4 border-t border-white/10 pt-4">
+          {coupon ? (
+            <div className="flex items-center justify-between rounded-md border border-pp/60 bg-pp/10 px-3 py-2 text-[13px]">
+              <span><span className="label">{coupon.code.toUpperCase()}</span> <span className="opacity-70">· {t("co.cp.applied")}</span></span>
+              <button type="button" onClick={() => { setCoupon(null); setCode(""); }} className="underline opacity-70 hover:opacity-100">{t("co.cp.remove")}</button>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <input value={code} onChange={(e) => { setCode(e.target.value); setCouponErr(""); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }}
+                placeholder={t("co.cp.placeholder")} aria-label={t("co.cp.placeholder")} autoCapitalize="characters"
+                className={`min-w-0 flex-1 rounded-md border bg-black px-3 py-2 text-[13px] uppercase outline-none focus:border-pp ${couponErr ? "border-red-400" : "border-white/20"}`} />
+              <button type="button" onClick={() => applyCoupon()} disabled={checking || !code.trim()} className="label rounded-md border border-white/30 px-3 text-[12px] hover:border-pp disabled:opacity-40">{checking ? "…" : t("co.cp.apply")}</button>
+            </div>
+          )}
+          {couponErr && <p className="mt-1.5 text-[12px] text-red-400">{couponErr}</p>}
+        </div>
+        <div className="space-y-1.5 text-[14px]">
           <div className="flex justify-between"><span className="opacity-70">{t("co.subtotal")}</span><span>{thb(sub)}</span></div>
+          {discount > 0 && <div className="flex justify-between text-pp-glow"><span>{t("co.cp.discount")}</span><span>−{thb(discount)}</span></div>}
           <div className="flex justify-between"><span className="opacity-70">{t("co.shipping")}</span><span>{ship ? thb(ship) : t("co.free")}</span></div>
           {ship > 0 && freeLeft > 0 && <p className="micro text-pp-glow">{t("co.addForFree", { amount: thb(freeLeft) })}</p>}
         </div>
-        <div className="label mt-3 flex justify-between border-t border-white/10 pt-3 text-[15px]"><span>{t("co.total")}</span><span>{thb(sub + ship)}</span></div>
+        <div className="label mt-3 flex justify-between border-t border-white/10 pt-3 text-[15px]"><span>{t("co.total")}</span><span>{thb(Math.max(0, sub - discount) + ship)}</span></div>
         <p className="micro mt-1 opacity-50">{t("co.finalPrice")}</p>
         {error && <p className="mt-4 border border-red-500/50 bg-red-500/10 px-3 py-2 text-[13px] text-red-300">{error}</p>}
         {demoItems && <p className="mt-4 text-[13px] text-amber-300">{t("co.sampleItems")}</p>}
@@ -181,3 +224,5 @@ export default function CheckoutForm({ config }: { config: StoreConfig }) {
     </form>
   );
 }
+
+const COUPON_KEYS = { "co.cp.coupon_not_found": 1, "co.cp.coupon_expired": 1, "co.cp.coupon_used_up": 1, "co.cp.coupon_email": 1, "co.cp.coupon_min_spend": 1, "co.cp.coupon_max_spend": 1, "co.cp.coupon_not_applicable": 1, "co.cp.coupon_invalid": 1 };

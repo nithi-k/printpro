@@ -55,6 +55,9 @@ const migrations: string[] = [
      amount REAL NOT NULL, paid_at TEXT NOT NULL, reference TEXT NOT NULL DEFAULT '', proof_file TEXT NOT NULL DEFAULT '',
      proof_type TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
    CREATE INDEX partner_payouts_partner ON partner_payouts(partner_id);`,
+  // 6: discount coupons (managed in WooCommerce) applied at checkout
+  `ALTER TABLE orders ADD COLUMN coupon TEXT NOT NULL DEFAULT '';
+   ALTER TABLE orders ADD COLUMN discount REAL NOT NULL DEFAULT 0;`,
 ];
 
 db.exec("CREATE TABLE IF NOT EXISTS _migrations (version INTEGER PRIMARY KEY)");

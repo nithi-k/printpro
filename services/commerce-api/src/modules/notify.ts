@@ -37,6 +37,7 @@ function totals(r: Row, items: Item[]) {
   const sub = items.reduce((a, i) => a + i.price * i.qty, 0), fee = Number(r.shipping_fee ?? 0);
   return `<table width="100%" style="font-size:14px;margin-top:8px;border-top:2px solid #111">
     <tr><td style="padding:6px 0">ค่าสินค้า / Items</td><td align="right">${thb(sub)}</td></tr>
+    ${Number(r.discount ?? 0) > 0 ? `<tr><td style="padding:6px 0;color:#7b2fff">ส่วนลด / Discount${r.coupon ? ` (${e(String(r.coupon).toUpperCase())})` : ""}</td><td align="right" style="color:#7b2fff">−${thb(Number(r.discount))}</td></tr>` : ""}
     <tr><td style="padding:6px 0">ค่าจัดส่ง / Shipping</td><td align="right">${fee ? thb(fee) : "ฟรี / Free"}</td></tr>
     <tr><td style="padding:6px 0"><b>รวม / Total</b></td><td align="right"><b>${thb(Number(r.total))}</b></td></tr></table>`;
 }

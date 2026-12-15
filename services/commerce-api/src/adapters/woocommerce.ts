@@ -1,6 +1,6 @@
 import type { Collection, Product } from "../../../../packages/commerce-sdk/src/types.ts";
 import { HttpError } from "../core/http.ts";
-import type { Backend, BackendOrderInput } from "./types.ts";
+import type { Backend, BackendOrderInput, Coupon } from "./types.ts";
 
 /**
  * WooCommerce backend — talks only to the WooCommerce REST API v3 (authenticated).
@@ -162,9 +162,32 @@ export function wooBackend(opts: { url: string; user: string; password: string; 
         customer_note: o.note ?? "",
         line_items: o.lines.map((l) => ({ product_id: l.productId, variation_id: l.variationId, quantity: l.qty })),
         shipping_lines: [{ method_id: o.shippingFee > 0 ? "flat_rate" : "free_shipping", method_title: o.shippingFee > 0 ? "ค่าจัดส่ง" : "ส่งฟรี", total: o.shippingFee.toFixed(2) }],
+        ...(o.coupon ? { coupon_lines: [{ code: o.coupon }] } : {}),
         meta_data: [{ key: "_cbg_platform_order", value: o.platformOrderId }],
-      });
-      return { backendOrderId: String(order.id), total: Number(order.total), currency: order.currency };
+      }).catch((e: HttpError) => {
+        // WooCommerce validates the coupon again (limits, expiry…) — show its reason to the customer
+        if (o.coupon && /coupon/i.test(e.message)) throw new HttpError(409, "coupon_invalid", e.message.replace(/^WooCommerce \d+: /, ""));
+        throw e;
+      }) as { id: number; total: string; currency: string; discount_total?: string };
+      return { backendOrderId: String(order.id), total: Number(order.total), currency: order.currency, discount: Number(order.discount_total ?? 0) };
+    },
+
+    async coupon(code) {
+      type V3Coupon = { code: string; discount_type: string; amount: string; free_shipping: boolean; date_expires_gmt: string | null; usage_limit: number | null;
+        usage_count: number; minimum_amount: string; maximum_amount: string; product_ids: number[]; excluded_product_ids: number[];
+        product_categories: number[]; excluded_product_categories: number[]; email_restrictions: string[]; status: string };
+      const list = await call<V3Coupon[]>("GET", `/coupons?code=${encodeURIComponent(code.trim())}`);
+      const c = list.find((x) => x.code.toLowerCase() === code.trim().toLowerCase() && x.status === "publish");
+      if (!c) return null;
+      const cats = await get<V3Category[]>("/products/categories?per_page=100&hide_empty=false");
+      const slugOf = (ids: number[]) => ids.map((id) => cats.find((x) => x.id === id)?.slug).filter(Boolean) as string[];
+      return {
+        code: c.code, type: (["percent", "fixed_cart", "fixed_product"].includes(c.discount_type) ? c.discount_type : "fixed_cart") as Coupon["type"],
+        amount: Number(c.amount), freeShipping: c.free_shipping, expires: c.date_expires_gmt ? c.date_expires_gmt + "Z" : null,
+        usageLimit: c.usage_limit, usageCount: c.usage_count, minSpend: Number(c.minimum_amount || 0), maxSpend: Number(c.maximum_amount || 0),
+        productIds: c.product_ids, excludedProductIds: c.excluded_product_ids, collections: slugOf(c.product_categories),
+        excludedCollections: slugOf(c.excluded_product_categories), emails: c.email_restrictions.map((x) => x.toLowerCase()),
+      };
     },
 
     async setOrderStatus(id, status, ref) {

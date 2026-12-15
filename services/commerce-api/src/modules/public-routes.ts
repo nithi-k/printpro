@@ -6,6 +6,8 @@ import { safeEqual } from "../core/crypto.ts";
 import { storeContext } from "./stores.ts";
 import { checkout, getOrder, listOrders, ordersForCustomer, orderByPaymentRef, refreshOrder } from "./orders.ts";
 import { mockMarkPaid } from "../payments/mock.ts";
+import { evaluateCoupon } from "./coupons.ts";
+import { shippingFee } from "../../../../packages/commerce-sdk/src/shipping.ts";
 import { partners, partnerView, partnerSales, partnerProof, type PartnerApplication } from "./partners.ts";
 import type { CheckoutRequest, StoreConfig } from "../../../../packages/commerce-sdk/src/types.ts";
 
@@ -68,6 +70,22 @@ export function registerPublicRoutes() {
   });
 
   // Collection partners (artists): apply, see own status, see own collections' sales.
+  // Discount code preview for the cart (WooCommerce coupon). The checkout re-checks it.
+  route("POST", "/v1/stores/:store/coupons/check", async (req, res) => {
+    const ctx = storeContext(req.params.store);
+    const b = await readJson<{ code: string; items: { productId: number; size?: string; qty: number }[]; email?: string }>(req);
+    if (!Array.isArray(b.items) || !b.items.length || b.items.length > 50) throw new HttpError(400, "bad_request", "Cart is empty");
+    const lines = [];
+    for (const i of b.items) {
+      const p = await ctx.backend.productById(Number(i.productId));
+      if (p) lines.push({ productId: p.id, qty: Math.max(1, Math.min(99, Number(i.qty) || 1)), price: p.price, collection: p.collection });
+    }
+    const r = await evaluateCoupon(ctx, String(b.code ?? ""), lines, b.email);
+    const subtotal = lines.reduce((a, l) => a + l.price * l.qty, 0);
+    const shipping = r.freeShipping ? 0 : shippingFee(ctx.store.shipping, subtotal, lines.reduce((a, l) => a + l.qty, 0));
+    json(res, 200, { ...r, subtotal, shipping, total: Math.round((subtotal - r.discount + shipping) * 100) / 100 });
+  });
+
   route("GET", "/v1/stores/:store/me/partner", async (req, res) => {
     const user = await requireCustomer(req);
     storeContext(req.params.store);
