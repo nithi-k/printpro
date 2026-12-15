@@ -35,6 +35,9 @@ export const authOptions: NextAuthOptions = {
     ? [KeycloakProvider({ clientId: clientId!, clientSecret: process.env.KEYCLOAK_SHOP_CLIENT_SECRET ?? "", issuer })]
     : [],
   session: { strategy: "jwt" },
+  // Sign-in problems (e.g. coming back from an email-verification link, which drops the OAuth "state")
+  // land on a page that quietly restarts sign-in instead of NextAuth's default error screen.
+  pages: { error: "/auth/continue/" },
   callbacks: {
     async jwt({ token, account }) {
       const t = token as typeof token & Tok;
