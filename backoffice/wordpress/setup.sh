@@ -31,7 +31,7 @@ echo " ready."
 if ! wp core is-installed 2>/dev/null; then
   wp core install --url=http://localhost:8080 --title="PrintPro" \
     --admin_user="${ADMIN_USER:-admin}" --admin_password="$ADMIN_PASSWORD" \
-    --admin_email="${ADMIN_EMAIL:-printpro@chaiyaboon.com}" --skip-email
+    --admin_email="${ADMIN_EMAIL:-support@printpromerch.com}" --skip-email
 fi
 wp plugin install woocommerce --activate
 wp plugin install omise --activate

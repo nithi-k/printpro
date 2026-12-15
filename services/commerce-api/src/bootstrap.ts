@@ -11,7 +11,7 @@ export async function bootstrap() {
   if (!companies.list().length) {
     companies.save({
       id: "cbg", name: "Chaiyaboon Brothers Group", legalName: "", taxId: "", branch: "สำนักงานใหญ่",
-      email: "printpro@chaiyaboon.com", paymentMethods: config.production ? ["promptpay", "card"] : ["promptpay", "card", "mock"], testMode: !config.production,
+      email: "support@printpromerch.com", paymentMethods: config.production ? ["promptpay", "card"] : ["promptpay", "card", "mock"], testMode: !config.production,
     });
     console.log("[bootstrap] created company: cbg (test mode)");
   }

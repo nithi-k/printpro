@@ -2,7 +2,7 @@
 import type { L, Text } from "./i18n";
 
 export const CONTACT = {
-  email: "printpro@chaiyaboon.com",
+  email: "support@printpromerch.com",
   line: "https://lin.ee/JXKVmm4",
 };
 

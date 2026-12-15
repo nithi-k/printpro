@@ -9,7 +9,7 @@ if [ -n "$SMTP_HOST" ] && [ -n "$SMTP_PASSWORD" ]; then
   if [ "$SMTP_PORT" = "465" ]; then SSL=true; TLS=false; else SSL=false; TLS=true; fi
   $KC update realms/cbg \
     -s "smtpServer.host=$SMTP_HOST" -s "smtpServer.port=$SMTP_PORT" -s "smtpServer.from=$SMTP_FROM" \
-    -s "smtpServer.fromDisplayName=PrintPro" -s "smtpServer.replyTo=printpro@chaiyaboon.com" \
+    -s "smtpServer.fromDisplayName=PrintPro" -s "smtpServer.replyTo=support@printpromerch.com" \
     -s "smtpServer.auth=true" -s "smtpServer.user=$SMTP_USER" -s "smtpServer.password=$SMTP_PASSWORD" \
     -s "smtpServer.ssl=$SSL" -s "smtpServer.starttls=$TLS" \
     -s verifyEmail=true -s resetPasswordAllowed=true

@@ -30,7 +30,7 @@ export const settings: SiteSettings = {
     "CLICK TO SUBSCRIBE TO OUR EMAIL FOR 10% OFF YOUR FIRST ORDER",
   ].join("\n"),
   free_ship: "1500", // fallback only — the real threshold is set in Platform admin › Stores › Shipping
-  contact_email: "printpro@chaiyaboon.com",
+  contact_email: "support@printpromerch.com",
   contact_line: "https://lin.ee/JXKVmm4",
   facebook: "https://www.facebook.com/PrintProTShirt/",
   instagram: "https://www.instagram.com/printprotshirt/",

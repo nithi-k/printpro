@@ -28,7 +28,7 @@ const want = {
   NEXT_PUBLIC_WP_URL: ADMIN,
   ADMIN_USER: "admin",
   ADMIN_PASSWORD: rnd(20),
-  ADMIN_EMAIL: "printpro@chaiyaboon.com",
+  ADMIN_EMAIL: "support@printpromerch.com",
   TEAM_USER: "printpro-team",
   TEAM_PASSWORD: rnd(20),
   DB_PASSWORD: rnd(24),
