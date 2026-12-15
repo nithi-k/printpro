@@ -18,6 +18,11 @@ else
   echo "[auth] email: skipped (set SMTP_PASSWORD in /opt/printpro/.env)"
 fi
 
+# --- Shop sessions: stay signed in while active (7 days idle, 30 days max; "remember me" keeps 30/90 days) ---
+$KC update realms/cbg -s ssoSessionIdleTimeout=604800 -s ssoSessionMaxLifespan=2592000 \
+  -s rememberMe=true -s ssoSessionIdleTimeoutRememberMe=2592000 -s ssoSessionMaxLifespanRememberMe=7776000
+echo "[auth] sessions: 7d idle / 30d max (remember me 30d / 90d)"
+
 # --- Shop client: allow "log out" to return to the shop (same URLs as its sign-in redirects) ---
 CID=$($KC get clients -r cbg -q clientId=cbg-shop --fields id --format csv --noquotes)
 if [ -n "$CID" ]; then
