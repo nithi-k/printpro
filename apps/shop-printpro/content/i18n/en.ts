@@ -328,6 +328,13 @@ export const en = {
   "pp.errSummary": "Please complete these before submitting:",
   "pp.agreeShort": "Terms confirmation",
   "pp.relogin": "Your sign-in has expired. Please sign in again, then submit.",
+  "nav.ppHow": "HOW IT WORKS",
+  "nav.ppRoles": "WHO DOES WHAT",
+  "nav.ppDashboard": "PARTNER DASHBOARD",
+  "nav.ppTerms": "PROGRAM TERMS",
+  "nav.ppFaq": "FAQ",
+  "nav.viewSales": "VIEW MY SALES →",
+  "nav.applicationStatus": "APPLICATION STATUS →",
 } as const;
 
 export type MessageKey = keyof typeof en;

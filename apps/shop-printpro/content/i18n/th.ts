@@ -330,4 +330,11 @@ export const th: Messages = {
   "pp.errSummary": "กรุณากรอกข้อมูลเหล่านี้ให้ครบก่อนส่ง:",
   "pp.agreeShort": "ยืนยันเงื่อนไข",
   "pp.relogin": "การเข้าสู่ระบบหมดอายุ กรุณาเข้าสู่ระบบอีกครั้งแล้วกดส่ง",
+  "nav.ppHow": "ขั้นตอน",
+  "nav.ppRoles": "ใครทำอะไร",
+  "nav.ppDashboard": "แดชบอร์ดพาร์ทเนอร์",
+  "nav.ppTerms": "เงื่อนไขโปรแกรม",
+  "nav.ppFaq": "คำถามที่พบบ่อย",
+  "nav.viewSales": "ดูยอดขาย →",
+  "nav.applicationStatus": "สถานะใบสมัคร →",
 };

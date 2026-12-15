@@ -1,5 +1,6 @@
 "use client";
 import FollowPrompt from "@/components/FollowPrompt";
+import { usePartner } from "@/lib/usePartner";
 import LoginChooser from "@/components/LoginChooser";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -46,6 +47,7 @@ function NavGroup({ title, items, open: initial = false, onNav }: { title: strin
 }
 
 function SideContent({ site, collections, onNav }: Data & { onNav?: () => void }) {
+  const partner = usePartner();
   const set = useStore((s) => s.set);
   const { t, href } = useI18n();
   const first = href(collections[0] ? `/collections/${collections[0].slug}/` : "/");
@@ -58,8 +60,17 @@ function SideContent({ site, collections, onNav }: Data & { onNav?: () => void }
       <NavGroup title={t("nav.collections")} open onNav={onNav} items={collections.map((c) => [c.name.toUpperCase(), `/collections/${c.slug}/`])} />
       <div className="mt-4 border-t border-white/10 pt-3">
         <p className="micro mb-1 font-bold text-white/40">{t("nav.forArtists")}</p>
-        <Link href={href("/partner-program/")} onClick={onNav} className="label block text-[15px] leading-[1.15] hover:text-pp-glow">{t("nav.collectionPartner")}</Link>
-        <Link href={href("/partner-program/#join")} onClick={onNav} className="label mt-2 inline-block rounded-full border border-pp px-3 py-1.5 text-[12px] hover:bg-pp">{t("nav.joinPartner")}</Link>
+        <NavGroup title={t("nav.collectionPartner")} open onNav={onNav} items={[
+          [t("nav.ppHow"), "/partner-program/#how"], [t("nav.ppRoles"), "/partner-program/#roles"],
+          [t("nav.ppDashboard"), "/partner-program/#dashboard"], [t("nav.ppTerms"), "/partner-program/#terms"], [t("nav.ppFaq"), "/partner-program/#faq"],
+        ]} />
+        {partner === "approved" ? (
+          <Link href={href("/partner/")} onClick={onNav} className="label mt-2 inline-block rounded-full bg-pp px-3 py-1.5 text-[12px] hover:brightness-110">{t("nav.viewSales")}</Link>
+        ) : partner === "pending" ? (
+          <Link href={href("/partner-program/#join")} onClick={onNav} className="label mt-2 inline-block rounded-full border border-pp px-3 py-1.5 text-[12px] hover:bg-pp">{t("nav.applicationStatus")}</Link>
+        ) : (
+          <Link href={href("/partner-program/#join")} onClick={onNav} className="label mt-2 inline-block rounded-full border border-pp px-3 py-1.5 text-[12px] hover:bg-pp">{t("nav.joinPartner")}</Link>
+        )}
       </div>
       <div className="mt-6">
         <p className="micro mb-1 font-bold text-white/40">{t("nav.forBrands")}</p>
