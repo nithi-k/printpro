@@ -26,6 +26,16 @@ dc up -d --force-recreate shop
 dc up -d caddy
 
 # 5. PrintPro login theme on the existing realm (the import only applies to a fresh database)
+# Theme changed? new cache-buster + drop Keycloak's on-disk gzip copies, then restart so it re-reads the theme.
+THEME=../infra/keycloak/themes/printpro
+VER=$(find "$THEME" -type f ! -name theme.properties | sort | xargs cat | md5sum | cut -c1-8)
+sed -i "s/^ppVersion=.*/ppVersion=$VER/" "$THEME/login/theme.properties"
+if [ "$(cat "$BASE/.theme-version" 2>/dev/null)" != "$VER" ]; then
+  echo "$VER" > "$BASE/.theme-version"
+  dc exec -T keycloak rm -rf /opt/keycloak/data/tmp/kc-gzip-cache || true
+  dc restart keycloak
+  echo "[up] login theme updated ($VER), Keycloak restarted"
+fi
 for i in $(seq 1 40); do
   dc exec -T keycloak sh -c '/opt/keycloak/bin/kcadm.sh config credentials --server http://localhost:8080 --realm master --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" >/dev/null 2>&1 && /opt/keycloak/bin/kcadm.sh update realms/cbg -s loginTheme=printpro' && { echo "[up] login theme: printpro"; break; }
   sleep 5
