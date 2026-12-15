@@ -13,7 +13,7 @@ import { shippingFee } from "../../../../packages/commerce-sdk/src/shipping.ts";
  * Checkout & orders. The platform owns the order + payment; the store backend (Woo) receives
  * the order so the team sees it in WordPress, and stock is handled there.
  */
-type Item = { productId: number; variationId?: number; name: string; size?: string; qty: number; price: number; image: string };
+type Item = { productId: number; variationId?: number; name: string; size?: string; qty: number; price: number; image: string; collection?: string };
 type Row = Record<string, string | number>;
 
 const toView = (r: Row): OrderView => ({
@@ -63,7 +63,7 @@ export async function checkout(storeId: string, body: CheckoutRequest, user: Ide
       if (!v) throw new HttpError(409, "unavailable", `${p.name}: size ${line.size ?? "?"} is not available`);
       variationId = v.id;
     }
-    items.push({ productId: p.id, variationId, name: p.name, size: line.size, qty: line.qty, price: p.price, image: p.image });
+    items.push({ productId: p.id, variationId, name: p.name, size: line.size, qty: line.qty, price: p.price, image: p.image, collection: p.collection });
   }
 
   // Shipping is set per store (admin › Stores) and computed here, never by the browser.

@@ -6,6 +6,7 @@ import { adminExchangeCode, adminLoginUrl } from "../core/auth.ts";
 import { companies, type Company } from "../modules/companies.ts";
 import { stores, storeContext, type Store } from "../modules/stores.ts";
 import { listOrders, refreshOrder } from "../modules/orders.ts";
+import { partners, type PartnerStatus } from "../modules/partners.ts";
 import { mockMarkPaid } from "../payments/mock.ts";
 import type { PaymentMethod } from "../../../../packages/commerce-sdk/src/types.ts";
 
@@ -60,7 +61,7 @@ h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 22px}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
-.paid{color:var(--ok);border-color:#14532d}.pending{color:var(--warn);border-color:#78350f}.failed,.expired,.cancelled{color:var(--bad);border-color:#7f1d1d}
+.paid,.approved{color:var(--ok);border-color:#14532d}.rejected,.suspended{color:var(--bad);border-color:#7f1d1d}.pending{color:var(--warn);border-color:#78350f}.failed,.expired,.cancelled{color:var(--bad);border-color:#7f1d1d}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
 input,select,textarea{width:100%;padding:9px 11px;background:#0b0b0f;border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit}
@@ -77,7 +78,7 @@ h2{font-size:15px;margin:0 0 14px}code{background:#0b0b0f;padding:1px 6px;border
 
 function page(title: string, body: string, s: Session | null, active = "") {
   const nav = s
-    ? `<nav>${[["/admin", "Orders", "orders"], ["/admin/companies", "Companies", "companies"], ["/admin/stores", "Stores", "stores"]]
+    ? `<nav>${[["/admin", "Orders", "orders"], ["/admin/companies", "Companies", "companies"], ["/admin/stores", "Stores", "stores"], ["/admin/partners", "Partners", "partners"]]
         .map(([h, l, k]) => `<a href="${h}" class="${active === k ? "on" : ""}">${l}</a>`).join("")}</nav>
        <span class="me">${e(s.user)} · <a href="/admin/logout">Log out</a></span>`
     : "";
@@ -271,5 +272,59 @@ export function registerAdmin() {
     if (!(await guardPost(req, res))) return;
     const r = await storeContext(req.params.id).backend.test();
     redirect(res, `/admin/stores/${req.params.id}?${r.ok ? "ok" : "err"}=${encodeURIComponent(r.message)}`);
+  });
+  /* ---------- collection partners (artists) ---------- */
+  route("GET", "/admin/partners", (req, res) => {
+    const s = guard(req, res); if (!s) return;
+    const list = partners.list().sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"));
+    const pending = list.filter((p) => p.status === "pending").length;
+    html(res, 200, page("Partners", `<h1>Collection partners</h1><p class="sub">Artists who apply on the website. Approve, link their collection(s) and set the royalty — they then see sales for those collections only.</p>${flash(req)}
+      ${pending ? `<div class="flash ok">${pending} application${pending > 1 ? "s" : ""} waiting for review</div>` : ""}
+      <div class="card"><table><tr><th>Artist</th><th>Account</th><th>Store</th><th>Collections</th><th>Royalty</th><th>Status</th><th>Applied</th></tr>
+      ${list.map((p) => `<tr><td><a href="/admin/partners/${e(p.id)}"><b>${e(p.artistName)}</b></a></td>
+        <td>${e(p.name)}<div class="muted" style="font-size:12px">${e(p.email)}</div></td><td>${e(p.storeId)}</td>
+        <td>${p.collections.map((c) => `<code>${e(c)}</code>`).join(" ") || `<span class="muted">—</span>`}</td><td>${p.royaltyPct}%</td>
+        <td><span class="pill ${e(p.status)}">${e(p.status)}</span></td><td class="muted">${new Date(p.createdAt).toLocaleDateString("th-TH")}</td></tr>`).join("")
+        || `<tr><td colspan="7" class="muted">No applications yet.</td></tr>`}</table></div>`, s, "partners"));
+  });
+  route("GET", "/admin/partners/:id", async (req, res) => {
+    const s = guard(req, res); if (!s) return;
+    const p = partners.get(req.params.id);
+    if (!p) throw new HttpError(404, "not_found", "No such partner");
+    const cols = await storeContext(p.storeId).backend.collections().catch(() => []);
+    const known = new Set(cols.map((c) => c.slug));
+    const all = [...cols, ...p.collections.filter((c) => !known.has(c)).map((slug) => ({ slug, name: slug + " (not found)" }))];
+    const st = (v: PartnerStatus, l: string) => `<option value="${v}" ${p.status === v ? "selected" : ""}>${l}</option>`;
+    html(res, 200, page(p.artistName, `<h1>${e(p.artistName)}</h1><p class="sub"><a href="/admin/partners">← Partners</a></p>${flash(req)}
+      <div class="card"><h2>Application</h2><table>
+        <tr><th style="width:180px">Account</th><td>${e(p.name)} · ${e(p.email)}</td></tr>
+        <tr><th>Phone</th><td>${e(p.phone) || "—"}</td></tr>
+        <tr><th>Links / portfolio</th><td style="white-space:pre-wrap">${e(p.links) || "—"}</td></tr>
+        <tr><th>Message</th><td style="white-space:pre-wrap">${e(p.message) || "—"}</td></tr>
+        <tr><th>Applied</th><td>${new Date(p.createdAt).toLocaleString("th-TH")}</td></tr></table></div>
+      <form method="post" action="/admin/partners/${e(p.id)}">${csrf(s)}
+      <div class="card"><h2>Partner settings</h2><div class="grid">
+        ${field("artistName", "Artist / brand name (shown on dashboard)", p.artistName, { required: true })}
+        <div><label for="status">Status</label><select id="status" name="status">${st("pending", "Pending review")}${st("approved", "Approved — can see sales")}${st("rejected", "Rejected (can re-apply)")}${st("suspended", "Suspended — no access")}</select></div>
+        ${field("royaltyPct", "Royalty % of item sales", String(p.royaltyPct), { type: "number", hint: "Of item price × qty on paid orders, excluding shipping. Shown to the partner as an estimate." })}
+      </div>
+      <div style="margin-top:16px"><label>Collections this partner can see</label><div class="checks" style="flex-wrap:wrap">
+        ${all.map((c) => `<label><input type="checkbox" name="col_${e(c.slug)}" ${p.collections.includes(c.slug) ? "checked" : ""}> ${e(c.name)} <code>${e(c.slug)}</code></label>`).join("") || `<span class="muted">No collections found in WooCommerce.</span>`}
+      </div><div class="hint">Collections = WooCommerce product categories. Only paid orders of products in these collections are counted.</div></div>
+      <div style="margin-top:16px"><label for="adminNote">Internal note (not shown to partner)</label><textarea id="adminNote" name="adminNote" rows="3">${e(p.adminNote)}</textarea></div>
+      </div><button class="btn">Save</button></form>`, s, "partners"));
+  });
+  route("POST", "/admin/partners/:id", async (req, res) => {
+    const g = await guardPost(req, res); if (!g) return;
+    const f = g.f;
+    try {
+      if (!partners.get(req.params.id)) throw new Error("No such partner");
+      const collections = Object.keys(f).filter((k) => k.startsWith("col_")).map((k) => k.slice(4));
+      if (f.status === "approved" && !collections.length) throw new Error("Pick at least one collection before approving");
+      partners.update(req.params.id, { status: f.status as PartnerStatus, collections, royaltyPct: Number(f.royaltyPct || 0), adminNote: f.adminNote ?? "", artistName: f.artistName ?? "" });
+    } catch (err) {
+      return redirect(res, `/admin/partners/${encodeURIComponent(req.params.id)}?err=${encodeURIComponent((err as Error).message)}`);
+    }
+    redirect(res, `/admin/partners/${encodeURIComponent(req.params.id)}?ok=Saved`);
   });
 }

@@ -102,3 +102,16 @@ export type OrderView = {
 };
 
 export type ApiError = { error: string; message: string };
+
+/* ---------- collection partners (artists) ---------- */
+export type PartnerStatus = "none" | "pending" | "approved" | "rejected" | "suspended";
+export type PartnerMe = { status: PartnerStatus; artistName?: string; collections?: string[]; royaltyPct?: number; appliedAt?: string };
+export type PartnerApplication = { artistName: string; phone?: string; links?: string; message?: string };
+export type PartnerSales = {
+  artistName: string; royaltyPct: number; collections: { slug: string; name: string }[];
+  from: string; to: string;
+  totals: { orders: number; units: number; sales: number; royalty: number };
+  byProduct: { productId: number; name: string; image: string; collection: string; units: number; sales: number }[];
+  bySize: { size: string; units: number }[];
+  byDay: { date: string; units: number; sales: number }[];
+};

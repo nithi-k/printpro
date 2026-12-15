@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { signIn, signOut } from "next-auth/react";
-import type { OrderView } from "@/lib/types";
+import type { OrderView, PartnerMe } from "@/lib/types";
 import { useCustomer } from "@/lib/useCustomer";
 import { thb } from "@/lib/format";
 import { useI18n } from "@/components/I18n";
@@ -13,8 +13,11 @@ export default function Account() {
   const c = useCustomer();
   const { t, href, lang } = useI18n();
   const [orders, setOrders] = useState<OrderView[] | null>(null);
+  const [partner, setPartner] = useState<PartnerMe | null>(null);
   useEffect(() => {
-    if (c?.user) fetch("/api/me/orders/", { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then(setOrders);
+    if (!c?.user) return;
+    fetch("/api/me/orders/", { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then(setOrders);
+    fetch("/api/me/partner/", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then(setPartner).catch(() => {});
   }, [c?.user]);
 
   return (
@@ -31,6 +34,11 @@ export default function Account() {
               <span>{c.user.name} · <span className="opacity-60">{c.user.email}</span></span>
               <button onClick={() => signOut({ callbackUrl: href("/") })} className="label text-[12px] underline hover:text-pp-glow">{t("acc.logout")}</button>
             </div>
+            {partner?.status === "approved" && (
+              <Link href={href("/partner/")} className="mb-8 flex items-center justify-between border border-pp/60 px-4 py-3 hover:bg-pp/10">
+                <span className="label text-[14px]">{t("nav.partnerDashboard")}{partner.artistName ? ` · ${partner.artistName}` : ""}</span><span className="text-pp-glow">→</span>
+              </Link>
+            )}
             <p className="label mb-3 text-[15px]">{t("acc.orders")}</p>
             {!orders ? <p className="opacity-50">{t("o.loading")}</p> : !orders.length ? <p className="opacity-60">{t("acc.noOrders")}</p> : (
               <ul className="border border-white/15">

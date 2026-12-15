@@ -1,5 +1,5 @@
 import type {
-  CheckoutRequest, Collection, OrderView, Product, StoreConfig,
+  CheckoutRequest, Collection, OrderView, Product, StoreConfig, PartnerApplication, PartnerMe, PartnerSales,
 } from "./types.ts";
 
 export class CommerceError extends Error {
@@ -46,6 +46,10 @@ export function createCommerceClient(opts: ClientOptions) {
     checkout: (body: CheckoutRequest) => call<OrderView>("/checkout", { method: "POST", body: JSON.stringify(body) }, false),
     order: (id: string, key: string) => call<OrderView>(`/orders/${encodeURIComponent(id)}?key=${encodeURIComponent(key)}`, {}, false),
     myOrders: () => call<OrderView[]>("/me/orders", {}, false),
+    myPartner: () => call<PartnerMe>("/me/partner", {}, false),
+    applyPartner: (body: PartnerApplication) => call<PartnerMe>("/me/partner", { method: "POST", body: JSON.stringify(body) }, false),
+    partnerSales: (from?: string, to?: string) =>
+      call<PartnerSales>(`/me/partner/sales?${new URLSearchParams({ ...(from ? { from } : {}), ...(to ? { to } : {}) })}`, {}, false),
     /** Test mode only: pretend the customer paid a test (mock) charge. */
     mockPay: (id: string, key: string) =>
       call<OrderView>(`/orders/${encodeURIComponent(id)}/mock-pay?key=${encodeURIComponent(key)}`, { method: "POST" }, false),

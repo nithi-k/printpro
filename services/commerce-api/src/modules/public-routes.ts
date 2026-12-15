@@ -6,6 +6,7 @@ import { safeEqual } from "../core/crypto.ts";
 import { storeContext } from "./stores.ts";
 import { checkout, getOrder, listOrders, ordersForCustomer, orderByPaymentRef, refreshOrder } from "./orders.ts";
 import { mockMarkPaid } from "../payments/mock.ts";
+import { partners, partnerView, partnerSales, type PartnerApplication } from "./partners.ts";
 import type { CheckoutRequest, StoreConfig } from "../../../../packages/commerce-sdk/src/types.ts";
 
 /** Public API used by every storefront: /v1/stores/:store/… */
@@ -64,6 +65,22 @@ export function registerPublicRoutes() {
     const user = await requireCustomer(req);
     storeContext(req.params.store);
     json(res, 200, ordersForCustomer(req.params.store, user));
+  });
+
+  // Collection partners (artists): apply, see own status, see own collections' sales.
+  route("GET", "/v1/stores/:store/me/partner", async (req, res) => {
+    const user = await requireCustomer(req);
+    storeContext(req.params.store);
+    json(res, 200, partnerView(partners.forUser(req.params.store, user.sub)));
+  });
+  route("POST", "/v1/stores/:store/me/partner", async (req, res) => {
+    const user = await requireCustomer(req);
+    storeContext(req.params.store);
+    json(res, 201, partnerView(partners.apply(req.params.store, user, await readJson<PartnerApplication>(req))));
+  });
+  route("GET", "/v1/stores/:store/me/partner/sales", async (req, res) => {
+    const user = await requireCustomer(req);
+    json(res, 200, await partnerSales(req.params.store, user, req.query.get("from"), req.query.get("to")));
   });
 
   // Back office edited → drop the API's short catalog cache (storefront then refetches).

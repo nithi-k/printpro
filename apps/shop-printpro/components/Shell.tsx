@@ -63,6 +63,11 @@ function SideContent({ site, collections, onNav }: Data & { onNav?: () => void }
         ]} />
         <Link href={href("/merch-partner/#quote")} onClick={onNav} className="label mt-2 inline-block rounded-full bg-pp px-3 py-1.5 text-[12px] hover:brightness-110">{t("nav.getQuoteArrow")}</Link>
       </div>
+      <div className="mt-6">
+        <p className="micro mb-1 font-bold text-white/40">{t("nav.forArtists")}</p>
+        <Link href={href("/partner-program/")} onClick={onNav} className="label block text-[15px] leading-[1.15] hover:text-pp-glow">{t("nav.collectionPartner")}</Link>
+        <Link href={href("/partner-program/#join")} onClick={onNav} className="label mt-2 inline-block rounded-full border border-pp px-3 py-1.5 text-[12px] hover:bg-pp">{t("nav.joinPartner")}</Link>
+      </div>
       {socials.length > 0 && (
         <div className="mt-5 flex gap-3">
           {socials.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noopener" aria-label={name} className="hover:text-pp-glow"><SocialIcon name={name} /></a>)}
