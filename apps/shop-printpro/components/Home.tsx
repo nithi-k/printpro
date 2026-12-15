@@ -58,11 +58,11 @@ export function TextBar({ text }: { text: string }) {
   const msg = text.split("\n").map((m) => m.trim()).filter(Boolean);
   if (!msg.length) return null;
   return (
-    <div className="relative flex items-center overflow-hidden py-2.5">
-      <div className={`marquee flex w-max whitespace-nowrap text-[20px] font-bold uppercase tracking-tight md:text-[24px] ${paused ? "paused" : ""}`}>
-        {Array.from({ length: 6 }).flatMap((_, k) => msg.map((m, j) => <span key={`${k}-${j}`} className="flex items-center">{m}<span className="mx-4 text-pp">✦</span></span>))}
+    <div className="relative my-2.5 flex items-center overflow-hidden border-y border-white/10 py-2 md:my-0 md:border-0 md:py-2.5">
+      <div className={`marquee flex w-max whitespace-nowrap text-[13px] font-semibold uppercase tracking-wide text-white/85 md:text-[24px] md:font-bold md:tracking-tight md:text-white ${paused ? "paused" : ""}`}>
+        {Array.from({ length: 6 }).flatMap((_, k) => msg.map((m, j) => <span key={`${k}-${j}`} className="flex items-center">{m}<span className="mx-5 text-[10px] text-pp md:mx-4 md:text-[1em]">✦</span></span>))}
       </div>
-      <button onClick={() => setPaused(!paused)} aria-label={t("home.pauseText")} className="absolute right-0 top-0 flex h-full items-center bg-black pl-3">
+      <button onClick={() => setPaused(!paused)} aria-label={t("home.pauseText")} className="absolute right-0 top-0 hidden h-full items-center bg-black pl-3 md:flex">
         <span className="flex gap-[3px]"><i className="block h-3 w-[3px] bg-current" /><i className="block h-3 w-[3px] bg-current" /></span>
       </button>
     </div>

@@ -27,7 +27,7 @@ export const settings: SiteSettings = {
   marquee: [
     "PRE-ORDER ROCK ALARM 2027 OPENS 25.12.2026",
     "FREE SHIPPING ON ORDERS OVER ฿1,500",
-    "CLICK TO SUBSCRIBE TO OUR EMAIL FOR 10% OFF YOUR FIRST ORDER",
+    "DM @PRINTPROTSHIRT ON INSTAGRAM FOR 10% OFF",
   ].join("\n"),
   free_ship: "1500", // fallback only — the real threshold is set in Platform admin › Stores › Shipping
   contact_email: "support@printpromerch.com",
@@ -45,7 +45,7 @@ export const settingsText: Partial<Record<Locale, Partial<SiteSettings>>> = {
     marquee: [
       "พรีออเดอร์ ROCK ALARM 2027 เปิด 25.12.2026",
       "ส่งฟรีเมื่อสั่งครบ ฿1,500",
-      "สมัครรับอีเมล รับส่วนลด 10% สำหรับออเดอร์แรก",
+      "ทัก DM IG @PRINTPROTSHIRT รับโค้ดลด 10%",
     ].join("\n"),
   },
 };
@@ -61,7 +61,6 @@ export const slides: Card[] = [
 /* ── Home: square tiles grid ────────────────────────────────────────────── */
 const band = (slug: string) => `${ARCHIVE}?band=${slug}`;
 export const tiles: Card[] = [
-  { id: 1, title: "Rock Alarm 2027", image: "/images/ra27-keyvisual-square.jpg", link: COLLECTION, wordmark: false },
   { id: 2, title: "Fade Tee V2", image: shot("ra-fade-tee-v2"), link: product("rock-alarm-fade-tee-v2"), wordmark: true },
   { id: 3, title: "Black Tee V1", image: shot("ra-black-tee-v1"), link: product("rock-alarm-black-tee-v1"), wordmark: false },
   { id: 4, title: "Saosin", image: shot("saosin-black-tee-v5"), link: band("saosin"), wordmark: false },
@@ -69,6 +68,7 @@ export const tiles: Card[] = [
   { id: 6, title: "The Devil Wears Prada", image: shot("tdwp-tee-v9"), link: band("the-devil-wears-prada"), wordmark: false },
   { id: 7, title: "Suicide Silence V8", image: shot("suicide-silence-tee-v8"), link: product("suicide-silence-tee-v8"), wordmark: false },
   { id: 8, title: "Underoath", image: shot("underoath-tee-v11"), link: band("underoath"), wordmark: false },
+  { id: 9, title: "The Devil Wears Prada V10", image: shot("tdwp-tee-v10"), link: product("the-devil-wears-prada-v10"), wordmark: false },
 ];
 
 
