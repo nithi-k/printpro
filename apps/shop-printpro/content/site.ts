@@ -18,13 +18,13 @@ const shot = (file: string) => `/images/products/${file}.jpg`;
 /* ── Top bar, countdown, marquee, contact ───────────────────────────────── */
 export const settings: SiteSettings = {
   topbar_title: "Rock Alarm 2027",
-  topbar_text: "Festival merch by PrintPro · Pre-order 25.12.2026 · Festival 06.02.2027",
+  topbar_text: "Festival merch by PrintPro · Pre-order 16.01.2027 · Festival 06.02.2027",
   topbar_link: COLLECTION,
-  preorder_date: "2026-12-25T00:00", // countdown target (Bangkok time)
+  preorder_date: "2027-01-16T00:00", // countdown target (Bangkok time)
   festival_date: "2027-02-06T00:00",
   // One line = one message in the scrolling bar
   marquee: [
-    "PRE-ORDER ROCK ALARM 2027 OPENS 25.12.2026",
+    "PRE-ORDER ROCK ALARM 2027 OPENS 16.01.2027",
     "FREE SHIPPING ON ORDERS OVER ฿1,500",
     "DM @PRINTPROTSHIRT ON INSTAGRAM FOR 10% OFF",
   ].join("\n"),
@@ -40,9 +40,9 @@ export const settings: SiteSettings = {
 /* Thai text for the settings above (anything not listed here stays as above). */
 export const settingsText: Partial<Record<Locale, Partial<SiteSettings>>> = {
   th: {
-    topbar_text: "เมิร์ชเทศกาลโดย PrintPro · พรีออเดอร์ 25.12.2026 · เทศกาล 06.02.2027",
+    topbar_text: "เมิร์ชเทศกาลโดย PrintPro · พรีออเดอร์ 16.01.2027 · เทศกาล 06.02.2027",
     marquee: [
-      "พรีออเดอร์ ROCK ALARM 2027 เปิด 25.12.2026",
+      "พรีออเดอร์ ROCK ALARM 2027 เปิด 16.01.2027",
       "ส่งฟรีเมื่อสั่งครบ ฿1,500",
       "ทัก DM IG @PRINTPROTSHIRT รับโค้ดลด 10%",
     ].join("\n"),

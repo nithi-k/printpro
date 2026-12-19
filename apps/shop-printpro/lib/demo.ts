@@ -29,5 +29,5 @@ export const demoProducts: Product[] = [
 ];
 
 export const demoCollections: Collection[] = [
-  { slug: C, name: "Rock Alarm 2027", description: "Rock Alarm Festival 2027 tees · Pre-order 25.12.2026 · Festival 06.02.2027", image: "/images/ra27-keyvisual.jpg" },
+  { slug: C, name: "Rock Alarm 2027", description: "Rock Alarm Festival 2027 tees · Pre-order 16.01.2027 · Festival 06.02.2027", image: "/images/ra27-keyvisual.jpg" },
 ];

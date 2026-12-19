@@ -2,7 +2,7 @@
 //   seed : sudo docker exec -i printpro-api-1 node - seed <partner-email> <royalty%> <collection> < deploy/demo-data.mjs
 //   clear: sudo docker exec -i printpro-api-1 node - clear < deploy/demo-data.mjs
 // Every demo order has an id starting with "DEMO-" and a @example.com customer, so "clear" removes exactly them.
-// Remove before real sales start (pre-order opens 25 Dec 2026).
+// Remove before real sales start (pre-order opens 16 Jan 2027).
 import { DatabaseSync } from "node:sqlite";
 
 const [cmd, partnerEmail, royaltyArg, collection = "rock-alarm-2026"] = process.argv.slice(2);

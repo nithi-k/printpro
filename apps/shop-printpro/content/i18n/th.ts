@@ -203,7 +203,7 @@ export const th: Messages = {
   "mp.techniques": "เทคนิคการพิมพ์",
   "mp.photoSoon": "รูปภาพเร็ว ๆ นี้",
   "mp.raEyebrow": "ตอนนี้บน PRINTPRO SHOP",
-  "mp.raText": "คอลเลกชันเมิร์ชอย่างเป็นทางการของเทศกาล บน PrintPro shop — เปิดพรีออเดอร์ 25.12.2026",
+  "mp.raText": "คอลเลกชันเมิร์ชอย่างเป็นทางการของเทศกาล บน PrintPro shop — เปิดพรีออเดอร์ 16.01.2027",
   "mp.raCta": "ดูคอลเลกชัน →",
   "mp.sustainability": "ความยั่งยืน",
   "mp.standards": "มาตรฐานที่หมึกและวัสดุของเราผ่าน",

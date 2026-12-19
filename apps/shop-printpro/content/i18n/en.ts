@@ -201,7 +201,7 @@ export const en = {
   "mp.techniques": "PRINT TECHNIQUES",
   "mp.photoSoon": "PHOTO COMING SOON",
   "mp.raEyebrow": "NOW ON PRINTPRO SHOP",
-  "mp.raText": "The official festival merch collection on the PrintPro shop — pre-order opens 25.12.2026.",
+  "mp.raText": "The official festival merch collection on the PrintPro shop — pre-order opens 16.01.2027.",
   "mp.raCta": "SHOP THE COLLECTION →",
   "mp.sustainability": "SUSTAINABILITY",
   "mp.standards": "STANDARDS OUR INKS AND MATERIALS MEET",
