@@ -53,21 +53,12 @@ export const settingsText: Partial<Record<Locale, Partial<SiteSettings>>> = {
 // wordmark: true → shows the Rock Alarm logo over the image. position: CSS object-position.
 export const slides: Card[] = [
   { id: "ra27", title: "Rock Alarm 2027", image: "/images/ra27-keyvisual.jpg", link: COLLECTION, wordmark: false },
-  { id: "v4", title: "Fade Tee V4", image: shot("ra-fade-tee-v4"), link: product("rock-alarm-fade-tee-v4"), wordmark: true, position: "center 42%" },
-  { id: "v6", title: "Saosin Fade Tee V6", image: shot("saosin-fade-tee-v6"), link: product("saosin-fade-tee-v6"), wordmark: true, position: "center 45%" },
+  // Add 2027 tee slides here once the artwork is ready
 ];
 
 /* ── Home: square tiles grid ────────────────────────────────────────────── */
-const band = (slug: string) => `${COLLECTION}?band=${slug}`;
 export const tiles: Card[] = [
-  { id: 2, title: "Fade Tee V2", image: shot("ra-fade-tee-v2"), link: product("rock-alarm-fade-tee-v2"), wordmark: true },
-  { id: 3, title: "Black Tee V1", image: shot("ra-black-tee-v1"), link: product("rock-alarm-black-tee-v1"), wordmark: false },
-  { id: 4, title: "Saosin", image: shot("saosin-black-tee-v5"), link: band("saosin"), wordmark: false },
-  { id: 5, title: "Suicide Silence", image: shot("suicide-silence-tee-v7"), link: band("suicide-silence"), wordmark: false },
-  { id: 6, title: "The Devil Wears Prada", image: shot("tdwp-tee-v9"), link: band("the-devil-wears-prada"), wordmark: false },
-  { id: 7, title: "Suicide Silence V8", image: shot("suicide-silence-tee-v8"), link: product("suicide-silence-tee-v8"), wordmark: false },
-  { id: 8, title: "Underoath", image: shot("underoath-tee-v11"), link: band("underoath"), wordmark: false },
-  { id: 9, title: "The Devil Wears Prada V10", image: shot("tdwp-tee-v10"), link: product("the-devil-wears-prada-v10"), wordmark: false },
+  // 2027 tees go here once the artwork is ready (2026 tees removed from the shop)
 ];
 
 
