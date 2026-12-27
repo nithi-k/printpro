@@ -22,7 +22,9 @@ export type Product = {
 
 export type Collection = { slug: string; name: string; description: string; image?: string };
 
-export type Card = { id: number | string; title: string; image: string | null; link: string; wordmark: boolean; position?: string };
+export type Card = { id: number | string; title: string; image: string | null; link: string; wordmark: boolean; position?: string;
+  /** Hero only: show the whole image (not cropped) beside a "coming soon" message */
+  comingSoon?: boolean };
 
 export type SiteSettings = {
   topbar_title: string;

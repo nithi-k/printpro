@@ -24,10 +24,26 @@ export function HeroSlider({ slides, logo }: { slides: Card[]; logo: string }) {
     <section className="relative aspect-[4/5] overflow-hidden bg-black md:aspect-[16/8.6]">
       <AnimatePresence initial={false}>
         <motion.div key={s.id} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7 }}>
+          {s.comingSoon ? (
+            <Link href={s.link || href("/")} aria-label={s.title} className="group absolute inset-0 flex flex-col md:flex-row-reverse">
+              {/* blurred copy fills the frame; the full square image sits on top, uncropped */}
+              <img src={s.image!} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl" />
+              <div className="relative aspect-square w-full shrink-0 md:h-full md:w-auto">
+                <motion.img src={s.image!} alt={s.title} className="h-full w-full object-contain" initial={{ scale: 0.97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.8 }} />
+              </div>
+              <div className="relative flex flex-1 flex-col items-center justify-center px-5 pb-2 text-center md:items-start md:px-12 md:text-left">
+                <p className="micro hidden font-bold text-pp-glow md:block">{t("home.soonEyebrow")}</p>
+                <p className="label text-[40px] leading-[.85] md:mt-3 md:text-[96px]">{t("home.soonTitle")}</p>
+                <p className="mt-1.5 text-[12px] text-white/75 md:mt-4 md:text-[17px]">{t("home.soonText")}</p>
+                <span className="label mt-6 hidden rounded-full bg-pp px-6 py-3 text-[13px] transition group-hover:brightness-110 md:inline-block">{t("home.soonCta")}</span>
+              </div>
+            </Link>
+          ) : (
           <Link href={s.link || href("/")} aria-label={s.title} className="absolute inset-0">
             <motion.img src={s.image!} alt={s.title} className="h-full w-full object-cover" style={{ objectPosition: s.position || "center" }}
               initial={{ scale: 1.08 }} animate={{ scale: 1 }} transition={{ duration: 6, ease: "linear" }} />
           </Link>
+          )}
         </motion.div>
       </AnimatePresence>
       {s.wordmark && logo && <img src={logo} alt="" className="pointer-events-none absolute bottom-6 right-14 z-10 w-[38%] max-w-[300px] drop-shadow-[0_4px_20px_rgba(0,0,0,.6)]" />}

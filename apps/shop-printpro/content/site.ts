@@ -53,13 +53,11 @@ export const settingsText: Partial<Record<Locale, Partial<SiteSettings>>> = {
 /* ── Home: hero slider (top) ────────────────────────────────────────────── */
 // wordmark: true → shows the Rock Alarm logo over the image. position: CSS object-position.
 export const slides: Card[] = [
-  { id: "ra27", title: "Rock Alarm 2027", image: "/images/ra27-keyvisual.jpg", link: COLLECTION, wordmark: false },
-  // Add 2027 tee slides here once the artwork is ready
+  { id: "ra27-merch", title: "Rock Alarm 2027 Official Merchandise — coming soon", image: ra27("all-merch"), link: COLLECTION, wordmark: false, comingSoon: true },
 ];
 
 /* ── Home: square tiles grid ────────────────────────────────────────────── */
 export const tiles: Card[] = [
-  { id: "all", title: "Rock Alarm 2027 Official Merch", image: ra27("all-merch"), link: COLLECTION, wordmark: false },
   { id: "ra01", title: "RA01 Black Tee", image: ra27("ra01-black-regular-tee"), link: product("rock-alarm-2027-ra01-black-tee"), wordmark: false },
   { id: "ra02", title: "RA02 Snow Fade", image: ra27("ra02-black-snow-fade-wordmark"), link: product("rock-alarm-2027-ra02-snow-fade-wordmark"), wordmark: false },
   { id: "ra03", title: "RA03 Snow Fade", image: ra27("ra03-black-snow-fade-ra"), link: product("rock-alarm-2027-ra03-snow-fade-ra-logo"), wordmark: false },
@@ -67,6 +65,7 @@ export const tiles: Card[] = [
   { id: "ra05", title: "RA05 Black Tee", image: ra27("ra05-black-regular-ra"), link: product("rock-alarm-2027-ra05-black-tee-ra-logo"), wordmark: false },
   { id: "ra06", title: "RA06 White Tee", image: ra27("ra06-white-regular-wordmark"), link: product("rock-alarm-2027-ra06-white-tee-wordmark"), wordmark: false },
   { id: "ra07", title: "RA07 White Tee", image: ra27("ra07-white-regular-ra"), link: product("rock-alarm-2027-ra07-white-tee-ra-logo"), wordmark: false },
+  { id: "cap", title: "RA Cap", image: ra27("ra-cap"), link: product("rock-alarm-2027-ra-cap"), wordmark: false },
 ];
 
 

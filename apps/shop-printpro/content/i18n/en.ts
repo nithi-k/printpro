@@ -387,6 +387,10 @@ export const en = {
   "p.soonText": "Pre-order opens 16.01.2027 — ship to you or pick up at our festival booth",
   "p.soonNote": "Not open for orders yet · follow @printprotshirt for the launch",
   "col.soon": "OFFICIAL MERCH · READY FOR ORDER SOON · PRE-ORDER OPENS 16.01.2027",
+  "home.soonEyebrow": "ROCK ALARM FESTIVAL 2027 · OFFICIAL MERCHANDISE",
+  "home.soonTitle": "COMING SOON",
+  "home.soonText": "Official merch · Pre-order opens 16.01.2027",
+  "home.soonCta": "SEE THE COLLECTION →",
 } as const;
 
 export type MessageKey = keyof typeof en;

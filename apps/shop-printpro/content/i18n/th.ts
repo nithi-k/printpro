@@ -389,4 +389,8 @@ export const th: Messages = {
   "p.soonText": "เปิดพรีออเดอร์ 16.01.2027 — จัดส่งถึงบ้าน หรือรับที่บูธในงานเทศกาล",
   "p.soonNote": "ยังไม่เปิดให้สั่งซื้อ · ติดตาม @printprotshirt เพื่อไม่พลาดวันเปิดขาย",
   "col.soon": "OFFICIAL MERCH · เปิดสั่งซื้อเร็ว ๆ นี้ · พรีออเดอร์ 16.01.2027",
+  "home.soonEyebrow": "ROCK ALARM FESTIVAL 2027 · OFFICIAL MERCHANDISE",
+  "home.soonTitle": "COMING SOON",
+  "home.soonText": "สินค้าอย่างเป็นทางการ · เปิดพรีออเดอร์ 16.01.2027",
+  "home.soonCta": "ดูคอลเลกชัน →",
 };
