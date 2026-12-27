@@ -27,7 +27,7 @@ services:
         define('WP_HOME', '${WP_PUBLIC_URL}');
         define('WP_SITEURL', '${WP_PUBLIC_URL}');
         define('DISALLOW_FILE_EDIT', true);
-        define('WP_ENVIRONMENT_TYPE', 'development');
+        define('WP_ENVIRONMENT_TYPE', 'local');   // lets the Commerce API get its application password over plain HTTP
         define('PRINTPRO_FRONTEND_URL', getenv('PRINTPRO_FRONTEND_URL'));
         define('PRINTPRO_REVALIDATE_URL', getenv('PRINTPRO_REVALIDATE_URL'));
         define('PRINTPRO_REVALIDATE_SECRET', getenv('PRINTPRO_REVALIDATE_SECRET'));
