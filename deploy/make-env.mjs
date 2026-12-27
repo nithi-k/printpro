@@ -60,7 +60,7 @@ const want = {
   KEYCLOAK_ADMIN_CLIENT_SECRET: rnd(40),
 };
 if (DEV) {
-  for (const k of Object.keys(want)) if (k.startsWith("KEYCLOAK_") || k.startsWith("KC_")) delete want[k];
+  for (const k of Object.keys(want)) if (k.startsWith("KEYCLOAK_")) delete want[k]; // KC_DB_PASSWORD stays: compose requires it even though DEV never starts Keycloak
   Object.assign(want, {
     PLATFORM_ENV: "development",          // test (mock) payments allowed
     DOMAIN: DEV,
