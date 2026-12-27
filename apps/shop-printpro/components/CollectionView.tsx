@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Collection, Product, SiteSettings } from "@/lib/types";
 import ProductCard from "./ProductCard";
+import { isComingSoon } from "@/lib/format";
 import { useI18n } from "./I18n";
 import type { MessageKey } from "@/content/i18n";
 
@@ -163,6 +164,12 @@ export default function CollectionView({ collection, products }: { collection: C
           </AnimatePresence>
         </div>
       </div>
+      {products.some(isComingSoon) && (
+        <div className="mt-3 flex items-center justify-center gap-2 border border-pp/60 bg-pp/15 px-4 py-3 text-center">
+          <span className="blink inline-block h-2 w-2 shrink-0 rounded-full bg-pp-glow" />
+          <p className="label text-[13px] md:text-[15px]">{t("col.soon")}</p>
+        </div>
+      )}
       <p className="micro mb-3 mt-3 font-bold text-white/50 lg:hidden">{list.length} / {products.length}</p>
       <motion.div layout className="grid grid-cols-2 gap-x-2 gap-y-6 md:grid-cols-3 md:gap-x-3 md:gap-y-8">
         {list.map((p) => (

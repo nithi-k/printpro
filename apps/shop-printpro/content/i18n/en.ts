@@ -383,6 +383,10 @@ export const en = {
   "fb.ig": "INSTAGRAM",
   "fb.tiktok": "TIKTOK",
   "cart.more": "ADD ONE MORE?",
+  "p.soon": "READY FOR ORDER SOON",
+  "p.soonText": "Pre-order opens 16.01.2027 — ship to you or pick up at our festival booth",
+  "p.soonNote": "Not open for orders yet · follow @printprotshirt for the launch",
+  "col.soon": "OFFICIAL MERCH · READY FOR ORDER SOON · PRE-ORDER OPENS 16.01.2027",
 } as const;
 
 export type MessageKey = keyof typeof en;

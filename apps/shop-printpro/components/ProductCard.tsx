@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { Product } from "@/lib/types";
-import { thb } from "@/lib/format";
+import { isComingSoon, thb } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useRecent } from "@/lib/recent";
 import { useI18n } from "./I18n";
@@ -9,13 +9,14 @@ import { useI18n } from "./I18n";
 export default function ProductCard({ p }: { p: Product }) {
   const { t, href } = useI18n();
   const set = useStore((s) => s.set);
+  const soon = isComingSoon(p);
   return (
     <div className="group">
       <div className="relative">
         <Link href={href(`/products/${p.slug}/`)} tabIndex={-1} className="relative block aspect-square overflow-hidden bg-card ring-1 ring-transparent transition group-hover:ring-pp">
           {p.badge && <span className="absolute right-2 top-2 z-10 rounded-sm bg-pp px-2 py-1 text-[10px] font-bold uppercase leading-none tracking-wide md:right-3 md:top-3">{p.badge}</span>}
-          {!p.inStock && <span className="absolute left-2 top-2 z-10 rounded-sm bg-white px-2 py-1 text-[10px] font-bold leading-none text-black md:left-3 md:top-3">{t("card.soldOut")}</span>}
-          <img src={p.image} alt={p.name} loading="lazy" className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06] ${p.inStock ? "" : "opacity-50"}`} />
+          {!p.inStock && !soon && <span className="absolute left-2 top-2 z-10 rounded-sm bg-white px-2 py-1 text-[10px] font-bold leading-none text-black md:left-3 md:top-3">{t("card.soldOut")}</span>}
+          <img src={p.image} alt={p.name} loading="lazy" className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.06] ${p.inStock || soon ? "" : "opacity-50"}`} />
           {p.images[1] && <img src={p.images[1]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />}
         </Link>
         {/* Quick view: size + add to cart without leaving the list */}

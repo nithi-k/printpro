@@ -14,6 +14,7 @@ import type { L, Locale } from "@/lib/i18n";
 const COLLECTION = "/collections/rock-alarm-2027/";
 const product = (slug: string) => `/products/${slug}/`;
 const shot = (file: string) => `/images/products/${file}.jpg`;
+const ra27 = (file: string) => `/images/ra27/${file}.jpg`;
 
 /* ── Top bar, countdown, marquee, contact ───────────────────────────────── */
 export const settings: SiteSettings = {
@@ -58,7 +59,14 @@ export const slides: Card[] = [
 
 /* ── Home: square tiles grid ────────────────────────────────────────────── */
 export const tiles: Card[] = [
-  // 2027 tees go here once the artwork is ready (2026 tees removed from the shop)
+  { id: "all", title: "Rock Alarm 2027 Official Merch", image: ra27("all-merch"), link: COLLECTION, wordmark: false },
+  { id: "ra01", title: "RA01 Black Tee", image: ra27("ra01-black-regular-tee"), link: product("rock-alarm-2027-ra01-black-tee"), wordmark: false },
+  { id: "ra02", title: "RA02 Snow Fade", image: ra27("ra02-black-snow-fade-wordmark"), link: product("rock-alarm-2027-ra02-snow-fade-wordmark"), wordmark: false },
+  { id: "ra03", title: "RA03 Snow Fade", image: ra27("ra03-black-snow-fade-ra"), link: product("rock-alarm-2027-ra03-snow-fade-ra-logo"), wordmark: false },
+  { id: "ra04", title: "RA04 Black Tee", image: ra27("ra04-black-regular-wordmark"), link: product("rock-alarm-2027-ra04-black-tee-wordmark"), wordmark: false },
+  { id: "ra05", title: "RA05 Black Tee", image: ra27("ra05-black-regular-ra"), link: product("rock-alarm-2027-ra05-black-tee-ra-logo"), wordmark: false },
+  { id: "ra06", title: "RA06 White Tee", image: ra27("ra06-white-regular-wordmark"), link: product("rock-alarm-2027-ra06-white-tee-wordmark"), wordmark: false },
+  { id: "ra07", title: "RA07 White Tee", image: ra27("ra07-white-regular-ra"), link: product("rock-alarm-2027-ra07-white-tee-ra-logo"), wordmark: false },
 ];
 
 
