@@ -108,6 +108,7 @@ services:
       - ../backoffice/wordpress/seed:/seed:ro
       - ../apps/shop-printpro/public/images:/seed-images:ro
       - ./wordpress/install.sh:/install.sh:ro
+      - ./wordpress/cli.ini:/usr/local/etc/php/conf.d/printpro-cli.ini:ro   # wp-cli needs more than PHP's default 128M with WooCommerce
 
   kcdb:
     image: postgres:16-alpine
