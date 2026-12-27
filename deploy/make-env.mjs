@@ -13,9 +13,13 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const rnd = (n) => crypto.randomBytes(n * 2).toString("base64url").replace(/[-_]/g, "").slice(0, n);
 
 const DOMAIN = process.env.DOMAIN || "printpromerch.com";
-const SHOP = `https://${DOMAIN}`, ADMIN = `https://admin.${DOMAIN}`, AUTH = `https://auth.${DOMAIN}`;
+// DEV_HOST=<server IP> → DEV settings: plain HTTP on :8080 (shop) / :8081 (back office), mock users, no Keycloak, no email
+const DEV = process.env.DEV_HOST || "";
+const SHOP = DEV ? `http://${DEV}:8080` : `https://${DOMAIN}`;
+const ADMIN = DEV ? `http://${DEV}:8081` : `https://admin.${DOMAIN}`;
+const AUTH = `https://auth.${DOMAIN}`;
 
-const lines = fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n") : ["# PrintPro PROD settings — secrets. Never commit or share this file."];
+const lines = fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n") : [`# PrintPro ${DEV ? "DEV" : "PROD"} settings — secrets. Never commit or share this file.`];
 const have = Object.fromEntries(lines.filter((l) => /^[A-Z0-9_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 const want = {
   PLATFORM_ENV: "production",
@@ -55,6 +59,17 @@ const want = {
   KEYCLOAK_ADMIN_CLIENT_ID: "platform-admin",
   KEYCLOAK_ADMIN_CLIENT_SECRET: rnd(40),
 };
+if (DEV) {
+  for (const k of Object.keys(want)) if (k.startsWith("KEYCLOAK_") || k.startsWith("KC_")) delete want[k];
+  Object.assign(want, {
+    PLATFORM_ENV: "development",          // test (mock) payments allowed
+    DOMAIN: DEV,
+    NODE_IMAGE: "printpro-node-dev",      // never overwrite PROD's image
+    MOCK_AUTH: "1",                       // sign in as test users, no Keycloak
+    NEXT_PUBLIC_MOCK_AUTH: "1",
+    MOCK_AUTH_SECRET: rnd(48),
+  });
+}
 // Filled in by hand later (left empty until then). Applied to Keycloak by up.sh → keycloak-auth.sh.
 const optional = {
   // Outgoing mail for Keycloak (verify email, reset password). cPanel mailbox, SSL port 465.
@@ -71,12 +86,13 @@ const optional = {
 };
 let added = 0;
 for (const [k, v] of Object.entries(want)) if (!(k in have) || have[k] === "") { lines.push(`${k}=${v}`); have[k] = v; added++; }
-for (const [k, v] of Object.entries(optional)) if (!(k in have)) { lines.push(`${k}=${v}`); have[k] = v; added++; }
+if (!DEV) for (const [k, v] of Object.entries(optional)) if (!(k in have)) { lines.push(`${k}=${v}`); have[k] = v; added++; }
 fs.mkdirSync(path.dirname(file), { recursive: true });
 fs.writeFileSync(file, lines.filter((l, i) => l !== "" || i === lines.length - 1).join("\n").replace(/\n*$/, "\n"), { mode: 0o600 });
 console.log(`[env] ${file}: ${added} value(s) added`);
 
-// Keycloak realm for PROD, from the shared template
+// Keycloak realm for PROD, from the shared template (DEV has no Keycloak)
+if (DEV) process.exit(0);
 const realm = JSON.parse(fs.readFileSync(path.join(here, "../infra/keycloak/realm-cbg.json"), "utf8"));
 realm.sslRequired = "external";
 for (const c of realm.clients) {

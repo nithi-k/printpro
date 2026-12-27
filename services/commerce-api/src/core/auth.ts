@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { config, keycloakEnabled } from "./config.ts";
+import { config, keycloakEnabled, mockAuthEnabled } from "./config.ts";
 import { HttpError, type Req } from "./http.ts";
 
 /**
@@ -42,10 +42,24 @@ export async function verifyToken(token: string): Promise<Identity> {
   };
 }
 
+/** DEV only: HS256 token signed by the storefront for a mock user (MOCK_AUTH_SECRET). */
+export function verifyMockToken(token: string): Identity {
+  const [h, p, s] = token.split(".");
+  if (!h || !p || !s) throw new HttpError(401, "invalid_token", "Malformed token");
+  const want = crypto.createHmac("sha256", config.mockAuth).update(`${h}.${p}`).digest("base64url");
+  if (want.length !== s.length || !crypto.timingSafeEqual(Buffer.from(want), Buffer.from(s))) throw new HttpError(401, "invalid_token", "Bad signature");
+  const c = b64json(p) as Record<string, unknown> & { roles?: string[] };
+  if (c.iss !== "mock") throw new HttpError(401, "invalid_token", "Wrong issuer");
+  if (typeof c.exp !== "number" || c.exp * 1000 < Date.now()) throw new HttpError(401, "token_expired", "Token expired");
+  return { sub: String(c.sub), email: String(c.email ?? ""), name: String(c.name ?? ""), roles: c.roles ?? [] };
+}
+
 /** Customer identity from `Authorization: Bearer …` — null for guests. */
 export async function optionalCustomer(req: Req): Promise<Identity | null> {
   const h = req.headers.authorization;
-  if (!h?.startsWith("Bearer ") || !keycloakEnabled()) return null;
+  if (!h?.startsWith("Bearer ")) return null;
+  if (mockAuthEnabled()) return verifyMockToken(h.slice(7));
+  if (!keycloakEnabled()) return null;
   return verifyToken(h.slice(7));
 }
 

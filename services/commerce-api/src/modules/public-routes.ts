@@ -1,7 +1,7 @@
 import { Readable } from "node:stream";
 import { route, json, readJson, HttpError } from "../core/http.ts";
 import { optionalCustomer, requireCustomer } from "../core/auth.ts";
-import { config, keycloakEnabled } from "../core/config.ts";
+import { config, keycloakEnabled, mockAuthEnabled } from "../core/config.ts";
 import { safeEqual } from "../core/crypto.ts";
 import { storeContext } from "./stores.ts";
 import { checkout, getOrder, listOrders, ordersForCustomer, orderByPaymentRef, refreshOrder } from "./orders.ts";
@@ -23,7 +23,7 @@ export function registerPublicRoutes() {
         address: company.address, phone: company.phone, email: company.email, logo: company.logo },
       payments: { methods: company.paymentMethods, omisePublicKey: company.omisePublicKey, testMode: company.testMode },
       shipping: store.shipping,
-      auth: { keycloak: keycloakEnabled() },
+      auth: { keycloak: keycloakEnabled(), mock: mockAuthEnabled() },
     };
     json(res, 200, body);
   });

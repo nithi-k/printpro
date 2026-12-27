@@ -1,0 +1,45 @@
+# DEV environment on the same server as PROD — http://<server IP>:8080 (shop) and :8081 (back office).
+# Own project (printpro-dev), own data volumes, own image; no Keycloak (mock users instead).
+# Used by up.sh when ENV=dev:  ./deploy/push.sh dev
+services:
+  caddy:
+    ports: !override ["8080:8080", "8081:8081"]
+    volumes: !override
+      - ./Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: !override [shop, api, wordpress]
+
+  shop:
+    mem_limit: 1000m
+
+  api:
+    mem_limit: 300m
+
+  db:
+    command: ["--performance-schema=OFF", "--innodb-buffer-pool-size=64M"]
+    mem_limit: 384m
+
+  wordpress:
+    environment:
+      # Plain HTTP (no certificate for an IP address)
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', '${WP_PUBLIC_URL}');
+        define('WP_SITEURL', '${WP_PUBLIC_URL}');
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_ENVIRONMENT_TYPE', 'development');
+        define('PRINTPRO_FRONTEND_URL', getenv('PRINTPRO_FRONTEND_URL'));
+        define('PRINTPRO_REVALIDATE_URL', getenv('PRINTPRO_REVALIDATE_URL'));
+        define('PRINTPRO_REVALIDATE_SECRET', getenv('PRINTPRO_REVALIDATE_SECRET'));
+        define('PRINTPRO_PLATFORM_SECRET', getenv('PRINTPRO_PLATFORM_SECRET'));
+    mem_limit: 384m
+
+  wpcli:
+    volumes:
+      - ./imports:/imports:ro
+
+  kcdb:
+    profiles: ["keycloak"]
+
+  keycloak:
+    profiles: ["keycloak"]

@@ -18,6 +18,11 @@ export function remember(a: Remembered | null) {
 
 type Mode = "continue" | "other" | "create";
 export function keycloakSignIn(lang: string, callbackUrl?: string, mode: Mode = "continue", email?: string) {
+  // DEV (MOCK_AUTH): NextAuth's own sign-in page asks which test user to be
+  if (process.env.NEXT_PUBLIC_MOCK_AUTH === "1") {
+    location.href = `/api/auth/signin/?callbackUrl=${encodeURIComponent(callbackUrl || location.href)}`;
+    return Promise.resolve(undefined);
+  }
   const params: Record<string, string> = { ui_locales: lang };
   if (mode === "continue" && email) params.login_hint = email;
   if (mode === "other") params.prompt = "login";   // always show the sign-in form, even with an active session

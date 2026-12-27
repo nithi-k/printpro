@@ -33,16 +33,21 @@ export const config = {
     adminClientSecret: env("KEYCLOAK_ADMIN_CLIENT_SECRET"),
     adminRole: env("KEYCLOAK_ADMIN_ROLE", "platform-admin"),
   },
+  /** DEV only: storefront signs in "mock" users (no Keycloak) with this shared secret. Refused when production. */
+  mockAuth: env("MOCK_AUTH") === "1" ? env("MOCK_AUTH_SECRET") : "",
   /** Shared with WordPress + storefronts for cache refresh calls. */
   revalidateSecret: env("REVALIDATE_SECRET"),
 };
 
 export const keycloakEnabled = () => Boolean(config.keycloak.issuer);
+export const mockAuthEnabled = () => Boolean(config.mockAuth) && !config.production;
 
 export function assertConfig() {
   if (!config.secretKey || config.secretKey.length < 32) {
     throw new Error("PLATFORM_SECRET_KEY must be set (32+ characters). Run `npm run dev` once to generate .env, or add it yourself.");
   }
+  if (config.mockAuth && config.production) throw new Error("MOCK_AUTH must not be used with PLATFORM_ENV=production.");
+  if (config.mockAuth && config.mockAuth.length < 32) throw new Error("MOCK_AUTH_SECRET must be 32+ characters.");
   if (!keycloakEnabled() && !config.adminPassword) {
     throw new Error("Set PLATFORM_ADMIN_PASSWORD (or configure KEYCLOAK_ISSUER) so the admin pages are protected.");
   }

@@ -20,7 +20,7 @@ services:
   shop:
     <<: *env
     build: { context: .., dockerfile: deploy/Dockerfile }
-    image: printpro-node
+    image: ${NODE_IMAGE:-printpro-node}   # DEV uses its own image name so a DEV build never replaces PROD's
     restart: unless-stopped
     command: ["/app/deploy/shop-start.sh"]
     environment:
@@ -30,7 +30,7 @@ services:
 
   api:
     <<: *env
-    image: printpro-node
+    image: ${NODE_IMAGE:-printpro-node}   # DEV uses its own image name so a DEV build never replaces PROD's
     build: { context: .., dockerfile: deploy/Dockerfile }
     restart: unless-stopped
     working_dir: /app/services/commerce-api

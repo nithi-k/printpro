@@ -1,0 +1,23 @@
+# DEV: plain HTTP on the server IP. Shop on :8080, back office on :8081 (same routes as admin.printpromerch.com).
+{
+	auto_https off
+	admin off
+}
+
+:8080 {
+	encode gzip
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy shop:3000
+}
+
+:8081 {
+	encode gzip
+	header X-Robots-Tag "noindex, nofollow"
+	@api path /admin /admin/* /v1/* /health
+	handle @api {
+		reverse_proxy api:4000
+	}
+	handle {
+		reverse_proxy wordpress:80
+	}
+}

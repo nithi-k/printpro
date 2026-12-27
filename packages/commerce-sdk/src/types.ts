@@ -65,7 +65,7 @@ export type StoreConfig = {
   };
   payments: { methods: PaymentMethod[]; omisePublicKey: string | null; testMode: boolean };
   shipping: ShippingRules;
-  auth: { keycloak: boolean };
+  auth: { keycloak: boolean; mock?: boolean };
 };
 
 export type Address = {

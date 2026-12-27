@@ -1,7 +1,7 @@
 import "server-only";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
-import { authEnabled, refresh, type Tok } from "./auth";
+import { authEnabled, mockAuth, mockToken, refresh, type Tok } from "./auth";
 
 /**
  * Keycloak access token of the logged-in customer (server only), or undefined for guests.
@@ -10,7 +10,8 @@ import { authEnabled, refresh, type Tok } from "./auth";
  */
 export async function customerToken(req: NextRequest): Promise<string | undefined> {
   if (!authEnabled) return undefined;
-  const t = (await getToken({ req, secret: process.env.NEXTAUTH_SECRET })) as Tok | null;
+  const t = (await getToken({ req, secret: process.env.NEXTAUTH_SECRET })) as (Tok & { sub?: string; name?: string; email?: string }) | null;
+  if (mockAuth) return t?.sub ? mockToken(t) : undefined;
   if (!t?.accessToken) return undefined;
   if (t.expiresAt && Date.now() / 1000 > t.expiresAt - 30 && t.refreshToken) {
     const r = await refresh(t);
@@ -25,7 +26,7 @@ export async function customerToken(req: NextRequest): Promise<string | undefine
  */
 export async function keycloakLogoutUrl(req: NextRequest, to: string): Promise<string | null> {
   const issuer = process.env.KEYCLOAK_ISSUER;
-  if (!authEnabled || !issuer) return null;
+  if (!authEnabled || mockAuth || !issuer) return null;
   const t = (await getToken({ req, secret: process.env.NEXTAUTH_SECRET })) as { idToken?: string } | null;
   const base = process.env.NEXTAUTH_URL || req.nextUrl.origin;
   const u = new URL(`${issuer}/protocol/openid-connect/logout`);

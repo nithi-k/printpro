@@ -1,5 +1,7 @@
 import type { NextAuthOptions } from "next-auth";
 import KeycloakProvider from "next-auth/providers/keycloak";
+import CredentialsProvider from "next-auth/providers/credentials";
+import crypto from "node:crypto";
 
 /**
  * Customer login with Keycloak (one account across every CBG store).
@@ -8,7 +10,24 @@ import KeycloakProvider from "next-auth/providers/keycloak";
  */
 const issuer = process.env.KEYCLOAK_ISSUER;
 const clientId = process.env.KEYCLOAK_SHOP_CLIENT_ID;
-export const authEnabled = Boolean(issuer && clientId && process.env.NEXTAUTH_SECRET);
+const keycloak = Boolean(issuer && clientId && process.env.NEXTAUTH_SECRET);
+
+/* DEV only (MOCK_AUTH=1): sign in as a fixed test user, no Keycloak. Never set on the live server. */
+const mockSecret = process.env.MOCK_AUTH === "1" ? process.env.MOCK_AUTH_SECRET ?? "" : "";
+export const mockAuth = Boolean(mockSecret && process.env.NEXTAUTH_SECRET) && process.env.PLATFORM_ENV !== "production";
+export const MOCK_USERS: Record<string, { sub: string; name: string; email: string }> = {
+  customer: { sub: "mock-customer", name: "Mock Customer", email: "customer@dev.printpro" },
+  partner: { sub: "mock-partner", name: "Mock Partner", email: "partner@dev.printpro" },
+  customer2: { sub: "mock-customer-2", name: "Mock Customer 2", email: "customer2@dev.printpro" },
+};
+/** Short-lived HS256 token the Commerce API accepts for a mock user (it holds the same secret). */
+export function mockToken(u: { sub?: string | null; name?: string | null; email?: string | null }) {
+  const b = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const body = `${b({ alg: "HS256", typ: "JWT" })}.${b({ iss: "mock", sub: u.sub, name: u.name, email: u.email, roles: [], exp: Math.floor(Date.now() / 1000) + 3600 })}`;
+  return `${body}.${crypto.createHmac("sha256", mockSecret).update(body).digest("base64url")}`;
+}
+
+export const authEnabled = keycloak || mockAuth;
 
 export type Tok = { accessToken?: string; refreshToken?: string; expiresAt?: number; idToken?: string; error?: string };
 
@@ -31,7 +50,16 @@ export async function refresh(t: Tok): Promise<Tok> {
 }
 
 export const authOptions: NextAuthOptions = {
-  providers: authEnabled
+  providers: mockAuth
+    ? [CredentialsProvider({
+        id: "mock", name: "Mock user (DEV)",
+        credentials: { user: { label: `User: ${Object.keys(MOCK_USERS).join(" / ")}`, type: "text", placeholder: "customer" } },
+        async authorize(c) {
+          const u = MOCK_USERS[(c?.user ?? "").trim().toLowerCase()];
+          return u ? { id: u.sub, name: u.name, email: u.email } : null;
+        },
+      })]
+    : keycloak
     ? [KeycloakProvider({ clientId: clientId!, clientSecret: process.env.KEYCLOAK_SHOP_CLIENT_SECRET ?? "", issuer })]
     : [],
   session: { strategy: "jwt" },

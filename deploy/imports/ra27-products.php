@@ -31,6 +31,7 @@ function attr($tax, array $names, $variation) {
 function image($dir, $file, $title) {
   $existing = get_posts(['post_type' => 'attachment', 'name' => sanitize_title($file), 'numberposts' => 1, 'fields' => 'ids']);
   if ($existing) return (int) $existing[0];
+  if (!file_exists("$dir/$file.jpg")) { WP_CLI::warning("missing image $file.jpg"); return 0; }
   $tmp = wp_tempnam($file);
   copy("$dir/$file.jpg", $tmp);
   $id = media_handle_sideload(['name' => "$file.jpg", 'tmp_name' => $tmp], 0, $title);
@@ -89,7 +90,7 @@ foreach ($items as [$slug, $name, $price, $fit, $sizes, $rows, $img, $text]) {
   $p->set_category_ids([$cat->term_id]);
   $p->set_tag_ids([$tag]);
   $p->set_image_id($main);
-  $p->set_gallery_image_ids([$card]);
+  $p->set_gallery_image_ids(array_filter([$card]));
   $attrs = [attr('pa_size', $sizes, true), attr('pa_artist', ['Rock Alarm'], false)];
   if ($fit) $attrs[] = attr('pa_fit', [$fit], false);
   $p->set_attributes($attrs);
