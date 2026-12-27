@@ -71,31 +71,22 @@ export const tiles: Card[] = [
 
 
 /* ── Size guide: shown on every product page (SIZE GUIDE section) ── */
-export const sizeGuide: L = {
-  en: `
-      <p>[TODO: check these measurements against the actual 2027 tees before launch]</p>
-      <table>
-        <thead><tr><th>Size</th><th>Chest (in)</th><th>Length (in)</th></tr></thead>
-        <tbody>
-          <tr><td>S</td><td>36</td><td>27</td></tr>
-          <tr><td>M</td><td>38</td><td>28</td></tr>
-          <tr><td>L</td><td>40</td><td>29</td></tr>
-          <tr><td>XL</td><td>42</td><td>30</td></tr>
-          <tr><td>2XL</td><td>44</td><td>31</td></tr>
-          <tr><td>3XL</td><td>46</td><td>32</td></tr>
-        </tbody>
-      </table>`,
-  th: `
-      <p>[TODO: ตรวจขนาดกับเสื้อจริงปี 2027 ก่อนเปิดขาย]</p>
-      <table>
-        <thead><tr><th>ไซส์</th><th>รอบอก (นิ้ว)</th><th>ความยาว (นิ้ว)</th></tr></thead>
-        <tbody>
-          <tr><td>S</td><td>36</td><td>27</td></tr>
-          <tr><td>M</td><td>38</td><td>28</td></tr>
-          <tr><td>L</td><td>40</td><td>29</td></tr>
-          <tr><td>XL</td><td>42</td><td>30</td></tr>
-          <tr><td>2XL</td><td>44</td><td>31</td></tr>
-          <tr><td>3XL</td><td>46</td><td>32</td></tr>
-        </tbody>
-      </table>`,
+/* ── Size guide: shown on every product page (SIZE GUIDE section), picked by the product's fit ──
+   Measurements from the Rock Alarm 2027 merch cards (inches, garment laid flat). */
+export const sizeGuides: Record<"regular" | "snowFade" | "freeSize", L> = {
+  regular: {
+    en: `<p>Regular fit tee</p><table><thead><tr><th>Size</th><th>Chest (in)</th><th>Length (in)</th></tr></thead><tbody><tr><td>S</td><td>36 ¼</td><td>26 ½</td></tr><tr><td>M</td><td>38 ½</td><td>27 ¼</td></tr><tr><td>L</td><td>41</td><td>28 ¾</td></tr><tr><td>XL</td><td>43 ¼</td><td>29 ½</td></tr><tr><td>2XL</td><td>45 ¾</td><td>30 ¼</td></tr><tr><td>3XL</td><td>48</td><td>31 ½</td></tr><tr><td>4XL</td><td>51 ¼</td><td>32 ¾</td></tr><tr><td>5XL</td><td>55</td><td>33 ½</td></tr></tbody></table>`,
+    th: `<p>เสื้อทรง Regular</p><table><thead><tr><th>ไซส์</th><th>รอบอก (นิ้ว)</th><th>ความยาว (นิ้ว)</th></tr></thead><tbody><tr><td>S</td><td>36 ¼</td><td>26 ½</td></tr><tr><td>M</td><td>38 ½</td><td>27 ¼</td></tr><tr><td>L</td><td>41</td><td>28 ¾</td></tr><tr><td>XL</td><td>43 ¼</td><td>29 ½</td></tr><tr><td>2XL</td><td>45 ¾</td><td>30 ¼</td></tr><tr><td>3XL</td><td>48</td><td>31 ½</td></tr><tr><td>4XL</td><td>51 ¼</td><td>32 ¾</td></tr><tr><td>5XL</td><td>55</td><td>33 ½</td></tr></tbody></table>`,
+  },
+  snowFade: {
+    en: `<p>Snow Fade tee (washed)</p><table><thead><tr><th>Size</th><th>Chest (in)</th><th>Length (in)</th></tr></thead><tbody><tr><td>M</td><td>42</td><td>27</td></tr><tr><td>L</td><td>44</td><td>27</td></tr><tr><td>XL</td><td>48</td><td>28</td></tr><tr><td>2XL</td><td>50</td><td>30</td></tr><tr><td>3XL</td><td>52</td><td>31</td></tr><tr><td>4XL</td><td>54</td><td>32 ½</td></tr></tbody></table>`,
+    th: `<p>เสื้อ Snow Fade (ฟอกสี)</p><table><thead><tr><th>ไซส์</th><th>รอบอก (นิ้ว)</th><th>ความยาว (นิ้ว)</th></tr></thead><tbody><tr><td>M</td><td>42</td><td>27</td></tr><tr><td>L</td><td>44</td><td>27</td></tr><tr><td>XL</td><td>48</td><td>28</td></tr><tr><td>2XL</td><td>50</td><td>30</td></tr><tr><td>3XL</td><td>52</td><td>31</td></tr><tr><td>4XL</td><td>54</td><td>32 ½</td></tr></tbody></table>`,
+  },
+  freeSize: {
+    en: `<p>One size (FREE SIZE).</p>`,
+    th: `<p>ขนาดเดียว (FREE SIZE)</p>`,
+  },
 };
+export const sizeGuideFor = (p: { fit?: string; sizes: string[] }) =>
+  /snow\s*fade/i.test(p.fit ?? "") ? sizeGuides.snowFade : p.sizes.length === 1 && /free/i.test(p.sizes[0]) ? sizeGuides.freeSize : sizeGuides.regular;
+

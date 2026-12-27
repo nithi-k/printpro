@@ -3,7 +3,7 @@ import ProductView from "@/components/ProductView";
 import { getProduct, getProducts, getSite } from "@/lib/commerce";
 import { alternates, locales, pick, type Locale } from "@/lib/i18n";
 import { getT } from "@/content/i18n";
-import { sizeGuide } from "@/content/site";
+import { sizeGuideFor } from "@/content/site";
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -34,6 +34,6 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale;
   const related = [...same.filter((x) => x.slug !== slug && x.band === product.band), ...same.filter((x) => x.band !== product.band)].slice(0, 4);
   return (
     <ProductView product={product} next={next} related={related} logo={site.settings.collection_logo}
-      freeShip={Number(site.settings.free_ship) || 0} sizeGuide={pick(sizeGuide, lang)} />
+      freeShip={Number(site.settings.free_ship) || 0} sizeGuide={pick(sizeGuideFor(product), lang)} />
   );
 }
