@@ -31,9 +31,9 @@ export function HeroSlider({ slides, logo }: { slides: Card[]; logo: string }) {
               <div className="relative aspect-square w-full shrink-0 md:h-full md:w-auto">
                 <motion.img src={s.image!} alt={s.title} className="h-full w-full object-contain" initial={{ scale: 0.97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.8 }} />
               </div>
-              <div className="relative flex flex-1 flex-col items-center justify-center px-5 pb-2 text-center md:items-start md:px-12 md:text-left">
+              <div className="relative flex min-w-0 flex-1 flex-col items-center justify-center px-5 pb-2 text-center md:items-start md:px-[4%] md:text-left">
                 <p className="micro hidden font-bold text-pp-glow md:block">{t("home.soonEyebrow")}</p>
-                <p className="label text-[40px] leading-[.85] md:mt-3 md:text-[96px]">{t("home.soonTitle")}</p>
+                <p className="label text-[40px] leading-[.85] md:mt-3 md:text-[clamp(44px,6vw,96px)]">{t("home.soonTitle")}</p>
                 <p className="mt-1.5 text-[12px] text-white/75 md:mt-4 md:text-[17px]">{t("home.soonText")}</p>
                 <span className="label mt-6 hidden rounded-full bg-pp px-6 py-3 text-[13px] transition group-hover:brightness-110 md:inline-block">{t("home.soonCta")}</span>
               </div>
