@@ -37,7 +37,8 @@ dc run --rm -T wpcli sh /install.sh
 # DEV: same Rock Alarm 2027 products as the live shop (demo seed products hidden)
 if [ -n "$DEV_HOST" ]; then
   dc run --rm -T wpcli wp eval-file /imports/ra27-products.php /seed-images/ra27 || echo "[up] WARNING: product import failed"
-  dc run --rm -T wpcli wp eval 'foreach (get_posts(["post_type"=>"product","numberposts"=>-1,"post_status"=>"publish"]) as $p) if (strpos($p->post_name, "rock-alarm-2027-") !== 0) wp_update_post(["ID"=>$p->ID,"post_status"=>"draft"]);' || true
+  # only once (first DEV deploy): products added later on DEV must stay as they are
+  dc run --rm -T wpcli wp eval 'if (get_option("printpro_dev_seed_hidden")) return; foreach (get_posts(["post_type"=>"product","numberposts"=>-1,"post_status"=>"publish"]) as $p) if (strpos($p->post_name, "rock-alarm-2027-") !== 0) wp_update_post(["ID"=>$p->ID,"post_status"=>"draft"]); update_option("printpro_dev_seed_hidden", 1);' || true
 fi
 
 # 4. Commerce API, then the shop (it builds against the live API), then HTTPS in front
