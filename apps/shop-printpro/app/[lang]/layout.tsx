@@ -7,7 +7,8 @@ import { getCollections, getProducts, getSite } from "@/lib/commerce";
 import { alternates, isLocale, locales, type Locale } from "@/lib/i18n";
 import { getT } from "@/content/i18n";
 
-export const dynamicParams = false;
+// Only th/en exist (the layout 404s anything else). dynamicParams stays on so collections and
+// products added in WordPress after a deploy open right away instead of 404 until the next build.
 export const generateStaticParams = () => locales.map((lang) => ({ lang }));
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
